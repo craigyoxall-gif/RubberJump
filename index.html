@@ -6,6 +6,10 @@
   <title>Rubber Jump</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Firebase Compat SDKs (Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -242,11 +246,31 @@
     </div>
   </div>
 
-  <!-- Name Entry Overlay (with Fire Stick Virtual Keyboard) -->
+  <!-- Name Entry Overlay (with Google Sign-In & Fire Stick Virtual Keyboard) -->
   <div id="nameOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-sky-900/30 backdrop-blur-sm">
     <div class="bg-white/95 rounded-3xl shadow-2xl border-4 border-white w-full max-w-xl p-5 sm:p-6 text-center">
       <h1 class="text-4xl sm:text-5xl font-bold text-rose-500 tracking-tight drop-shadow-sm">Rubber Jump</h1>
-      <p class="text-slate-600 text-sm sm:text-base mt-1 mb-4">Enter your name (max 10 letters)</p>
+      <p class="text-slate-600 text-sm sm:text-base mt-1 mb-3">Enter your name (max 10 letters) or sign in to save stats</p>
+
+      <!-- Google Sign-In Bar -->
+      <div id="authBar" class="mb-3 flex flex-wrap items-center justify-center gap-2">
+        <button id="googleSignInBtn" type="button"
+                class="game-btn inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm px-4 py-2 rounded-2xl shadow border-2 border-slate-200">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46c-.28 1.5-1.12 2.77-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28V6.61H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.39l4-3.11z"/>
+            <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+        <div id="userChip" class="hidden inline-flex items-center gap-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3 py-1.5 text-sm font-bold text-emerald-800">
+          <img id="userAvatar" class="w-6 h-6 rounded-full border border-emerald-300" alt="" />
+          <span id="userDisplayName">Player</span>
+          <span class="text-xs bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">Cloud Sync ✓</span>
+          <button id="signOutBtn" type="button" class="text-xs text-rose-500 hover:underline ml-1">Sign out</button>
+        </div>
+      </div>
 
       <div class="flex items-center justify-center gap-2 mb-4">
         <input id="playerNameInput" type="text" maxlength="10" autocomplete="off" placeholder="YOUR NAME"
@@ -388,7 +412,7 @@
       <div class="bg-white rounded-3xl shadow-2xl border-4 border-white p-5 flex-1 flex flex-col max-h-[52vh] md:max-h-full">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-2xl font-bold text-slate-800">🏆 Top 20</h3>
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Saved Locally</span>
+          <span id="leaderboardBadge" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Saved Locally</span>
         </div>
         <div id="leaderboardList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
       </div>
@@ -396,6 +420,35 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 0. FIREBASE INIT (Google Sign-In + Cloud Firestore)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2O5Pr85dqkkc3az15D4AsjQUwZ8ndKzA",
+      authDomain: "rubberjump.firebaseapp.com",
+      projectId: "rubberjump",
+      storageBucket: "rubberjump.firebasestorage.app",
+      messagingSenderId: "785965449385",
+      appId: "1:785965449385:web:2b37b6ada0487f80f8a9b8",
+      measurementId: "G-22RRDYHWKP"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+
+    try {
+      if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      if (window.firebase) {
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+      }
+    } catch (e) {
+      console.warn('Firebase init skipped:', e);
+    }
+
     // =========================================================================
     // 1. CONSTANTS, STATE & STORAGE
     // =========================================================================
@@ -464,6 +517,13 @@
     const nameNextBtn = document.getElementById('nameNextBtn');
     const kbGrid = document.getElementById('kbGrid');
 
+    const googleSignInBtn = document.getElementById('googleSignInBtn');
+    const userChip = document.getElementById('userChip');
+    const userAvatar = document.getElementById('userAvatar');
+    const userDisplayName = document.getElementById('userDisplayName');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const leaderboardBadge = document.getElementById('leaderboardBadge');
+
     const carouselOverlay = document.getElementById('carouselOverlay');
     const carouselPlayerName = document.getElementById('carouselPlayerName');
     const carouselCharSwatch = document.getElementById('carouselCharSwatch');
@@ -483,6 +543,90 @@
     const leaderboardList = document.getElementById('leaderboardList');
 
     hudBest.textContent = bestScore;
+
+    // Firebase Auth Listener & Helpers
+    async function loadCloudProfile(uid) {
+      if (!fbDb || !uid) return;
+      try {
+        const doc = await fbDb.collection('players').doc(uid).get();
+        if (doc.exists) {
+          const data = doc.data();
+          if (typeof data.bestScore === 'number' && data.bestScore > bestScore) {
+            bestScore = data.bestScore;
+            localStorage.setItem(BEST_KEY, String(bestScore));
+            hudBest.textContent = String(bestScore);
+          }
+          if (data.charId && CHARACTERS.some(c => c.id === data.charId)) {
+            selectedCharId = data.charId;
+            localStorage.setItem(CHAR_KEY, selectedCharId);
+          }
+          if (data.name && !playerNameInput.value.trim()) {
+            playerNameInput.value = String(data.name).slice(0, 10).toUpperCase();
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load cloud profile:', e);
+      }
+    }
+
+    async function saveCloudProfile() {
+      if (!fbDb || !currentUser) return;
+      try {
+        const ref = fbDb.collection('players').doc(currentUser.uid);
+        const snap = await ref.get();
+        const prev = snap.exists ? snap.data() : {};
+        await ref.set({
+          uid: currentUser.uid,
+          name: playerName || currentUser.displayName || 'PLAYER',
+          charId: selectedCharId,
+          bestScore: Math.max(prev.bestScore || 0, bestScore, score),
+          highestLevel: Math.max(prev.highestLevel || 1, level),
+          totalBullseyes: (prev.totalBullseyes || 0) + runStats.bull,
+          totalInner: (prev.totalInner || 0) + runStats.inner,
+          totalMid: (prev.totalMid || 0) + runStats.mid,
+          totalOut: (prev.totalOut || 0) + runStats.out,
+          gamesPlayed: (prev.gamesPlayed || 0) + 1,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        console.warn('Could not save cloud profile:', e);
+      }
+    }
+
+    if (fbAuth) {
+      fbAuth.onAuthStateChanged((user) => {
+        currentUser = user;
+        if (user) {
+          googleSignInBtn.classList.add('hidden');
+          userChip.classList.remove('hidden');
+          userAvatar.src = user.photoURL || '';
+          userDisplayName.textContent = (user.displayName || 'Player').split(' ')[0];
+          if (!playerNameInput.value.trim() && user.displayName) {
+            playerNameInput.value = user.displayName.split(' ')[0].toUpperCase().slice(0, 10);
+          }
+          loadCloudProfile(user.uid);
+        } else {
+          googleSignInBtn.classList.remove('hidden');
+          userChip.classList.add('hidden');
+        }
+      });
+    }
+
+    googleSignInBtn.addEventListener('click', async () => {
+      if (!fbAuth) return;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await fbAuth.signInWithPopup(provider);
+      } catch (e) {
+        console.warn('Google sign-in failed:', e);
+        alert('Google Sign-In could not open here (e.g. inside a TV WebView). You can still play as a Guest!');
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      if (!fbAuth) return;
+      try { await fbAuth.signOut(); } catch (e) {}
+    });
 
     // =========================================================================
     // 2. PROCEDURAL WEB AUDIO ENGINE
@@ -1494,19 +1638,59 @@
       nextLevelBtn.blur();
     });
 
-    function saveScoreAndRenderBoard() {
+    async function saveScoreAndRenderBoard() {
+      const entryId = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const localEntry = { id: entryId, name: playerName, charId: selectedCharId, score, level };
+
+      // Always keep a local copy as fallback
       let board = [];
       try { board = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]'); } catch (e) { board = []; }
-      const entryId = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      board.push({ id: entryId, name: playerName, charId: selectedCharId, score, level });
+      board.push(localEntry);
       board.sort((a, b) => b.score - a.score);
       board = board.slice(0, 20);
       localStorage.setItem(BOARD_KEY, JSON.stringify(board));
 
+      let usingGlobal = false;
+      let activeEntryId = entryId;
+
+      if (fbDb) {
+        // Save signed-in player's score & stats to Cloud Firestore
+        if (currentUser) {
+          saveCloudProfile();
+          try {
+            const docRef = await fbDb.collection('leaderboard').add({
+              uid: currentUser.uid,
+              name: playerName,
+              charId: selectedCharId,
+              score,
+              level,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            activeEntryId = docRef.id;
+          } catch (e) {
+            console.warn('Could not post global score:', e);
+          }
+        }
+        // Read live all-time Top 20 from Firestore
+        try {
+          const snap = await fbDb.collection('leaderboard').orderBy('score', 'desc').limit(20).get();
+          if (!snap.empty) {
+            board = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            usingGlobal = true;
+          }
+        } catch (e) {
+          console.warn('Could not read global leaderboard:', e);
+        }
+      }
+
+      if (leaderboardBadge) {
+        leaderboardBadge.textContent = usingGlobal ? 'Global All-Time' : 'Saved Locally';
+      }
+
       leaderboardList.innerHTML = '';
       let currentRowEl = null;
       board.forEach((row, idx) => {
-        const isCurrent = row.id === entryId;
+        const isCurrent = row.id === activeEntryId;
         const ch = CHARACTERS.find(c => c.id === row.charId) || CHARACTERS[0];
         const el = document.createElement('div');
         el.className = `flex items-center justify-between px-3 py-2 rounded-xl text-sm font-bold ${
