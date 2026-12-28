@@ -339,6 +339,89 @@
     </div>
   </div>
 
+  <!-- Level Complete Overlay -->
+  <div id="levelCompleteOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-emerald-300 w-full max-w-md p-6 text-center">
+      <div class="text-5xl mb-1">🎉</div>
+      <h2 id="lvlCompleteTitle" class="text-3xl font-bold text-emerald-600">Level 1 Clear!</h2>
+      <p class="text-slate-500 text-sm font-semibold mt-0.5">+25 🪙 Boings earned!</p>
+
+      <div class="grid grid-cols-2 gap-2.5 my-4 text-left">
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3">
+          <div class="text-[11px] uppercase font-bold text-red-500">Bullseyes</div>
+          <div id="lvlBullCount" class="text-2xl font-bold text-red-600">0</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <div class="text-[11px] uppercase font-bold text-amber-600">Inner Ring</div>
+          <div id="lvlInnerCount" class="text-2xl font-bold text-amber-600">0</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div class="text-[11px] uppercase font-bold text-slate-500">Middle / Outer</div>
+          <div id="lvlMidOutCount" class="text-2xl font-bold text-slate-700">0</div>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3">
+          <div class="text-[11px] uppercase font-bold text-purple-600">Achievements</div>
+          <div id="lvlAchSummary" class="text-2xl font-bold text-purple-700">0 (+0)</div>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-4 flex items-center justify-between px-5">
+        <span class="text-sm font-bold text-sky-700 uppercase">Total Score</span>
+        <span id="lvlTotalScore" class="text-3xl font-bold text-rose-500">0</span>
+      </div>
+
+      <button id="nextLevelBtn" type="button"
+              class="game-btn w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xl py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700">
+        Next Level ▶
+      </button>
+    </div>
+  </div>
+
+  <!-- Game Over & Top 20 Leaderboard Overlay -->
+  <div id="gameOverOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-rose-300 w-full max-w-lg p-5 sm:p-6 max-h-[92vh] flex flex-col text-center">
+      <h2 class="text-4xl font-bold text-rose-500 tracking-tight">Game Over!</h2>
+      <div class="flex items-center justify-center gap-3 mt-2 mb-3">
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl px-4 py-2 min-w-[110px]">
+          <div class="text-[10px] uppercase font-bold text-rose-500">Score</div>
+          <div id="goScore" class="text-3xl font-bold text-rose-600">0</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2 min-w-[110px]">
+          <div class="text-[10px] uppercase font-bold text-amber-600">Best</div>
+          <div id="goBest" class="text-3xl font-bold text-amber-600">0</div>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-2 min-w-[85px]">
+          <div class="text-[10px] uppercase font-bold text-sky-600">Level</div>
+          <div id="goLevel" class="text-3xl font-bold text-sky-600">1</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 text-xs font-bold text-slate-600 mb-3 bg-slate-50 rounded-xl py-2 px-3 border border-slate-200">
+        <span>🎯 Bull: <b id="goBull" class="text-red-500">0</b></span>
+        <span>🟡 Inner: <b id="goInner" class="text-amber-600">0</b></span>
+        <span>⚪ Mid: <b id="goMid" class="text-slate-700">0</b></span>
+        <span>🔵 Out: <b id="goOut" class="text-blue-600">0</b></span>
+      </div>
+
+      <div class="flex items-center justify-between mb-1.5 px-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">🏆 Top 20 Leaderboard</span>
+        <span id="leaderboardBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Local</span>
+      </div>
+      <div id="leaderboardList" class="flex-1 overflow-y-auto bg-slate-50 border-2 border-slate-200 rounded-2xl p-2 space-y-1 text-left mb-4 max-h-48"></div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="playAgainBtn" type="button"
+                class="game-btn flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700">
+          Play Again 🔁
+        </button>
+        <button id="newPlayerBtn" type="button"
+                class="game-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-base px-5 py-3 rounded-2xl shadow border-b-4 border-slate-400">
+          Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 0. FIREBASE INIT (Google Sign-In + Cloud Firestore)
@@ -678,9 +761,22 @@
     const readyUpBtn = document.getElementById('readyUpBtn');
 
     const levelCompleteOverlay = document.getElementById('levelCompleteOverlay');
+    const lvlCompleteTitle = document.getElementById('lvlCompleteTitle');
+    const lvlBullCount = document.getElementById('lvlBullCount');
+    const lvlInnerCount = document.getElementById('lvlInnerCount');
+    const lvlMidOutCount = document.getElementById('lvlMidOutCount');
+    const lvlAchSummary = document.getElementById('lvlAchSummary');
+    const lvlTotalScore = document.getElementById('lvlTotalScore');
     const nextLevelBtn = document.getElementById('nextLevelBtn');
 
     const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const goScore = document.getElementById('goScore');
+    const goBest = document.getElementById('goBest');
+    const goLevel = document.getElementById('goLevel');
+    const goBull = document.getElementById('goBull');
+    const goInner = document.getElementById('goInner');
+    const goMid = document.getElementById('goMid');
+    const goOut = document.getElementById('goOut');
     const playAgainBtn = document.getElementById('playAgainBtn');
     const newPlayerBtn = document.getElementById('newPlayerBtn');
     const leaderboardList = document.getElementById('leaderboardList');
@@ -2877,6 +2973,129 @@
       gameState = State.FALLING;
     }
 
+    function showLevelCompleteScreen() {
+      gameState = State.LEVEL_COMPLETE;
+      if (lvlCompleteTitle) lvlCompleteTitle.textContent = `Level ${level} Clear!`;
+      if (lvlBullCount) lvlBullCount.textContent = String(levelStats.bull);
+      if (lvlInnerCount) lvlInnerCount.textContent = String(levelStats.inner);
+      if (lvlMidOutCount) lvlMidOutCount.textContent = String(levelStats.mid + levelStats.out);
+      if (lvlAchSummary) lvlAchSummary.textContent = `${levelAchIds.size} (+${levelAchPts})`;
+      if (lvlTotalScore) lvlTotalScore.textContent = String(score);
+      if (levelCompleteOverlay) levelCompleteOverlay.classList.remove('hidden');
+    }
+
+    async function saveScoreAndRenderBoard() {
+      const entry = {
+        name: playerName || 'PLAYER',
+        score,
+        level,
+        charId: selectedCharId,
+        bull: runStats.bull,
+        ts: Date.now()
+      };
+
+      // Local Top 20
+      let localBoard = [];
+      try {
+        localBoard = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]');
+        if (!Array.isArray(localBoard)) localBoard = [];
+      } catch (e) { localBoard = []; }
+      localBoard.push(entry);
+      localBoard.sort((a, b) => b.score - a.score);
+      localBoard = localBoard.slice(0, 20);
+      try { localStorage.setItem(BOARD_KEY, JSON.stringify(localBoard)); } catch (e) {}
+
+      let displayBoard = localBoard;
+      if (leaderboardBadge) {
+        leaderboardBadge.textContent = 'Local';
+        leaderboardBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+      }
+
+      if (fbDb) {
+        try {
+          if (currentUser) {
+            await fbDb.collection('leaderboard').add({
+              uid: currentUser.uid,
+              name: entry.name,
+              score: entry.score,
+              level: entry.level,
+              charId: entry.charId,
+              bull: entry.bull,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+          const snap = await fbDb.collection('leaderboard').orderBy('score', 'desc').limit(20).get();
+          if (!snap.empty) {
+            displayBoard = snap.docs.map(d => d.data());
+            if (leaderboardBadge) {
+              leaderboardBadge.textContent = 'Cloud Global ✓';
+              leaderboardBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+            }
+          }
+        } catch (e) {
+          console.warn('Cloud leaderboard unavailable, showing local:', e);
+        }
+      }
+
+      if (!leaderboardList) return;
+      leaderboardList.innerHTML = '';
+      displayBoard.forEach((row, idx) => {
+        const isCurrent = row.ts === entry.ts || (row.name === entry.name && row.score === entry.score && idx === 0);
+        const div = document.createElement('div');
+        div.className = `flex items-center justify-between px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${
+          isCurrent ? 'leader-current text-slate-900' : 'bg-white text-slate-700'
+        }`;
+        const ch = CHARACTERS.find(c => c.id === row.charId);
+        div.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 text-slate-400">#${idx + 1}</span>
+            <span class="truncate">${ch?.icon || '🎯'} ${row.name || 'PLAYER'}</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-[11px] text-sky-600">L${row.level || 1}</span>
+            <span class="text-rose-500 min-w-[36px] text-right">${row.score || 0}</span>
+          </div>
+        `;
+        leaderboardList.appendChild(div);
+      });
+    }
+
+    function showGameOverScreen() {
+      gameState = State.GAME_OVER;
+      if (goScore) goScore.textContent = String(score);
+      if (goBest) goBest.textContent = String(bestScore);
+      if (goLevel) goLevel.textContent = String(level);
+      if (goBull) goBull.textContent = String(runStats.bull);
+      if (goInner) goInner.textContent = String(runStats.inner);
+      if (goMid) goMid.textContent = String(runStats.mid);
+      if (goOut) goOut.textContent = String(runStats.out);
+      if (gameOverOverlay) gameOverOverlay.classList.remove('hidden');
+      saveCloudProfile();
+      saveScoreAndRenderBoard();
+    }
+
+    if (nextLevelBtn) {
+      nextLevelBtn.addEventListener('click', () => {
+        if (levelCompleteOverlay) levelCompleteOverlay.classList.add('hidden');
+        startLevel(level + 1);
+        nextLevelBtn.blur();
+      });
+    }
+    if (playAgainBtn) {
+      playAgainBtn.addEventListener('click', () => {
+        if (gameOverOverlay) gameOverOverlay.classList.add('hidden');
+        startNewGame();
+        playAgainBtn.blur();
+      });
+    }
+    if (newPlayerBtn) {
+      newPlayerBtn.addEventListener('click', () => {
+        if (gameOverOverlay) gameOverOverlay.classList.add('hidden');
+        openCarousel();
+        newPlayerBtn.blur();
+      });
+    }
+
     function handleLanding() {
       // Check current mound + upcoming mounds for skipping or on-the-spot jumps
       let landedMound = null;
@@ -2977,9 +3196,7 @@
           if (level >= 2) unlockAchievement('level_3_reach');
           if (levelLivesLost === 0) unlockAchievement('flawless_level');
           addBoings(25);
-          showScorePop(`LEVEL ${level} CLEAR! +25 🪙`, '#4ade80');
-          setTimeout(() => startLevel(level + 1), 1300);
-          gameState = State.LEVEL_COMPLETE;
+          showLevelCompleteScreen();
           return;
         }
 
@@ -3000,9 +3217,7 @@
 
     function handleFallFinished() {
       if (lives <= 0) {
-        saveCloudProfile();
-        showScorePop('GAME OVER! 💔', '#ef4444');
-        setTimeout(() => startNewGame(), 1500);
+        showGameOverScreen();
         return;
       }
       const cur = mounds[currentMoundIndex] || mounds[0];
