@@ -557,9 +557,16 @@
       if (hudBoings) hudBoings.textContent = `🪙 ${boings}`;
       if (carouselBoings) carouselBoings.textContent = String(boings);
       if (storeBoings) storeBoings.textContent = String(boings);
+      if (fbDb && currentUser) {
+        fbDb.collection('players').doc(currentUser.uid).set({ boings }, { merge: true }).catch(() => {});
+      }
     }
     function saveUnlockedChars() {
-      try { localStorage.setItem(UNLOCKED_KEY, JSON.stringify([...unlockedCharIds])); } catch (e) {}
+      const list = [...unlockedCharIds];
+      try { localStorage.setItem(UNLOCKED_KEY, JSON.stringify(list)); } catch (e) {}
+      if (fbDb && currentUser) {
+        fbDb.collection('players').doc(currentUser.uid).set({ unlockedCharIds: list }, { merge: true }).catch(() => {});
+      }
     }
     function addBoings(amount) {
       if (amount <= 0) return;
@@ -778,6 +785,21 @@
             data.achievements.forEach(a => allTimeAchIds.add(a));
             try { localStorage.setItem(ACH_KEY, JSON.stringify([...allTimeAchIds])); } catch (e) {}
           }
+          if (typeof data.boings === 'number') {
+            boings = data.boings;
+          } else {
+            boings = Math.max(boings, 200);
+          }
+          saveBoings();
+          if (Array.isArray(data.unlockedCharIds)) {
+            data.unlockedCharIds.forEach(id => unlockedCharIds.add(id));
+            saveUnlockedChars();
+            rebuildCarouselItems();
+          }
+        } else {
+          // New cloud player: keep 200 testing Boings and sync to Firestore
+          boings = Math.max(boings, 200);
+          saveBoings();
         }
       } catch (e) {
         console.warn('Could not load cloud profile:', e);
@@ -801,6 +823,8 @@
           totalMid: (prev.totalMid || 0) + runStats.mid,
           totalOut: (prev.totalOut || 0) + runStats.out,
           achievements: [...allTimeAchIds],
+          boings,
+          unlockedCharIds: [...unlockedCharIds],
           gamesPlayed: (prev.gamesPlayed || 0) + 1,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
