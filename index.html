@@ -140,57 +140,60 @@
     </div>
   </div>
 
-  <!-- In-Game HUD -->
-  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20 p-4 flex flex-col justify-between">
-    <div class="flex items-start justify-between gap-2">
-      <div class="flex flex-col gap-2">
-        <div class="bg-white/85 backdrop-blur-md rounded-2xl px-4 py-2 shadow-lg border-2 border-white flex items-center gap-4">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Player</div>
-            <div id="hudName" class="text-lg font-bold text-slate-800 leading-tight">Player</div>
+  <!-- In-Game HUD (Automatically responsive for mobile & laptop) -->
+  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20 p-2 sm:p-4 flex flex-col justify-between">
+    <div class="flex items-start justify-between gap-1.5 sm:gap-2">
+      <div class="flex flex-col gap-1.5 sm:gap-2 min-w-0">
+        <div class="bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-lg border-2 border-white flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:gap-4">
+          <div class="min-w-0">
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Player</div>
+            <div id="hudName" class="text-xs sm:text-lg font-bold text-slate-800 leading-tight truncate max-w-[78px] sm:max-w-none">Player</div>
           </div>
-          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="h-6 sm:h-8 w-px bg-slate-200"></div>
           <div>
-            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Level</div>
-            <div id="hudLevel" class="text-xl font-bold text-sky-600 leading-tight">1</div>
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Lvl</div>
+            <div id="hudLevel" class="text-sm sm:text-xl font-bold text-sky-600 leading-tight">1</div>
           </div>
-          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="h-6 sm:h-8 w-px bg-slate-200"></div>
           <div>
-            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Score</div>
-            <div id="hudScore" class="text-2xl font-bold text-rose-500 leading-tight">0</div>
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Score</div>
+            <div id="hudScore" class="text-base sm:text-2xl font-bold text-rose-500 leading-tight">0</div>
           </div>
-          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="h-6 sm:h-8 w-px bg-slate-200"></div>
           <div>
-            <div class="text-[11px] uppercase tracking-wider text-amber-600 font-semibold leading-none">Boings</div>
-            <div id="hudBoings" class="text-xl font-bold text-amber-500 leading-tight">🪙 200</div>
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-amber-600 font-semibold leading-none">Boings</div>
+            <div id="hudBoings" class="text-sm sm:text-xl font-bold text-amber-500 leading-tight">🪙 200</div>
           </div>
         </div>
-        <div id="hudLives" class="bg-white/85 backdrop-blur-md rounded-2xl px-3.5 py-1.5 shadow-md border-2 border-white inline-flex items-center gap-1.5 w-fit text-lg"></div>
+        <div id="hudLives" class="bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl px-2.5 sm:px-3.5 py-1 sm:py-1.5 shadow-md border-2 border-white inline-flex items-center gap-1 sm:gap-1.5 w-fit text-sm sm:text-lg"></div>
       </div>
 
-      <div class="flex items-center gap-2 pointer-events-auto">
-        <div class="bg-white/85 backdrop-blur-md rounded-2xl px-3 py-1.5 shadow-md border-2 border-white text-center">
-          <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Best</div>
-          <div id="hudBest" class="text-lg font-bold text-amber-500 leading-tight">0</div>
+      <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
+        <div class="bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5 shadow-md border-2 border-white text-center">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Best</div>
+          <div id="hudBest" class="text-sm sm:text-lg font-bold text-amber-500 leading-tight">0</div>
         </div>
-        <button id="soundToggle" class="game-btn bg-white/90 hover:bg-white rounded-2xl p-2.5 shadow-md border-2 border-white text-slate-700 text-lg" title="Toggle Sound">🔊</button>
+        <button id="soundToggle" class="game-btn bg-white/90 hover:bg-white rounded-xl sm:rounded-2xl p-2 sm:p-2.5 shadow-md border-2 border-white text-slate-700 text-base sm:text-lg" title="Toggle Sound">🔊</button>
       </div>
     </div>
 
     <!-- Side Power Meter -->
-    <div class="fixed right-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5">
-      <div class="text-xs font-bold text-slate-700 bg-white/80 px-2 py-0.5 rounded-full shadow">POWER</div>
-      <div class="relative w-7 h-48 sm:h-56 bg-slate-900/20 backdrop-blur rounded-full p-1 border-2 border-white shadow-inner overflow-hidden">
+    <div class="fixed right-2 sm:right-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 sm:gap-1.5">
+      <div class="text-[10px] sm:text-xs font-bold text-slate-700 bg-white/80 px-1.5 sm:px-2 py-0.5 rounded-full shadow">POWER</div>
+      <div class="relative w-6 sm:w-7 h-40 sm:h-56 bg-slate-900/20 backdrop-blur rounded-full p-1 border-2 border-white shadow-inner overflow-hidden">
         <div id="powerFill" class="absolute bottom-1 left-1 right-1 rounded-full transition-none"
              style="height: 0%; background: linear-gradient(0deg, #22c55e 0%, #eab308 55%, #ef4444 100%);"></div>
         <div id="prevPowerTick" class="hidden absolute left-0 right-0 h-1 bg-white shadow-[0_0_6px_rgba(0,0,0,0.6)] z-10" style="bottom: 0%;"></div>
       </div>
-      <div id="powerPct" class="text-xs font-bold text-slate-700 bg-white/85 px-2 py-0.5 rounded-full shadow">0%</div>
+      <div id="powerPct" class="text-[10px] sm:text-xs font-bold text-slate-700 bg-white/85 px-1.5 sm:px-2 py-0.5 rounded-full shadow">0%</div>
     </div>
 
     <div class="text-center mb-1">
-      <span class="inline-block bg-white/75 backdrop-blur px-4 py-1.5 rounded-full text-slate-700 text-sm font-semibold shadow border border-white">
+      <span class="hidden sm:inline-block bg-white/75 backdrop-blur px-4 py-1.5 rounded-full text-slate-700 text-sm font-semibold shadow border border-white">
         Hold <span class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-xs mx-0.5">SPACE</span> or press &amp; hold screen to jump
+      </span>
+      <span class="inline-block sm:hidden bg-white/75 backdrop-blur px-3.5 py-1 rounded-full text-slate-700 text-xs font-semibold shadow border border-white">
+        Press &amp; hold screen to jump
       </span>
     </div>
   </div>
@@ -235,33 +238,33 @@
   </div>
 
   <!-- Character Selection Carousel UI -->
-  <div id="carouselOverlay" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col justify-between p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-center gap-3">
-      <div class="inline-block bg-white/90 backdrop-blur px-5 py-2 rounded-full shadow-lg border-2 border-white">
-        <span class="text-slate-500 text-sm font-semibold mr-2">Player:</span>
-        <span id="carouselPlayerName" class="text-rose-500 font-bold text-lg"></span>
-        <span class="mx-2 text-slate-300">|</span>
-        <span class="text-slate-700 font-bold text-lg">Choose Your Rubber!</span>
+  <div id="carouselOverlay" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col justify-between p-3 sm:p-6">
+    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div class="inline-block bg-white/90 backdrop-blur px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full shadow-lg border-2 border-white">
+        <span class="text-slate-500 text-xs sm:text-sm font-semibold mr-1.5 sm:mr-2">Player:</span>
+        <span id="carouselPlayerName" class="text-rose-500 font-bold text-sm sm:text-lg"></span>
+        <span class="mx-1.5 sm:mx-2 text-slate-300">|</span>
+        <span class="text-slate-700 font-bold text-sm sm:text-lg">Choose Your Rubber!</span>
       </div>
-      <div class="pointer-events-auto inline-flex items-center gap-2 bg-amber-50/95 backdrop-blur px-4 py-2 rounded-full shadow-lg border-2 border-amber-300">
-        <span class="text-lg">🪙</span>
-        <span id="carouselBoings" class="text-amber-600 font-bold text-lg">200</span>
-        <span class="text-xs font-bold uppercase text-amber-700">Boings</span>
+      <div class="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 bg-amber-50/95 backdrop-blur px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-lg border-2 border-amber-300">
+        <span class="text-base sm:text-lg">🪙</span>
+        <span id="carouselBoings" class="text-amber-600 font-bold text-base sm:text-lg">200</span>
+        <span class="text-[10px] sm:text-xs font-bold uppercase text-amber-700">Boings</span>
       </div>
-      <button id="openStoreBtn" type="button" class="pointer-events-auto game-btn bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm sm:text-base px-5 py-2 rounded-full shadow-lg border-b-4 border-purple-800">
+      <button id="openStoreBtn" type="button" class="pointer-events-auto game-btn bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-base px-4 sm:px-5 py-1.5 sm:py-2 rounded-full shadow-lg border-b-4 border-purple-800">
         🛒 Store
       </button>
     </div>
 
-    <div class="flex flex-col items-center gap-3 pointer-events-auto mb-2">
-      <div class="flex items-center gap-4">
-        <button id="carouselPrev" class="game-btn bg-white text-slate-800 font-bold text-2xl w-14 h-14 rounded-full shadow-xl border-b-4 border-slate-300 flex items-center justify-center">◀</button>
-        <div class="bg-white/95 backdrop-blur rounded-2xl px-6 py-2.5 shadow-xl border-2 border-white text-center min-w-[220px]">
+    <div class="flex flex-col items-center gap-2.5 sm:gap-3 pointer-events-auto mb-2">
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        <button id="carouselPrev" class="game-btn bg-white text-slate-800 font-bold text-xl sm:text-2xl w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-xl border-b-4 border-slate-300 flex items-center justify-center">◀</button>
+        <div class="bg-white/95 backdrop-blur rounded-2xl px-4 sm:px-6 py-2 sm:py-2.5 shadow-xl border-2 border-white text-center min-w-[190px] sm:min-w-[220px]">
           <div class="flex items-center justify-center gap-2">
             <span id="carouselCharSwatch" class="w-4 h-4 rounded-full border border-slate-300 inline-block"></span>
-            <span id="carouselCharName" class="text-xl font-bold text-slate-800">Rubber Duck</span>
+            <span id="carouselCharName" class="text-lg sm:text-xl font-bold text-slate-800">Rubber Duck</span>
           </div>
-          <div id="carouselCharDesc" class="text-xs text-slate-500 font-semibold mt-0.5">Squeaky classic bouncer</div>
+          <div id="carouselCharDesc" class="text-[11px] sm:text-xs text-slate-500 font-semibold mt-0.5">Squeaky classic bouncer</div>
 
           <!-- Owned Skin Toggle Button (only shown when you own extra skins for this character) -->
           <div id="skinToggleRow" class="hidden mt-2 pt-2 border-t border-slate-200 flex items-center justify-center">
@@ -273,14 +276,14 @@
             </button>
           </div>
         </div>
-        <button id="carouselNext" class="game-btn bg-white text-slate-800 font-bold text-2xl w-14 h-14 rounded-full shadow-xl border-b-4 border-slate-300 flex items-center justify-center">▶</button>
+        <button id="carouselNext" class="game-btn bg-white text-slate-800 font-bold text-xl sm:text-2xl w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-xl border-b-4 border-slate-300 flex items-center justify-center">▶</button>
       </div>
 
-      <div class="flex items-center gap-3">
-        <button id="tryCharBtn" class="game-btn bg-amber-400 text-amber-950 font-bold text-lg px-6 py-3 rounded-2xl shadow-xl border-b-4 border-amber-600">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button id="tryCharBtn" class="game-btn bg-amber-400 text-amber-950 font-bold text-base sm:text-lg px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl shadow-xl border-b-4 border-amber-600">
           🎯 Try It!
         </button>
-        <button id="readyUpBtn" class="game-btn bg-emerald-500 text-white font-bold text-xl px-8 py-3 rounded-2xl shadow-xl border-b-4 border-emerald-700">
+        <button id="readyUpBtn" class="game-btn bg-emerald-500 text-white font-bold text-lg sm:text-xl px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl shadow-xl border-b-4 border-emerald-700">
           READY UP! 🚀
         </button>
       </div>
