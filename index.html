@@ -62,6 +62,18 @@
       text-shadow: 0 3px 12px rgba(245, 158, 11, 0.9), 0 2px 0 #78350f;
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     }
+    /* Achievement Top-Center Banner */
+    @keyframes achBannerInOut {
+      0% { transform: translateY(-130%) scale(0.85); opacity: 0; }
+      12% { transform: translateY(0) scale(1.04); opacity: 1; }
+      18% { transform: translateY(0) scale(1); opacity: 1; }
+      84% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-120%) scale(0.9); opacity: 0; }
+    }
+    .ach-banner {
+      animation: achBannerInOut 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.38), 0 0 0 3px #facc15, 0 0 24px rgba(250, 204, 21, 0.5);
+    }
     /* Animated Loading Screen */
     @keyframes loadBounce {
       0%, 100% { transform: translateY(0) scaleX(1.14) scaleY(0.84) rotate(0deg); }
@@ -160,6 +172,9 @@
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+
+  <!-- Top-Center Achievement Banner Container -->
+  <div id="achievementBannerContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-3"></div>
 
   <!-- 30-Second Dark 3D Spotlight Carousel Loading Screen -->
   <div id="loadingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-between py-6 px-4 sm:p-8 overflow-hidden pointer-events-auto"
@@ -324,7 +339,7 @@
 
   <!-- Level Complete Overlay -->
   <div id="levelCompleteOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-md p-6 text-center">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-md p-6 text-center max-h-[92vh] overflow-y-auto">
       <div class="text-sm font-bold uppercase tracking-widest text-emerald-600">20 Mounds Cleared!</div>
       <h2 id="levelCompleteTitle" class="text-4xl font-bold text-slate-800 mt-1">Level 1 Complete!</h2>
 
@@ -350,6 +365,16 @@
           <span>❤️ Lives Bonus (<span id="lcLivesCount">0</span> × 10)</span>
           <span id="lcLivesPts" class="font-bold">+0</span>
         </div>
+        <div class="flex justify-between font-semibold text-amber-600">
+          <span>🏆 Achievements (<span id="lcAchCount">0</span>)</span>
+          <span id="lcAchPts" class="font-bold">+0</span>
+        </div>
+      </div>
+
+      <!-- Level Achievements Earned -->
+      <div id="lcAchSection" class="hidden mt-3 bg-amber-50/80 rounded-2xl p-3 border border-amber-200 text-left">
+        <div class="text-xs uppercase font-bold tracking-wider text-amber-700 mb-1.5">Unlocked This Level</div>
+        <div id="lcAchList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
       </div>
 
       <div class="mt-4 bg-amber-50 rounded-2xl py-3 border-2 border-amber-200">
@@ -367,7 +392,7 @@
   <div id="gameOverOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="w-full max-w-4xl flex flex-col md:flex-row gap-4 items-stretch justify-center max-h-[92vh]">
       <!-- Score Summary -->
-      <div class="bg-white rounded-3xl shadow-2xl border-4 border-white p-5 sm:p-6 text-center flex-1 flex flex-col justify-between">
+      <div class="bg-white rounded-3xl shadow-2xl border-4 border-white p-5 sm:p-6 text-center flex-1 flex flex-col justify-between overflow-y-auto">
         <div>
           <h2 class="text-3xl sm:text-4xl font-bold text-rose-500">Game Over!</h2>
           <p class="text-slate-500 font-semibold mt-0.5"><span id="goPlayerName">Player</span> • Reached Level <span id="goLevel">1</span></p>
@@ -395,6 +420,18 @@
             <div class="flex justify-between font-semibold text-slate-600">
               <span>🔵 Outer Ring</span><span id="goPctOut">0 (0%)</span>
             </div>
+            <div class="flex justify-between font-semibold text-amber-600 pt-1 border-t border-slate-200">
+              <span>🏆 Achievement Bonus</span><span id="goAchPts">+0</span>
+            </div>
+          </div>
+
+          <!-- Game Achievements Summary -->
+          <div class="mt-3 bg-amber-50/70 rounded-2xl p-2.5 border border-amber-200 text-left">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs uppercase font-bold tracking-wider text-amber-700">Achievements Earned</span>
+              <span id="goAchCount" class="text-xs font-bold text-amber-800">0 / 15</span>
+            </div>
+            <div id="goAchList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
           </div>
         </div>
 
@@ -450,14 +487,49 @@
     }
 
     // =========================================================================
-    // 1. CONSTANTS, STATE & STORAGE
+    // 1. CONSTANTS, STATE, ACHIEVEMENTS & STORAGE
     // =========================================================================
     const CHAR_KEY = 'rubber_jump_char_v1';
     const BEST_KEY = 'rubber_jump_best_v1';
     const BOARD_KEY = 'rubber_jump_scoreboard_v1';
+    const ACH_KEY = 'rubber_jump_achievements_v1';
     const MOUNDS_PER_LEVEL = 20;
     const MOUND_RADIUS = 1.6;
     const MOUND_TOP_Y = 0;
+
+    const ACHIEVEMENTS = [
+      { id: 'first_bull',      icon: '🎯', name: 'Dead Centre!',        desc: 'Land your first bullseye',              pts: 10 },
+      { id: 'double_bull',     icon: '🔥', name: 'Double Trouble',      desc: '2 back-to-back bullseyes',              pts: 25 },
+      { id: 'hat_trick',       icon: '🎩', name: 'Hat-Trick Hero',      desc: '3 bullseyes in a row!',                 pts: 50 },
+      { id: 'bullseye_5',      icon: '🏹', name: 'Sharpshooter',        desc: 'Land 5 bullseyes in one game',          pts: 30 },
+      { id: 'bullseye_10',     icon: '👑', name: 'Bullseye Royalty',    desc: 'Land 10 bullseyes in one game',         pts: 60 },
+      { id: 'safe_streak_5',   icon: '🐸', name: 'Warming Up',          desc: '5 safe landings in a row',              pts: 10 },
+      { id: 'safe_streak_10',  icon: '⚡', name: 'Unstoppable',         desc: '10 safe landings in a row',             pts: 25 },
+      { id: 'safe_streak_20',  icon: '🚀', name: 'Bounce Machine',      desc: '20 safe landings in a row',             pts: 50 },
+      { id: 'flawless_level',  icon: '💎', name: 'Flawless Level',      desc: 'Clear a level without losing a life',   pts: 40 },
+      { id: 'one_up_hero',     icon: '💚', name: 'Extra Life!',         desc: 'Catch the orbiting 1UP token',          pts: 20 },
+      { id: 'edge_clutch',     icon: '😅', name: 'Living on the Edge',  desc: 'Save yourself on the very outer rim',   pts: 10 },
+      { id: 'level_1_clear',   icon: '🏁', name: 'First Finish',        desc: 'Complete Level 1',                      pts: 15 },
+      { id: 'level_3_reach',   icon: '🌪️', name: 'Tilt Master',         desc: 'Complete Level 2 (rotating mounds!)',   pts: 35 },
+      { id: 'score_100',       icon: '💯', name: 'Century Club',        desc: 'Reach 100 points in one game',          pts: 20 },
+      { id: 'score_250',       icon: '🌟', name: 'Super Bouncer',       desc: 'Reach 250 points in one game',          pts: 50 }
+    ];
+
+    let allTimeAchIds = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(ACH_KEY) || '[]');
+      if (Array.isArray(saved)) allTimeAchIds = new Set(saved);
+    } catch (e) {}
+
+    let runAchIds = new Set();
+    let runAchPts = 0;
+    let levelAchIds = new Set();
+    let levelAchPts = 0;
+    let bullseyeStreak = 0;
+    let safeStreak = 0;
+    let levelLivesLost = 0;
+    const achBannerQueue = [];
+    let achBannerShowing = false;
 
     const CHARACTERS = [
       { id: 'duck', name: 'Rubber Duck', desc: 'Squeaky classic bouncer', color: '#facc15' },
@@ -544,6 +616,69 @@
 
     hudBest.textContent = bestScore;
 
+    // Achievement Banner Queue & Unlock Helper
+    function processAchievementQueue() {
+      if (achBannerShowing || achBannerQueue.length === 0) return;
+      achBannerShowing = true;
+      const ach = achBannerQueue.shift();
+      const container = document.getElementById('achievementBannerContainer');
+      if (container) {
+        const el = document.createElement('div');
+        el.className = 'ach-banner w-full bg-slate-900/95 text-white rounded-2xl px-4 py-2.5 flex items-center gap-3 backdrop-blur-md';
+        el.innerHTML = `
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center text-2xl shrink-0 shadow-inner border-2 border-yellow-200">
+            ${ach.icon}
+          </div>
+          <div class="flex-1 min-w-0 text-left">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-yellow-300 leading-none">Achievement Unlocked!</div>
+            <div class="text-base font-bold text-white leading-tight truncate">${ach.name}</div>
+            <div class="text-xs text-slate-300 leading-tight truncate">${ach.desc}</div>
+          </div>
+          <div class="bg-emerald-500 text-white font-bold text-xs px-2.5 py-1 rounded-full shrink-0 border border-emerald-300">
+            +${ach.pts}
+          </div>
+        `;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+          achBannerShowing = false;
+          processAchievementQueue();
+        }, 3450);
+      } else {
+        achBannerShowing = false;
+      }
+    }
+
+    function unlockAchievement(id) {
+      if (runAchIds.has(id)) return;
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (!ach) return;
+
+      runAchIds.add(id);
+      runAchPts += ach.pts;
+      levelAchIds.add(id);
+      levelAchPts += ach.pts;
+      allTimeAchIds.add(id);
+      try { localStorage.setItem(ACH_KEY, JSON.stringify([...allTimeAchIds])); } catch (e) {}
+
+      score += ach.pts;
+      hudScore.textContent = String(score);
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem(BEST_KEY, String(bestScore));
+        hudBest.textContent = String(bestScore);
+      }
+
+      if (sfx.playAchievement) sfx.playAchievement();
+      achBannerQueue.push(ach);
+      processAchievementQueue();
+    }
+
+    function checkScoreAchievements() {
+      if (score >= 100) unlockAchievement('score_100');
+      if (score >= 250) unlockAchievement('score_250');
+    }
+
     // Firebase Auth Listener & Helpers
     async function loadCloudProfile(uid) {
       if (!fbDb || !uid) return;
@@ -562,6 +697,10 @@
           }
           if (data.name && !playerNameInput.value.trim()) {
             playerNameInput.value = String(data.name).slice(0, 10).toUpperCase();
+          }
+          if (Array.isArray(data.achievements)) {
+            data.achievements.forEach(a => allTimeAchIds.add(a));
+            try { localStorage.setItem(ACH_KEY, JSON.stringify([...allTimeAchIds])); } catch (e) {}
           }
         }
       } catch (e) {
@@ -585,6 +724,7 @@
           totalInner: (prev.totalInner || 0) + runStats.inner,
           totalMid: (prev.totalMid || 0) + runStats.mid,
           totalOut: (prev.totalOut || 0) + runStats.out,
+          achievements: [...allTimeAchIds],
           gamesPlayed: (prev.gamesPlayed || 0) + 1,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
@@ -725,6 +865,21 @@
           gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.18);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t + i * 0.06); osc.stop(t + i * 0.06 + 0.2);
+        });
+      },
+      playAchievement() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        const t = audioCtx.currentTime;
+        [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t + i * 0.07);
+          gain.gain.setValueAtTime(0.13, t + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.32);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t + i * 0.07); osc.stop(t + i * 0.07 + 0.35);
         });
       },
       playFall() {
@@ -1467,6 +1622,10 @@
       prevPowerPct = 0;
       prevPowerTick.classList.add('hidden');
       runStats = { bull: 0, inner: 0, mid: 0, out: 0 };
+      runAchIds = new Set();
+      runAchPts = 0;
+      bullseyeStreak = 0;
+      safeStreak = 0;
       hudScore.textContent = '0';
       startLevel(1);
     }
@@ -1475,6 +1634,9 @@
       level = lvl;
       currentMoundIndex = 0;
       levelStats = { bull: 0, inner: 0, mid: 0, out: 0 };
+      levelAchIds = new Set();
+      levelAchPts = 0;
+      levelLivesLost = 0;
       hudLevel.textContent = String(level);
       updateLivesUI();
       buildLevel(level);
@@ -1559,6 +1721,22 @@
 
         levelStats[tier]++;
         runStats[tier]++;
+        safeStreak++;
+        if (tier === 'bull') {
+          bullseyeStreak++;
+          unlockAchievement('first_bull');
+          if (bullseyeStreak >= 2) unlockAchievement('double_bull');
+          if (bullseyeStreak >= 3) unlockAchievement('hat_trick');
+          if (runStats.bull >= 5) unlockAchievement('bullseye_5');
+          if (runStats.bull >= 10) unlockAchievement('bullseye_10');
+        } else {
+          bullseyeStreak = 0;
+        }
+        if (safeStreak >= 5) unlockAchievement('safe_streak_5');
+        if (safeStreak >= 10) unlockAchievement('safe_streak_10');
+        if (safeStreak >= 20) unlockAchievement('safe_streak_20');
+        if (dist >= MOUND_RADIUS * 0.88) unlockAchievement('edge_clutch');
+
         score += pts;
         hudScore.textContent = String(score);
         if (score > bestScore) {
@@ -1566,6 +1744,7 @@
           localStorage.setItem(BEST_KEY, String(bestScore));
           hudBest.textContent = String(bestScore);
         }
+        checkScoreAchievements();
 
         sfx.playLand(tier);
         showScorePop(label, col);
@@ -1586,6 +1765,9 @@
         }
       } else {
         // Missed! Solid cylinder push-out + "trump" fall sound
+        bullseyeStreak = 0;
+        safeStreak = 0;
+        levelLivesLost++;
         sfx.playFall();
         const nx = player.position.x - next.x;
         const nz = player.position.z - next.z;
@@ -1597,6 +1779,10 @@
 
     function showLevelComplete() {
       gameState = State.LEVEL_COMPLETE;
+      if (levelLivesLost === 0) unlockAchievement('flawless_level');
+      if (level === 1) unlockAchievement('level_1_clear');
+      if (level === 2) unlockAchievement('level_3_reach');
+
       const livesBonus = lives * 10;
       score += livesBonus;
       hudScore.textContent = String(score);
@@ -1605,6 +1791,7 @@
         localStorage.setItem(BEST_KEY, String(bestScore));
         hudBest.textContent = String(bestScore);
       }
+      checkScoreAchievements();
 
       document.getElementById('levelCompleteTitle').textContent = `Level ${level} Complete!`;
       document.getElementById('lcBullCount').textContent = levelStats.bull;
@@ -1617,12 +1804,32 @@
       document.getElementById('lcOutPts').textContent = `+${levelStats.out}`;
       document.getElementById('lcLivesCount').textContent = lives;
       document.getElementById('lcLivesPts').textContent = `+${livesBonus}`;
+      document.getElementById('lcAchCount').textContent = levelAchIds.size;
+      document.getElementById('lcAchPts').textContent = `+${levelAchPts}`;
+
+      const lcAchSection = document.getElementById('lcAchSection');
+      const lcAchList = document.getElementById('lcAchList');
+      if (levelAchIds.size > 0) {
+        lcAchSection.classList.remove('hidden');
+        lcAchList.innerHTML = '';
+        levelAchIds.forEach((id) => {
+          const ach = ACHIEVEMENTS.find(a => a.id === id);
+          if (!ach) return;
+          const pill = document.createElement('span');
+          pill.className = 'inline-flex items-center gap-1 bg-white border border-amber-300 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm';
+          pill.textContent = `${ach.icon} ${ach.name} (+${ach.pts})`;
+          lcAchList.appendChild(pill);
+        });
+      } else {
+        lcAchSection.classList.add('hidden');
+      }
+
       nextLevelBtn.textContent = `READY UP! (Level ${level + 1}) ▶`;
 
       levelCompleteOverlay.classList.remove('hidden');
 
       const totalEl = document.getElementById('lcTotalScore');
-      const startVal = Math.max(0, score - livesBonus - (levelStats.bull * 5 + levelStats.inner * 3 + levelStats.mid * 2 + levelStats.out));
+      const startVal = Math.max(0, score - livesBonus - levelAchPts - (levelStats.bull * 5 + levelStats.inner * 3 + levelStats.mid * 2 + levelStats.out));
       const t0 = performance.now();
       function roll(now) {
         const p = Math.min(1, (now - t0) / 800);
@@ -1749,6 +1956,23 @@
       document.getElementById('goPctInner').textContent = `${runStats.inner} (${pct(runStats.inner)}%)`;
       document.getElementById('goPctMid').textContent = `${runStats.mid} (${pct(runStats.mid)}%)`;
       document.getElementById('goPctOut').textContent = `${runStats.out} (${pct(runStats.out)}%)`;
+      document.getElementById('goAchPts').textContent = `+${runAchPts}`;
+      document.getElementById('goAchCount').textContent = `${runAchIds.size} / ${ACHIEVEMENTS.length}`;
+
+      const goAchList = document.getElementById('goAchList');
+      goAchList.innerHTML = '';
+      if (runAchIds.size === 0) {
+        goAchList.innerHTML = '<span class="text-xs text-slate-400 font-semibold italic">None unlocked this game — keep bouncing!</span>';
+      } else {
+        runAchIds.forEach((id) => {
+          const ach = ACHIEVEMENTS.find(a => a.id === id);
+          if (!ach) return;
+          const pill = document.createElement('span');
+          pill.className = 'inline-flex items-center gap-1 bg-white border border-amber-300 text-slate-800 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm';
+          pill.textContent = `${ach.icon} ${ach.name} (+${ach.pts})`;
+          goAchList.appendChild(pill);
+        });
+      }
 
       gameOverOverlay.classList.remove('hidden');
       setTimeout(saveScoreAndRenderBoard, 60);
@@ -1959,6 +2183,7 @@
           lives++;
           updateLivesUI();
           sfx.play1Up();
+          unlockAchievement('one_up_hero');
           showScorePop('❤️ +1 LIFE!', '#22c55e');
           spawnParticles(oneUpToken.position, '#22c55e', 22, 5.5);
         }
