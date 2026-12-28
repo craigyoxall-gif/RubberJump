@@ -1317,8 +1317,16 @@
     scene.add(spacePlanets);
 
     function lerpNum(a, b, t) { return a + (b - a) * t; }
-    function updateSpaceEnvironment(elevY) {
-      const t = Math.max(0, Math.min(1, (elevY - 1.5) / 11.5));
+    let peakSpaceElevation = 0;
+    let smoothedSpaceT = 0;
+    function updateSpaceEnvironment(elevY, dt = 0.016) {
+      if (gameState === State.IDLE || gameState === State.CHARGING || gameState === State.JETPACK || gameState === State.JUMPING) {
+        peakSpaceElevation = Math.max(peakSpaceElevation, elevY);
+      }
+      const levelBoost = Math.max(0, (level - 3) * 0.65);
+      const targetT = Math.max(0, Math.min(1, (peakSpaceElevation + levelBoost - 1.5) / 11.5));
+      smoothedSpaceT += (targetT - smoothedSpaceT) * Math.min(1, dt * 1.4);
+      const t = smoothedSpaceT;
       const r1 = lerpNum(184, 5, t),   g1 = lerpNum(228, 7, t),   b1 = lerpNum(255, 22, t);
       const r2 = lerpNum(230, 18, t),  g2 = lerpNum(246, 22, t),  b2 = lerpNum(255, 58, t);
       const r3 = lerpNum(243, 42, t),  g3 = lerpNum(239, 28, t),  b3 = lerpNum(230, 74, t);
