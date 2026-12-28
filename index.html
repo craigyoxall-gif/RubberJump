@@ -56,6 +56,13 @@
       font-weight: 700; text-shadow: 0 3px 0 rgba(0,0,0,0.2);
       animation: floatPop 1.05s ease-out forwards;
     }
+    .score-pop-combo {
+      position: fixed; pointer-events: none; z-index: 100;
+      text-align: center;
+      font-weight: 700;
+      text-shadow: 0 3px 0 rgba(15, 23, 42, 0.3), 0 0 16px rgba(250, 204, 21, 0.55);
+      animation: achFloatPop 2.2s ease-out forwards;
+    }
     .flying-score {
       position: fixed; z-index: 90; pointer-events: none;
       font-weight: 700; font-size: 2rem; color: #facc15;
@@ -64,22 +71,11 @@
     }
     /* Achievement Floating Pop (matches Bullseye / Ring landing pop style) */
     @keyframes achFloatPop {
-      0% { transform: translate(-50%, 10px) scale(0.65); opacity: 0; }
-      14% { transform: translate(-50%, -12px) scale(1.18); opacity: 1; }
-      24% { transform: translate(-50%, -18px) scale(1.0); opacity: 1; }
-      80% { transform: translate(-50%, -32px) scale(1.0); opacity: 1; }
-      100% { transform: translate(-50%, -78px) scale(0.92); opacity: 0; }
-    }
-    .ach-pop {
-      position: fixed;
-      left: 50%;
-      top: 30%;
-      pointer-events: none;
-      z-index: 100;
-      text-align: center;
-      font-weight: 700;
-      text-shadow: 0 4px 0 rgba(15, 23, 42, 0.35), 0 0 18px rgba(250, 204, 21, 0.65);
-      animation: achFloatPop 2.6s ease-out forwards;
+      0% { transform: translate(-50%, 8px) scale(0.68); opacity: 0; }
+      14% { transform: translate(-50%, -14px) scale(1.14); opacity: 1; }
+      24% { transform: translate(-50%, -20px) scale(1.0); opacity: 1; }
+      78% { transform: translate(-50%, -36px) scale(1.0); opacity: 1; }
+      100% { transform: translate(-50%, -78px) scale(0.95); opacity: 0; }
     }
     /* Animated Loading Screen */
     @keyframes loadBounce {
@@ -179,9 +175,6 @@
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
-
-  <!-- Achievement Floating Pop Container -->
-  <div id="achievementBannerContainer" class="fixed inset-0 z-[100] pointer-events-none"></div>
 
   <!-- 30-Second Dark 3D Spotlight Carousel Loading Screen -->
   <div id="loadingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-between py-6 px-4 sm:p-8 overflow-hidden pointer-events-auto"
@@ -543,8 +536,7 @@
     let levelJetpackMounds = 0;
     let levelJetpackBonus = 0;
     let jetpackAnim = null;
-    const achBannerQueue = [];
-    let achBannerShowing = false;
+    let pendingAchPops = [];
 
     const CHARACTERS = [
       { id: 'duck', name: 'Rubber Duck', desc: 'Squeaky classic bouncer', color: '#facc15' },
@@ -632,29 +624,16 @@
 
     hudBest.textContent = bestScore;
 
-    // Achievement Floating Pop Queue & Unlock Helper (matches bullseye/ring pop style)
-    function processAchievementQueue() {
-      if (achBannerShowing || achBannerQueue.length === 0) return;
-      achBannerShowing = true;
-      const ach = achBannerQueue.shift();
-      const container = document.getElementById('achievementBannerContainer');
-      if (container) {
-        const el = document.createElement('div');
-        el.className = 'ach-pop flex flex-col items-center gap-0.5 whitespace-nowrap';
-        el.innerHTML = `
-          <div class="text-xs sm:text-sm uppercase tracking-widest text-yellow-200 font-bold">🏆 Achievement!</div>
-          <div class="text-2xl sm:text-3xl font-bold text-yellow-300 leading-tight">${ach.icon} ${ach.name} +${ach.pts}!</div>
-          <div class="text-xs sm:text-sm text-white/95 font-semibold">${ach.desc}</div>
-        `;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.remove();
-          achBannerShowing = false;
-          processAchievementQueue();
-        }, 2650);
-      } else {
-        achBannerShowing = false;
-      }
+    // Achievement Unlock Helper (queues into the centered landing pop)
+    let achFlushTimer = null;
+    function flushStandaloneAchievements() {
+      if (achFlushTimer) return;
+      achFlushTimer = setTimeout(() => {
+        achFlushTimer = null;
+        if (pendingAchPops.length === 0) return;
+        const achs = pendingAchPops.splice(0);
+        showScorePop('', '#facc15', achs);
+      }, 60);
     }
 
     function unlockAchievement(id) {
@@ -678,8 +657,8 @@
       }
 
       if (sfx.playAchievement) sfx.playAchievement();
-      achBannerQueue.push(ach);
-      processAchievementQueue();
+      pendingAchPops.push(ach);
+      flushStandaloneAchievements();
     }
 
     function checkScoreAchievements() {
@@ -1018,6 +997,48 @@
       g.userData.speed = 0.35 + Math.random() * 0.4;
       scene.add(g);
       clouds.push(g);
+    }
+
+    // Starfield for upper atmosphere (Level 5+) & deep space (Level 10+)
+    const starCount = 900;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 55 + Math.random() * 75;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: '#ffffff', size: 0.7, transparent: true, opacity: 0, fog: false });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    function updateAtmosphereForLevel(lvl) {
+      if (lvl < 5) {
+        scene.background = null;
+        scene.fog.color.set('#dff3ff');
+        scene.fog.density = 0.012;
+        starMat.opacity = 0;
+        cloudMat.opacity = 0.88;
+        return;
+      }
+      // Smoothly transition from low-earth atmosphere (L5) to deep space (L10+)
+      const t = Math.min(1, (lvl - 5) / 5);
+      const dayColor = new THREE.Color('#60a5fa');
+      const midColor = new THREE.Color('#0f172a');
+      const spaceColor = new THREE.Color('#020617');
+      const sky = t < 0.65
+        ? dayColor.clone().lerp(midColor, t / 0.65)
+        : midColor.clone().lerp(spaceColor, (t - 0.65) / 0.35);
+
+      scene.background = sky;
+      scene.fog.color.copy(sky);
+      scene.fog.density = THREE.MathUtils.lerp(0.011, 0.0045, t);
+      starMat.opacity = Math.min(1, Math.max(0, (t - 0.08) * 1.15));
+      cloudMat.opacity = Math.max(0, 0.72 * (1 - t * 1.15));
     }
 
     // Particles
@@ -1368,9 +1389,9 @@
     let oneUpOrbitCenter = new THREE.Vector3();
     let oneUpOrbitRing = null;
 
-    function createMound(x, z, index, isRotating = false) {
+    function createMound(x, z, index, isRotating = false, y = 0) {
       const g = new THREE.Group();
-      g.position.set(x, 0, z);
+      g.position.set(x, y, z);
 
       const capSideMat = new THREE.MeshStandardMaterial({ color: isRotating ? '#f59e0b' : '#84cc16', roughness: 0.75 });
       const capTopMat = new THREE.MeshStandardMaterial({ map: archeryTexture, roughness: 0.55 });
@@ -1403,24 +1424,24 @@
 
       moundGroup.add(g);
       return {
-        group: g, x, z, index, isRotating,
+        group: g, x, y, z, index, isRotating,
         rotPhase: Math.random() * Math.PI * 2,
         tiltAngle: 0,
         badge
       };
     }
 
-    function createOneUpToken(x, z) {
+    function createOneUpToken(x, z, y = 0) {
       if (oneUpToken) { scene.remove(oneUpToken); oneUpToken = null; }
       if (oneUpOrbitRing) { scene.remove(oneUpOrbitRing); oneUpOrbitRing = null; }
 
-      oneUpOrbitCenter.set(x, 2.2, z);
+      oneUpOrbitCenter.set(x, y + 2.2, z);
       const orbitRadius = 3.1;
       const ringGeo = new THREE.RingGeometry(orbitRadius - 0.05, orbitRadius + 0.05, 48);
       const ringMat = new THREE.MeshBasicMaterial({ color: '#22c55e', side: THREE.DoubleSide, transparent: true, opacity: 0.38 });
       oneUpOrbitRing = new THREE.Mesh(ringGeo, ringMat);
       oneUpOrbitRing.rotation.x = -Math.PI / 2;
-      oneUpOrbitRing.position.set(x, 2.2, z);
+      oneUpOrbitRing.position.set(x, y + 2.2, z);
       scene.add(oneUpOrbitRing);
 
       const token = new THREE.Group();
@@ -1447,7 +1468,7 @@
       token.userData.collected = false;
       token.userData.radius = orbitRadius;
       token.userData.angle = 0;
-      token.position.set(x + orbitRadius, 2.2, z);
+      token.position.set(x + orbitRadius, y + 2.2, z);
       scene.add(token);
       oneUpToken = token;
     }
@@ -1456,8 +1477,8 @@
       while (moundGroup.children.length > 0) moundGroup.remove(moundGroup.children[0]);
       mounds = [];
 
-      let x = 0, z = 0;
-      mounds.push(createMound(x, z, 0, false));
+      let x = 0, z = 0, y = 0;
+      mounds.push(createMound(x, z, 0, false, y));
 
       const rotCount = lvl >= 2 ? Math.min(8, (lvl - 1) * 2) : 0;
       const rotIndices = new Set();
@@ -1472,13 +1493,18 @@
         const dist = baseDist + Math.random() * 2.6;
         if (dirRight) x += dist;
         else z -= dist;
-        mounds.push(createMound(x, z, i, rotIndices.has(i)));
+        if (lvl >= 3) {
+          const stepMin = 0.25 + Math.min(0.55, (lvl - 3) * 0.08);
+          const stepMax = 0.75 + Math.min(0.9, (lvl - 3) * 0.12);
+          y += stepMin + Math.random() * (stepMax - stepMin);
+        }
+        mounds.push(createMound(x, z, i, rotIndices.has(i), y));
       }
 
       // Place 1UP token orbiting between mound 6 and mound 7
       if (mounds.length > 7) {
         const m6 = mounds[6], m7 = mounds[7];
-        createOneUpToken((m6.x + m7.x) / 2, (m6.z + m7.z) / 2);
+        createOneUpToken((m6.x + m7.x) / 2, (m6.z + m7.z) / 2, (m6.y + m7.y) / 2);
       }
       updateTargetBadge();
     }
@@ -1686,15 +1712,28 @@
       if (lives <= 0) hudLives.innerHTML = '<span class="text-xs font-bold text-slate-400">NO LIVES</span>';
     }
 
-    function showScorePop(text, color = '#facc15') {
+    function showScorePop(text, color = '#facc15', achievements = []) {
       const el = document.createElement('div');
-      el.className = 'score-pop text-2xl sm:text-3xl';
       el.style.left = '50%';
       el.style.top = '42%';
-      el.style.color = color;
-      el.textContent = text;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1100);
+      if (achievements && achievements.length > 0) {
+        el.className = 'score-pop-combo flex flex-col items-center gap-1 whitespace-nowrap';
+        const achHtml = achievements.map(ach =>
+          `<div class="text-lg sm:text-xl font-bold text-yellow-300 leading-tight">🏆 ${ach.icon} ${ach.name} <span class="text-white/95">+${ach.pts}</span></div>`
+        ).join('');
+        el.innerHTML = `
+          ${text ? `<div class="text-2xl sm:text-3xl leading-tight" style="color:${color}">${text}</div>` : ''}
+          <div class="flex flex-col items-center gap-0.5 mt-0.5">${achHtml}</div>
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2250);
+      } else {
+        el.className = 'score-pop text-2xl sm:text-3xl';
+        el.style.color = color;
+        el.textContent = text;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      }
     }
 
     function startNewGame() {
@@ -1726,8 +1765,10 @@
       hudLevel.textContent = String(level);
       updateLivesUI();
       buildLevel(level);
+      updateAtmosphereForLevel(level);
 
-      player.position.set(0, MOUND_TOP_Y, 0);
+      const startY = mounds[0] ? mounds[0].y : MOUND_TOP_Y;
+      player.position.set(0, startY, 0);
       player.rotation.set(0, 0, 0);
       player.scale.set(1, 1, 1);
       setPlayerPowerGlow(0);
@@ -1749,9 +1790,10 @@
       const cur = mounds[currentMoundIndex] || mounds[0];
       const next = mounds[currentMoundIndex + 1] || cur;
       const midX = (cur.x + next.x) * 0.5;
+      const midY = (cur.y + next.y) * 0.5;
       const midZ = (cur.z + next.z) * 0.5;
-      camLookTarget.set(midX, 0.4, midZ);
-      camPosTarget.set(midX - 8.5, 9.5, midZ + 12.5);
+      camLookTarget.set(midX, midY + 0.4, midZ);
+      camPosTarget.set(midX - 8.5, midY + 9.5, midZ + 12.5);
     }
 
     function beginCharge() {
@@ -1781,8 +1823,9 @@
 
       const jumpDist = 1.6 + charge * 9.2;
       jumpStart.copy(player.position);
-      jumpEnd.set(player.position.x + dirX * jumpDist, MOUND_TOP_Y, player.position.z + dirZ * jumpDist);
-      jumpPeak = 2.8 + charge * 3.8;
+      jumpEnd.set(player.position.x + dirX * jumpDist, next.y, player.position.z + dirZ * jumpDist);
+      const heightDiff = Math.max(0, next.y - cur.y);
+      jumpPeak = 2.8 + charge * 3.8 + heightDiff * 0.45;
       jumpDuration = 0.46 + charge * 0.24;
       jumpProgress = 0;
 
@@ -1809,12 +1852,14 @@
 
       unlockAchievement('jetpack_legend');
       checkScoreAchievements();
-      showScorePop('🚀 JETPACK AWARD! 5× BULLSEYE!', '#fb923c');
+      const jpAchs = pendingAchPops.splice(0);
+      if (achFlushTimer) { clearTimeout(achFlushTimer); achFlushTimer = null; }
+      showScorePop('🚀 JETPACK AWARD! 5× BULLSEYE!', '#fb923c', jpAchs);
       spawnParticles(player.position, '#fb923c', 28, 6);
 
       const waypoints = [];
       for (let i = currentMoundIndex; i <= MOUNDS_PER_LEVEL; i++) {
-        if (mounds[i]) waypoints.push(new THREE.Vector3(mounds[i].x, MOUND_TOP_Y + 4.4, mounds[i].z));
+        if (mounds[i]) waypoints.push(new THREE.Vector3(mounds[i].x, mounds[i].y + 4.4, mounds[i].z));
       }
       const endMound = mounds[MOUNDS_PER_LEVEL] || mounds[mounds.length - 1];
 
@@ -1824,7 +1869,7 @@
         t: 0,
         startPos: player.position.clone(),
         waypoints,
-        endPos: new THREE.Vector3(endMound.x, MOUND_TOP_Y, endMound.z)
+        endPos: new THREE.Vector3(endMound.x, endMound.y, endMound.z)
       };
     }
 
@@ -1871,10 +1916,12 @@
         checkScoreAchievements();
 
         sfx.playLand(tier);
-        showScorePop(label, col);
+        const earnedAchs = pendingAchPops.splice(0);
+        if (achFlushTimer) { clearTimeout(achFlushTimer); achFlushTimer = null; }
+        showScorePop(label, col, earnedAchs);
         spawnParticles(player.position, col, tier === 'bull' ? 24 : 12, 5);
 
-        player.position.y = MOUND_TOP_Y;
+        player.position.y = next.y;
         player.rotation.set(0, jumpYaw, 0);
         player.scale.set(1.22, 0.72, 1.22);
         currentMoundIndex++;
@@ -2318,7 +2365,9 @@
           updateLivesUI();
           sfx.play1Up();
           unlockAchievement('one_up_hero');
-          showScorePop('❤️ +1 LIFE!', '#22c55e');
+          const oneUpAchs = pendingAchPops.splice(0);
+          if (achFlushTimer) { clearTimeout(achFlushTimer); achFlushTimer = null; }
+          showScorePop('❤️ +1 LIFE!', '#22c55e', oneUpAchs);
           spawnParticles(oneUpToken.position, '#22c55e', 22, 5.5);
         }
       }
@@ -2378,7 +2427,7 @@
           player.position.lerpVectors(jetpackAnim.landStart, jetpackAnim.endPos, ease);
           player.rotation.set(0.35 * (1 - ease), jumpYaw, 0);
           camLookTarget.copy(player.position);
-          camPosTarget.set(player.position.x - 8.5, 9.5, player.position.z + 12.5);
+          camPosTarget.set(player.position.x - 8.5, jetpackAnim.endPos.y + 9.5, player.position.z + 12.5);
           if (p >= 1) {
             jetpackMesh.visible = false;
             jetpackAnim = null;
@@ -2417,7 +2466,7 @@
         jumpProgress += dt / jumpDuration;
         const t = Math.min(1, jumpProgress);
         player.position.lerpVectors(jumpStart, jumpEnd, t);
-        player.position.y = MOUND_TOP_Y + 4 * jumpPeak * t * (1 - t);
+        player.position.y = THREE.MathUtils.lerp(jumpStart.y, jumpEnd.y, t) + 4 * jumpPeak * t * (1 - t);
         player.rotation.set(t * Math.PI * 2, jumpYaw, 0);
         const stretch = 1 + Math.sin(t * Math.PI) * 0.22;
         player.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
@@ -2429,12 +2478,12 @@
         fallVel.y -= 18 * dt;
         player.position.addScaledVector(fallVel, dt);
         player.rotation.x += dt * 4;
-        if (player.position.y < -8) {
+        const safe = mounds[currentMoundIndex] || { y: MOUND_TOP_Y };
+        if (player.position.y < safe.y - 8) {
           lives--;
           updateLivesUI();
           if (lives > 0) {
-            const safe = mounds[currentMoundIndex];
-            player.position.set(safe.x, MOUND_TOP_Y, safe.z);
+            player.position.set(safe.x, safe.y, safe.z);
             player.rotation.set(0, jumpYaw, 0);
             player.scale.set(1, 1, 1);
             faceNextMound();
@@ -2462,11 +2511,14 @@
         updateCharacterFaces(player.userData.faces, dt);
       }
 
+      // Keep starfield centered on camera
+      starField.position.copy(camCurrentLook);
+
       // Smooth camera tracking
       camera.position.lerp(camPosTarget, Math.min(1, dt * 3.5));
       camCurrentLook.lerp(camLookTarget, Math.min(1, dt * 4.5));
       camera.lookAt(camCurrentLook);
-      dirLight.position.set(camCurrentLook.x + 12, 22, camCurrentLook.z + 10);
+      dirLight.position.set(camCurrentLook.x + 12, camCurrentLook.y + 22, camCurrentLook.z + 10);
       dirLight.target.position.copy(camCurrentLook);
 
       renderer.render(scene, camera);
