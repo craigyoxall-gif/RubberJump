@@ -230,6 +230,11 @@
             <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Score</div>
             <div id="hudScore" class="text-2xl font-bold text-rose-500 leading-tight">0</div>
           </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-amber-600 font-semibold leading-none">Boings</div>
+            <div id="hudBoings" class="text-xl font-bold text-amber-500 leading-tight">🪙 200</div>
+          </div>
         </div>
         <div id="hudLives" class="bg-white/85 backdrop-blur-md rounded-2xl px-3.5 py-1.5 shadow-md border-2 border-white inline-flex items-center gap-1.5 w-fit text-lg"></div>
       </div>
@@ -304,13 +309,21 @@
 
   <!-- Character Selection Carousel UI -->
   <div id="carouselOverlay" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col justify-between p-4 sm:p-6">
-    <div class="text-center">
+    <div class="flex flex-wrap items-center justify-center gap-3">
       <div class="inline-block bg-white/90 backdrop-blur px-5 py-2 rounded-full shadow-lg border-2 border-white">
         <span class="text-slate-500 text-sm font-semibold mr-2">Player:</span>
         <span id="carouselPlayerName" class="text-rose-500 font-bold text-lg"></span>
         <span class="mx-2 text-slate-300">|</span>
         <span class="text-slate-700 font-bold text-lg">Choose Your Rubber!</span>
       </div>
+      <div class="pointer-events-auto inline-flex items-center gap-2 bg-amber-50/95 backdrop-blur px-4 py-2 rounded-full shadow-lg border-2 border-amber-300">
+        <span class="text-lg">🪙</span>
+        <span id="carouselBoings" class="text-amber-600 font-bold text-lg">200</span>
+        <span class="text-xs font-bold uppercase text-amber-700">Boings</span>
+      </div>
+      <button id="openStoreBtn" type="button" class="pointer-events-auto game-btn bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm sm:text-base px-5 py-2 rounded-full shadow-lg border-b-4 border-purple-800">
+        🛒 Store
+      </button>
     </div>
 
     <div class="flex flex-col items-center gap-3 pointer-events-auto mb-2">
@@ -334,6 +347,27 @@
           READY UP! 🚀
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Boings Rubber Store Overlay -->
+  <div id="storeOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-purple-300 w-full max-w-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-3xl font-bold text-purple-700">🛒 Rubber Store</h2>
+          <p class="text-slate-500 text-xs sm:text-sm font-semibold">Spend your <span class="text-amber-600 font-bold">Boings</span> to unlock extra characters!</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-1.5 flex items-center gap-1.5 shadow-inner">
+            <span class="text-xl">🪙</span>
+            <span id="storeBoings" class="text-2xl font-bold text-amber-600">200</span>
+          </div>
+          <button id="closeStoreBtn" type="button" class="game-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-lg w-10 h-10 rounded-full flex items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <div id="storeGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-2"></div>
     </div>
   </div>
 
@@ -372,6 +406,10 @@
         <div class="flex justify-between font-semibold text-amber-600">
           <span>🏆 Achievements (<span id="lcAchCount">0</span>)</span>
           <span id="lcAchPts" class="font-bold">+0</span>
+        </div>
+        <div class="flex justify-between font-semibold text-amber-700 pt-1 border-t border-slate-200">
+          <span>🪙 Boings Earned</span>
+          <span id="lcBoingsEarned" class="font-bold text-amber-600">+0</span>
         </div>
       </div>
 
@@ -497,9 +535,37 @@
     const BEST_KEY = 'rubber_jump_best_v1';
     const BOARD_KEY = 'rubber_jump_scoreboard_v1';
     const ACH_KEY = 'rubber_jump_achievements_v1';
+    const BOINGS_KEY = 'rubber_jump_boings_v1';
+    const UNLOCKED_KEY = 'rubber_jump_unlocked_chars_v1';
     const MOUNDS_PER_LEVEL = 20;
     const MOUND_RADIUS = 1.6;
     const MOUND_TOP_Y = 0;
+
+    // Boings Currency (Testing default: 200 Boings = enough to buy 2 store characters)
+    let boings = parseInt(localStorage.getItem(BOINGS_KEY) || '', 10);
+    if (isNaN(boings)) {
+      boings = 200;
+      localStorage.setItem(BOINGS_KEY, String(boings));
+    }
+    let unlockedCharIds = new Set();
+    try {
+      const savedUnlocked = JSON.parse(localStorage.getItem(UNLOCKED_KEY) || '[]');
+      if (Array.isArray(savedUnlocked)) unlockedCharIds = new Set(savedUnlocked);
+    } catch (e) {}
+    function saveBoings() {
+      localStorage.setItem(BOINGS_KEY, String(boings));
+      if (hudBoings) hudBoings.textContent = `🪙 ${boings}`;
+      if (carouselBoings) carouselBoings.textContent = String(boings);
+      if (storeBoings) storeBoings.textContent = String(boings);
+    }
+    function saveUnlockedChars() {
+      try { localStorage.setItem(UNLOCKED_KEY, JSON.stringify([...unlockedCharIds])); } catch (e) {}
+    }
+    function addBoings(amount) {
+      if (amount <= 0) return;
+      boings += amount;
+      saveBoings();
+    }
 
     const ACHIEVEMENTS = [
       { id: 'first_bull',      icon: '🎯', name: 'Dead Centre!',        desc: 'Land your first bullseye',              pts: 10 },
@@ -539,14 +605,26 @@
     let pendingAchPops = [];
 
     const CHARACTERS = [
-      { id: 'duck', name: 'Rubber Duck', desc: 'Squeaky classic bouncer', color: '#facc15' },
-      { id: 'eraser', name: 'Classic Eraser', desc: 'Tapered coral-pink rubber', color: '#f27873' },
-      { id: 'block', name: 'Block Eraser', desc: 'Old-school pink school rubber', color: '#f4a2a0' },
-      { id: 'dual', name: 'Dual Eraser', desc: 'Red & blue ink rubber', color: '#ef4444' },
-      { id: 'ball', name: 'Rubber Ball', desc: 'Glossy high-bounce sphere', color: '#fb7185' },
-      { id: 'stamp', name: 'Rubber Stamp', desc: 'Chunky ink pad stamper', color: '#7c3aed' },
-      { id: 'ninja', name: 'Rubber Ninja', desc: 'Stealthy bouncy shadow', color: '#1e293b' }
+      { id: 'duck',     name: 'Rubber Duck',    desc: 'Squeaky classic bouncer',      color: '#facc15', cost: 0,   inStore: false },
+      { id: 'eraser',   name: 'Classic Eraser', desc: 'Tapered coral-pink rubber',    color: '#f27873', cost: 0,   inStore: false },
+      { id: 'block',    name: 'Block Eraser',   desc: 'Old-school pink school rubber',color: '#f4a2a0', cost: 0,   inStore: false },
+      { id: 'dual',     name: 'Dual Eraser',    desc: 'Red & blue ink rubber',        color: '#ef4444', cost: 0,   inStore: false },
+      { id: 'ball',     name: 'Rubber Ball',    desc: 'Glossy high-bounce sphere',    color: '#fb7185', cost: 0,   inStore: false },
+      { id: 'stamp',    name: 'Rubber Stamp',   desc: 'Chunky ink pad stamper',       color: '#7c3aed', cost: 0,   inStore: false },
+      // Store Characters (cost: 100 Boings each so 200 starting Boings buys 2!)
+      { id: 'ninja',    name: 'Rubber Ninja',   desc: 'Stealthy bouncy shadow',       color: '#1e293b', cost: 100, inStore: true, icon: '🥷' },
+      { id: 'plunger',  name: 'Toilet Plunger', desc: 'Stick down, suction up!',      color: '#dc2626', cost: 100, inStore: true, icon: '🪠' },
+      { id: 'football', name: 'Football',       desc: 'Classic black & white ball',   color: '#f8fafc', cost: 100, inStore: true, icon: '⚽' },
+      { id: 'bball',    name: 'Basketball',     desc: 'Orange court bouncer',         color: '#f97316', cost: 100, inStore: true, icon: '🏀' },
+      { id: 'tennis',   name: 'Tennis Ball',    desc: 'Fuzzy neon-yellow hopper',     color: '#bef264', cost: 100, inStore: true, icon: '🎾' },
+      { id: 'bottle',   name: 'Water Bottle',   desc: 'Squishy plastic flipper',      color: '#38bdf8', cost: 100, inStore: true, icon: '🧴' },
+      { id: 'tyre',     name: 'Rubber Tyre',    desc: 'Rolling tread warrior',        color: '#334155', cost: 100, inStore: true, icon: '🛞' },
+      { id: 'chicken',  name: 'Rubber Chicken', desc: 'Squawky goofy legend',         color: '#fde047', cost: 100, inStore: true, icon: '🐔' }
     ];
+
+    function getActiveCharacters() {
+      return CHARACTERS.filter(c => !c.inStore || unlockedCharIds.has(c.id));
+    }
 
     const State = {
       LOADING: 'LOADING',
@@ -585,6 +663,7 @@
     const hudName = document.getElementById('hudName');
     const hudLevel = document.getElementById('hudLevel');
     const hudScore = document.getElementById('hudScore');
+    const hudBoings = document.getElementById('hudBoings');
     const hudLives = document.getElementById('hudLives');
     const hudBest = document.getElementById('hudBest');
     const powerFill = document.getElementById('powerFill');
@@ -606,6 +685,12 @@
 
     const carouselOverlay = document.getElementById('carouselOverlay');
     const carouselPlayerName = document.getElementById('carouselPlayerName');
+    const carouselBoings = document.getElementById('carouselBoings');
+    const openStoreBtn = document.getElementById('openStoreBtn');
+    const storeOverlay = document.getElementById('storeOverlay');
+    const storeBoings = document.getElementById('storeBoings');
+    const storeGrid = document.getElementById('storeGrid');
+    const closeStoreBtn = document.getElementById('closeStoreBtn');
     const carouselCharSwatch = document.getElementById('carouselCharSwatch');
     const carouselCharName = document.getElementById('carouselCharName');
     const carouselCharDesc = document.getElementById('carouselCharDesc');
@@ -623,6 +708,7 @@
     const leaderboardList = document.getElementById('leaderboardList');
 
     hudBest.textContent = bestScore;
+    saveBoings();
 
     // Achievement Unlock Helper (queues into the centered landing pop)
     let achFlushTimer = null;
@@ -655,6 +741,9 @@
         localStorage.setItem(BEST_KEY, String(bestScore));
         hudBest.textContent = String(bestScore);
       }
+
+      // Award Boings equal to the achievement's bonus points!
+      addBoings(ach.pts);
 
       if (sfx.playAchievement) sfx.playAchievement();
       pendingAchPops.push(ach);
@@ -1209,6 +1298,90 @@
         maskGap.position.set(0, 1.2, 0.34); pivot.add(maskGap);
 
         addCartoonFace({ y: 1.21, z: 0.415, spacing: 0.135, eyeScale: 0.88, cheekColor: '#fca5a5', withSmile: false });
+      } else if (typeId === 'plunger') {
+        const woodMat = new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.72 });
+        const rubberMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.45 });
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.15, 16), woodMat);
+        stick.position.y = 0.575; stick.castShadow = true; pivot.add(stick);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2), rubberMat);
+        cap.position.y = 1.18; cap.castShadow = true; pivot.add(cap);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.07, 12, 32), rubberMat);
+        rim.rotation.x = Math.PI / 2; rim.position.y = 1.18; pivot.add(rim);
+        addCartoonFace({ y: 1.38, z: 0.39, spacing: 0.15, eyeScale: 0.88, smileRadius: 0.09, cheekColor: '#fca5a5' });
+      } else if (typeId === 'football') {
+        const whiteMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.32 });
+        const blackMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.45 });
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 26), whiteMat);
+        ball.position.y = 0.62; ball.castShadow = true; pivot.add(ball);
+        const patchDirs = [
+          [0, 1, 0], [0, -1, 0], [1, 0.3, 0], [-1, 0.3, 0], [0, 0.2, -1],
+          [0.7, 0.65, 0.4], [-0.7, 0.65, 0.4], [0.65, -0.5, 0.5], [-0.65, -0.5, 0.5]
+        ];
+        patchDirs.forEach(([dx, dy, dz]) => {
+          const patch = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 5), blackMat);
+          const v = new THREE.Vector3(dx, dy, dz).normalize();
+          patch.position.copy(v.clone().multiplyScalar(0.6)).add(new THREE.Vector3(0, 0.62, 0));
+          patch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+          pivot.add(patch);
+        });
+        addCartoonFace({ y: 0.72, z: 0.57, spacing: 0.18, eyeScale: 1.0, smileRadius: 0.11, cheekColor: '#94a3b8' });
+      } else if (typeId === 'bball') {
+        const bballMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.55 });
+        const seamMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.6 });
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 26), bballMat);
+        ball.position.y = 0.62; ball.castShadow = true; pivot.add(ball);
+        const eq = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 10, 36), seamMat);
+        eq.position.y = 0.62; eq.rotation.x = Math.PI / 2; pivot.add(eq);
+        const mer = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 10, 36), seamMat);
+        mer.position.y = 0.62; pivot.add(mer);
+        addCartoonFace({ y: 0.74, z: 0.57, spacing: 0.18, eyeScale: 1.0, smileRadius: 0.11, cheekColor: '#fb923c' });
+      } else if (typeId === 'tennis') {
+        const tennisMat = new THREE.MeshStandardMaterial({ color: '#bef264', roughness: 0.92 });
+        const stripeMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75 });
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.58, 32, 26), tennisMat);
+        ball.position.y = 0.58; ball.castShadow = true; pivot.add(ball);
+        const seam = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.04, 12, 36), stripeMat);
+        seam.position.y = 0.58; seam.rotation.set(Math.PI / 3, Math.PI / 6, 0); pivot.add(seam);
+        addCartoonFace({ y: 0.68, z: 0.53, spacing: 0.17, eyeScale: 0.95, smileRadius: 0.1, cheekColor: '#fde047' });
+      } else if (typeId === 'bottle') {
+        const plasticMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.18, transparent: true, opacity: 0.85 });
+        const labelMat = new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.45 });
+        const capMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 });
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 1.15, 24), plasticMat);
+        body.position.y = 0.575; body.castShadow = true; pivot.add(body);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.36, 0.32, 24), plasticMat);
+        neck.position.y = 1.31; pivot.add(neck);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 20), capMat);
+        cap.position.y = 1.56; pivot.add(cap);
+        const label = new THREE.Mesh(new THREE.CylinderGeometry(0.378, 0.382, 0.42, 24), labelMat);
+        label.position.y = 0.55; pivot.add(label);
+        addCartoonFace({ y: 0.92, z: 0.35, spacing: 0.13, eyeScale: 0.86, smileRadius: 0.085, cheekColor: '#7dd3fc' });
+      } else if (typeId === 'tyre') {
+        const rubberMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.88 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.7, roughness: 0.3 });
+        // Standing upright on its tread
+        const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.24, 18, 36), rubberMat);
+        tyre.position.y = 0.76; tyre.castShadow = true; pivot.add(tyre);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 24), rimMat);
+        hub.rotation.x = Math.PI / 2; hub.position.y = 0.76; pivot.add(hub);
+        addCartoonFace({ y: 0.84, z: 0.12, spacing: 0.13, eyeScale: 0.85, smileRadius: 0.08, cheekColor: '#94a3b8' });
+      } else if (typeId === 'chicken') {
+        const bodyMat = new THREE.MeshStandardMaterial({ color: '#fde047', roughness: 0.42 });
+        const combMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.45 });
+        const beakMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.4 });
+        const feet = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.32), beakMat);
+        feet.position.y = 0.06; pivot.add(feet);
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), bodyMat);
+        body.scale.set(0.95, 1.15, 0.9); body.position.y = 0.56; body.castShadow = true; pivot.add(body);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.52, 18), bodyMat);
+        neck.position.y = 1.12; pivot.add(neck);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 22, 18), bodyMat);
+        head.position.set(0, 1.48, 0.05); head.castShadow = true; pivot.add(head);
+        const comb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.28), combMat);
+        comb.position.set(0, 1.78, 0.04); pivot.add(comb);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 14), beakMat);
+        beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.44, 0.36); pivot.add(beak);
+        addCartoonFace({ y: 1.56, z: 0.26, spacing: 0.11, eyeScale: 0.85, cheekColor: '#fb923c', withSmile: false });
       }
 
       pivot.userData.faces = faces;
@@ -1546,38 +1719,106 @@
     let carouselTargetRot = 0;
     let carouselCurrentRot = 0;
 
-    CHARACTERS.forEach((ch, idx) => {
-      const angle = (idx / CHARACTERS.length) * Math.PI * 2;
-      const podium = new THREE.Group();
-      const px = Math.sin(angle) * carouselRadius;
-      const pz = Math.cos(angle) * carouselRadius;
-      podium.position.set(px, 0, pz);
+    function rebuildCarouselItems() {
+      while (carouselGroup.children.length > 0) carouselGroup.remove(carouselGroup.children[0]);
+      carouselItems.length = 0;
+      const list = getActiveCharacters();
+      list.forEach((ch, idx) => {
+        const angle = (idx / list.length) * Math.PI * 2;
+        const podium = new THREE.Group();
+        const px = Math.sin(angle) * carouselRadius;
+        const pz = Math.cos(angle) * carouselRadius;
+        podium.position.set(px, 0, pz);
 
-      const disc = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.95, 1.05, 0.28, 28),
-        new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 })
-      );
-      disc.position.y = -0.14;
-      disc.receiveShadow = true;
-      podium.add(disc);
+        const disc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.05, 0.28, 28),
+          new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 })
+        );
+        disc.position.y = -0.14;
+        disc.receiveShadow = true;
+        podium.add(disc);
 
-      const built = createRubberCharacter(ch.id);
-      built.pivot.position.set(0, 0, 0);
-      built.pivot.rotation.order = 'YXZ';
-      podium.add(built.pivot);
-      carouselGroup.add(podium);
+        const built = createRubberCharacter(ch.id);
+        built.pivot.position.set(0, 0, 0);
+        built.pivot.rotation.order = 'YXZ';
+        podium.add(built.pivot);
+        carouselGroup.add(podium);
 
-      carouselItems.push({ char: ch, podium, pivot: built.pivot, angle, homePos: new THREE.Vector3(px, 0, pz) });
-    });
+        carouselItems.push({ char: ch, podium, pivot: built.pivot, angle, homePos: new THREE.Vector3(px, 0, pz) });
+      });
+    }
+    rebuildCarouselItems();
 
     let tryAnim = null;
 
     function updateCarouselUI() {
-      const ch = CHARACTERS[carouselIndex];
+      const list = getActiveCharacters();
+      const ch = list[carouselIndex] || list[0];
       carouselCharName.textContent = ch.name;
       carouselCharDesc.textContent = ch.desc;
       carouselCharSwatch.style.backgroundColor = ch.color;
     }
+
+    function renderStore() {
+      storeBoings.textContent = String(boings);
+      storeGrid.innerHTML = '';
+      CHARACTERS.filter(c => c.inStore).forEach((ch) => {
+        const owned = unlockedCharIds.has(ch.id);
+        const canAfford = boings >= ch.cost;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border-2 flex flex-col items-center text-center gap-2 ${
+          owned ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'
+        }`;
+        card.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl shadow-inner border border-white" style="background:${ch.color}33">
+            ${ch.icon || '⭐'}
+          </div>
+          <div>
+            <div class="font-bold text-slate-800 text-sm leading-tight">${ch.name}</div>
+            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">${ch.desc}</div>
+          </div>
+          <button type="button" class="store-buy-btn game-btn w-full font-bold text-xs py-2 rounded-xl border-b-2 ${
+            owned
+              ? 'bg-emerald-500 text-white border-emerald-700 cursor-default'
+              : canAfford
+                ? 'bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600'
+                : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+          }" ${owned || !canAfford ? 'disabled' : ''}>
+            ${owned ? '✓ Owned' : `🪙 ${ch.cost} Boings`}
+          </button>
+        `;
+        if (!owned && canAfford) {
+          card.querySelector('.store-buy-btn').addEventListener('click', () => {
+            boings -= ch.cost;
+            unlockedCharIds.add(ch.id);
+            saveBoings();
+            saveUnlockedChars();
+            sfx.playAchievement();
+            rebuildCarouselItems();
+            const active = getActiveCharacters();
+            const newIdx = active.findIndex(c => c.id === ch.id);
+            if (newIdx >= 0) {
+              carouselIndex = newIdx;
+              carouselTargetRot = -(newIdx * (Math.PI * 2)) / active.length;
+              carouselCurrentRot = carouselTargetRot;
+            }
+            updateCarouselUI();
+            renderStore();
+          });
+        }
+        storeGrid.appendChild(card);
+      });
+    }
+
+    openStoreBtn.addEventListener('click', () => {
+      renderStore();
+      storeOverlay.classList.remove('hidden');
+      openStoreBtn.blur();
+    });
+    closeStoreBtn.addEventListener('click', () => {
+      storeOverlay.classList.add('hidden');
+      closeStoreBtn.blur();
+    });
 
     function openCarousel() {
       gameState = State.CAROUSEL;
@@ -1585,8 +1826,10 @@
       hud.classList.add('hidden');
       gameOverOverlay.classList.add('hidden');
       levelCompleteOverlay.classList.add('hidden');
+      storeOverlay.classList.add('hidden');
       carouselOverlay.classList.remove('hidden');
       carouselPlayerName.textContent = playerName;
+      saveBoings();
 
       moundGroup.visible = false;
       player.visible = false;
@@ -1594,6 +1837,7 @@
       if (oneUpOrbitRing) oneUpOrbitRing.visible = false;
       carouselRoot.visible = true;
 
+      rebuildCarouselItems();
       carouselIndex = 0; // Rubber Duck first!
       carouselTargetRot = 0;
       carouselCurrentRot = 0;
@@ -1607,16 +1851,18 @@
 
     carouselPrev.addEventListener('click', () => {
       if (tryAnim) return;
-      carouselIndex = (carouselIndex - 1 + CHARACTERS.length) % CHARACTERS.length;
-      carouselTargetRot += (Math.PI * 2) / CHARACTERS.length;
+      const len = carouselItems.length;
+      carouselIndex = (carouselIndex - 1 + len) % len;
+      carouselTargetRot += (Math.PI * 2) / len;
       updateCarouselUI();
       carouselPrev.blur();
     });
 
     carouselNext.addEventListener('click', () => {
       if (tryAnim) return;
-      carouselIndex = (carouselIndex + 1) % CHARACTERS.length;
-      carouselTargetRot -= (Math.PI * 2) / CHARACTERS.length;
+      const len = carouselItems.length;
+      carouselIndex = (carouselIndex + 1) % len;
+      carouselTargetRot -= (Math.PI * 2) / len;
       updateCarouselUI();
       carouselNext.blur();
     });
@@ -1632,7 +1878,8 @@
     readyUpBtn.addEventListener('click', () => {
       tryAnim = null;
       sfx.stopCharge();
-      setPlayerCharacter(CHARACTERS[carouselIndex].id);
+      const chosen = carouselItems[carouselIndex] ? carouselItems[carouselIndex].char : getActiveCharacters()[0];
+      setPlayerCharacter(chosen.id);
       carouselRoot.visible = false;
       carouselOverlay.classList.add('hidden');
       moundGroup.visible = true;
@@ -1966,6 +2213,10 @@
       }
       checkScoreAchievements();
 
+      // Award Boings for completing the level!
+      const levelBoingsReward = 25 + level * 5;
+      addBoings(levelBoingsReward);
+
       document.getElementById('levelCompleteTitle').textContent = `Level ${level} Complete!`;
       document.getElementById('lcBullCount').textContent = levelStats.bull;
       document.getElementById('lcBullPts').textContent = `+${levelStats.bull * 5}`;
@@ -1987,6 +2238,8 @@
       }
       document.getElementById('lcAchCount').textContent = levelAchIds.size;
       document.getElementById('lcAchPts').textContent = `+${levelAchPts}`;
+      const lcBoingsEl = document.getElementById('lcBoingsEarned');
+      if (lcBoingsEl) lcBoingsEl.textContent = `+${levelBoingsReward + levelAchPts}`;
 
       const lcAchSection = document.getElementById('lcAchSection');
       const lcAchList = document.getElementById('lcAchList');
@@ -2582,8 +2835,9 @@
         if (finished) return;
         rotateTimer = setTimeout(() => {
           if (finished) return;
-          carouselIndex = (carouselIndex + 1) % CHARACTERS.length;
-          carouselTargetRot -= (Math.PI * 2) / CHARACTERS.length;
+          const len = carouselItems.length;
+          carouselIndex = (carouselIndex + 1) % len;
+          carouselTargetRot -= (Math.PI * 2) / len;
           rotateTimer = setTimeout(triggerLoadingJump, 650);
         }, 280);
       };
