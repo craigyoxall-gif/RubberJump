@@ -318,7 +318,7 @@
       <!-- Store Content Grid -->
       <div id="storeGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-2 flex-1"></div>
 
-      <!-- Secret Promo Code Bar (unlocks Galaxy Skins with code: xxx) -->
+      <!-- Secret Promo Code Bar (unlocks Galaxy Skins with code: xxx, Magma Skins with code: yyy) -->
       <div class="mt-3 pt-3 border-t-2 border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs font-bold text-indigo-700">
           <span>🌌 Secret Skin Code:</span>
@@ -531,33 +531,44 @@
       { id: 'bb_street',   charId: 'bball',    name: 'Streetball Blue',  desc: 'Asphalt blue & white seams',  color: '#2563eb', cost: 30, icon: '🧊' },
       { id: 'bb_lava',     charId: 'bball',    name: 'Lava Court',       desc: 'Molten red-hot hoop ball',    color: '#dc2626', cost: 35, icon: '🌋' },
       // Tennis Ball
-      { id: 'ten_pink',    charId: 'tennis',   name: 'Berry Smash',      desc: 'Hot-pink court Hopper',       color: '#f43f5e', cost: 25, icon: '🍓' },
+      { id: 'ten_pink',    charId: 'tennis',   name: 'Berry Smash',      desc: 'Hot-pink court hopper',       color: '#f43f5e', cost: 25, icon: '🍓' },
       { id: 'ten_ice',     charId: 'tennis',   name: 'Frost Ace',        desc: 'Icy sky-blue felt ball',      color: '#38bdf8', cost: 25, icon: '🧊' },
       // Water Bottle
       { id: 'bot_berry',   charId: 'bottle',   name: 'Berry Blast',      desc: 'Pink sports drink inside',    color: '#ec4899', cost: 30, icon: '🥤' },
-      { id: 'bot_lemon',   charId: 'bottle',   name: 'Lemon Lime',       desc: 'Zesty green energy water',    color: '#84cc16', cost: 30, icon: '🍋' },
-      // Tyre (special tread + white brand lettering!)
-      { id: 'tyre_tractor',  charId: 'tyre', name: 'Tractor Tyre',     desc: 'Chunky mud lugs & yellow rim',color: '#eab308', cost: 40, icon: '🚜' },
-      { id: 'tyre_bicycle',  charId: 'tyre', name: 'Bicycle Tyre',     desc: 'Slim racing tyre + spokes',   color: '#38bdf8', cost: 30, icon: '🚲' },
-      { id: 'tyre_michelin', charId: 'tyre', name: 'Michelin Pro',     desc: 'White MICHELIN sidewall',     color: '#2563eb', cost: 45, icon: '🏁' },
-      { id: 'tyre_kumho',    charId: 'tyre', name: 'Kumho Ecsta',      desc: 'White KUMHO sport sidewall',  color: '#ef4444', cost: 40, icon: '🏎️' },
+      { id: 'bot_lemon',   charId: 'bottle',   name: 'Lemon Lime',       desc: 'Zesty green energy drink',    color: '#84cc16', cost: 30, icon: '🍋' },
+      // Rubber Tyre
+      { id: 'tyre_tractor',  charId: 'tyre',   name: 'Tractor Tyre',     desc: 'Chunky mud lugs & yellow rim',color: '#eab308', cost: 45, icon: '🚜' },
+      { id: 'tyre_bicycle',  charId: 'tyre',   name: 'Bicycle Tyre',     desc: 'Slim wheel & chrome spokes',  color: '#94a3b8', cost: 35, icon: '🚲' },
+      { id: 'tyre_michelin', charId: 'tyre',   name: 'Michelin Pro',     desc: 'White MICHELIN sidewall text',color: '#2563eb', cost: 40, icon: '🛞' },
+      { id: 'tyre_kumho',    charId: 'tyre',   name: 'Kumho Ecsta',      desc: 'White KUMHO sidewall text',   color: '#ef4444', cost: 40, icon: '🏁' },
       // Rubber Chicken
-      { id: 'chick_disco', charId: 'chicken',  name: 'Neon Cluck',       desc: 'Hot-pink party chicken',      color: '#ec4899', cost: 30, icon: '🎉' },
-      { id: 'chick_gold',  charId: 'chicken',  name: 'Golden Goose',     desc: 'Shiny legendary poultry',     color: '#f59e0b', cost: 40, icon: '🥚' }
+      { id: 'chick_gold',    charId: 'chicken',name: 'Golden Rooster',   desc: '24k squawking legend',        color: '#f59e0b', cost: 40, icon: '👑' },
+      { id: 'chick_party',   charId: 'chicken',name: 'Party Chicken',    desc: 'Hot-pink disco squawker',     color: '#ec4899', cost: 30, icon: '🎉' }
     ];
 
-    // Add Fortnite-style cosmic Galaxy Skin for EVERY character (unlocked via secret code 'xxx')
+    // Add cosmic Galaxy & fiery Magma Skins for EVERY character (unlocked via secret codes 'xxx' and 'yyy')
     CHARACTERS.forEach((ch) => {
       SKINS.push({
         id: `${ch.id}_galaxy`,
         charId: ch.id,
         name: 'Galaxy',
-        desc: 'Cosmic Fortnite-style nebula',
+        desc: 'Cosmic nebula',
         color: '#6d28d9',
         cost: 0,
         codeOnly: true,
         isGalaxy: true,
         icon: '🌌'
+      });
+      SKINS.push({
+        id: `${ch.id}_magma`,
+        charId: ch.id,
+        name: 'Magma',
+        desc: 'Fiery molten lava magma',
+        color: '#ea580c',
+        cost: 0,
+        codeOnly: true,
+        isMagma: true,
+        icon: '🌋'
       });
     });
 
@@ -1159,7 +1170,7 @@
       return tex;
     }
 
-    // Helper: Fortnite-style cosmic Galaxy texture (nebula + stars)
+    // Helper: Cosmic nebula Galaxy texture (nebula + stars)
     let _galaxyTexCache = null;
     function getGalaxyTexture() {
       if (_galaxyTexCache) return _galaxyTexCache;
@@ -1220,6 +1231,74 @@
       tex.wrapT = THREE.RepeatWrapping;
       tex.needsUpdate = true;
       _galaxyTexCache = tex;
+      return tex;
+    }
+
+    // Helper: Fiery molten lava Magma texture
+    let _magmaTexCache = null;
+    function getMagmaTexture() {
+      if (_magmaTexCache) return _magmaTexCache;
+      const w = 512, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#1c0a00');
+      bg.addColorStop(0.35, '#7c2d12');
+      bg.addColorStop(0.68, '#431407');
+      bg.addColorStop(1, '#1c0a00');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pools = [
+        [120, 120, 165, 'rgba(234, 88, 12, 0.65)'],
+        [370, 160, 155, 'rgba(249, 115, 22, 0.60)'],
+        [240, 310, 185, 'rgba(220, 38, 38, 0.62)'],
+        [410, 390, 145, 'rgba(250, 204, 21, 0.45)'],
+        [90, 410, 140, 'rgba(234, 88, 12, 0.55)']
+      ];
+      pools.forEach(([x, y, r, col]) => {
+        const g = ctx.createRadialGradient(x, y, 8, x, y, r);
+        g.addColorStop(0, col);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      });
+
+      // Glowing molten lava veins
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 24; i++) {
+        ctx.beginPath();
+        let x = Math.random() * w;
+        let y = Math.random() * h;
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 5; s++) {
+          x += (Math.random() - 0.5) * 140;
+          y += (Math.random() - 0.5) * 140;
+          ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(254, 240, 138, 0.85)' : 'rgba(251, 146, 60, 0.78)';
+        ctx.lineWidth = i % 3 === 0 ? 4 : 7;
+        ctx.stroke();
+      }
+
+      // Hot glowing embers
+      for (let i = 0; i < 180; i++) {
+        const sx = Math.random() * w;
+        const sy = Math.random() * h;
+        const sr = Math.random() < 0.15 ? 3.2 : 1.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fillStyle = Math.random() < 0.4 ? '#fef08a' : '#fb923c';
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.needsUpdate = true;
+      _magmaTexCache = tex;
       return tex;
     }
 
@@ -1465,24 +1544,34 @@
         addCartoonFace({ y: 1.36, z: 0.27, spacing: 0.12, eyeScale: 0.82, smileRadius: 0.085, cheekColor: '#f59e0b' });
       } else if (typeId === 'ninja') {
         const suitCol = skinId === 'ninja_snow' ? '#e2e8f0' : '#1e293b';
-        const bandCol = skinId === 'ninja_snow' ? '#0284c7' : skinId === 'ninja_gold' ? '#facc15' : '#ef4444';
+        const isGoldBand = skinId === 'ninja_gold' || skinId === 'ninja_galaxy';
+        const bandCol = skinId === 'ninja_snow' ? '#0284c7' : isGoldBand ? '#facc15' : '#ef4444';
         const suitMat = new THREE.MeshStandardMaterial({ color: suitCol, roughness: 0.75 });
-        const redMat = new THREE.MeshStandardMaterial({ color: bandCol, roughness: 0.45 });
+        const redMat = new THREE.MeshStandardMaterial({
+          color: bandCol,
+          roughness: isGoldBand ? 0.25 : 0.45,
+          metalness: isGoldBand ? 0.75 : 0
+        });
         const skinMat = new THREE.MeshStandardMaterial({ color: '#fde68a', roughness: 0.65 });
 
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.92, 28), suitMat);
         body.position.y = 0.46; body.castShadow = true; body.receiveShadow = true; pivot.add(body);
         const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.415, 0.425, 0.14, 28), redMat);
-        belt.position.y = 0.42; pivot.add(belt);
+        belt.position.y = 0.42;
+        if (skinId === 'ninja_galaxy') belt.userData.keepMaterial = true;
+        pivot.add(belt);
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 28, 22), suitMat);
         head.position.y = 1.18; head.castShadow = true; pivot.add(head);
         const headband = new THREE.Mesh(new THREE.CylinderGeometry(0.425, 0.425, 0.16, 28), redMat);
-        headband.position.y = 1.38; pivot.add(headband);
+        headband.position.y = 1.38;
+        if (skinId === 'ninja_galaxy') headband.userData.keepMaterial = true;
+        pivot.add(headband);
         [-0.08, 0.08].forEach((tx, idx) => {
           const tail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.38, 0.05), redMat);
           tail.position.set(tx, 1.24, -0.46);
           tail.rotation.x = 0.45 + idx * 0.15;
           tail.rotation.z = idx === 0 ? 0.25 : -0.25;
+          if (skinId === 'ninja_galaxy') tail.userData.keepMaterial = true;
           pivot.add(tail);
         });
         const maskGap = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.22, 0.14), skinMat);
@@ -1626,29 +1715,32 @@
           });
         }
 
-        addCartoonFace({ y: centerY + 0.05, z: tubeR * 0.52, spacing: 0.12, eyeScale: 0.82, smileRadius: 0.08, cheekColor: '#94a3b8' });
+        addCartoonFace({ y: centerY + 0.05, z: tubeR * 0.48, spacing: 0.13, eyeScale: 0.78, smileRadius: 0.08, cheekColor: '#94a3b8' });
       } else if (typeId === 'chicken') {
-        const bodyCol = skinId === 'chick_disco' ? '#ec4899' : skinId === 'chick_gold' ? '#f59e0b' : '#fde047';
-        const combCol = skinId === 'chick_disco' ? '#a3e635' : '#ef4444';
-        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: skinId === 'chick_gold' ? 0.25 : 0.42, metalness: skinId === 'chick_gold' ? 0.72 : 0 });
+        const bodyCol = skinId === 'chick_gold' ? '#f59e0b' : skinId === 'chick_party' ? '#ec4899' : '#fde047';
+        const combCol = skinId === 'chick_party' ? '#38bdf8' : '#ef4444';
+        const chickMat = new THREE.MeshStandardMaterial({
+          color: bodyCol,
+          roughness: skinId === 'chick_gold' ? 0.24 : 0.42,
+          metalness: skinId === 'chick_gold' ? 0.72 : 0
+        });
         const combMat = new THREE.MeshStandardMaterial({ color: combCol, roughness: 0.45 });
         const beakMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.4 });
-        const feet = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.32), beakMat);
-        feet.position.y = 0.06; pivot.add(feet);
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), bodyMat);
-        body.scale.set(0.95, 1.15, 0.9); body.position.y = 0.56; body.castShadow = true; pivot.add(body);
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.52, 18), bodyMat);
-        neck.position.y = 1.12; pivot.add(neck);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 22, 18), bodyMat);
-        head.position.set(0, 1.48, 0.05); head.castShadow = true; pivot.add(head);
-        const comb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.28), combMat);
-        comb.position.set(0, 1.78, 0.04); pivot.add(comb);
-        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 14), beakMat);
-        beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.44, 0.36); pivot.add(beak);
-        addCartoonFace({ y: 1.56, z: 0.26, spacing: 0.11, eyeScale: 0.85, cheekColor: '#fb923c', withSmile: false });
+
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 20), chickMat);
+        body.scale.set(0.95, 1.15, 0.92); body.position.y = 0.56; body.castShadow = true; pivot.add(body);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.45, 20), chickMat);
+        neck.position.y = 1.12; neck.castShadow = true; pivot.add(neck);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 20), chickMat);
+        head.position.set(0, 1.48, 0.06); head.castShadow = true; pivot.add(head);
+        const comb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), combMat);
+        comb.scale.set(0.6, 1.25, 1.4); comb.position.set(0, 1.82, 0.04); pivot.add(comb);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 14), beakMat);
+        beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.44, 0.42); pivot.add(beak);
+        addCartoonFace({ y: 1.56, z: 0.31, spacing: 0.12, eyeScale: 0.85, cheekColor: '#fb923c', withSmile: false });
       }
 
-      // Apply Fortnite-style cosmic Galaxy material override if the Galaxy skin is equipped
+      // Apply cosmic nebula Galaxy material override if the Galaxy skin is equipped
       if (skinId && skinId.endsWith('_galaxy')) {
         const gTex = getGalaxyTexture();
         const galaxyMat = new THREE.MeshStandardMaterial({
@@ -1660,10 +1752,35 @@
           metalness: 0.35
         });
         pivot.traverse((obj) => {
-          if (obj.isMesh && obj.material && obj.material.color) {
+          if (obj.isMesh && obj.material && obj.material.color && !obj.userData.keepMaterial) {
             const hex = '#' + obj.material.color.getHexString();
-            if (hex !== '#ffffff' && hex !== '#1e293b') {
+            if (typeId === 'ninja') {
+              if (hex === '#1e293b') obj.material = galaxyMat;
+            } else if (hex !== '#ffffff' && hex !== '#1e293b') {
               obj.material = galaxyMat;
+            }
+          }
+        });
+      }
+
+      // Apply fiery molten lava Magma material override if the Magma skin is equipped
+      if (skinId && skinId.endsWith('_magma')) {
+        const mTex = getMagmaTexture();
+        const magmaMat = new THREE.MeshStandardMaterial({
+          map: mTex,
+          emissiveMap: mTex,
+          emissive: new THREE.Color('#f97316'),
+          emissiveIntensity: 0.68,
+          roughness: 0.3,
+          metalness: 0.25
+        });
+        pivot.traverse((obj) => {
+          if (obj.isMesh && obj.material && obj.material.color && !obj.userData.keepMaterial) {
+            const hex = '#' + obj.material.color.getHexString();
+            if (typeId === 'ninja') {
+              if (hex === '#1e293b') obj.material = magmaMat;
+            } else if (hex !== '#ffffff' && hex !== '#1e293b') {
+              obj.material = magmaMat;
             }
           }
         });
@@ -2332,6 +2449,15 @@
         sfx.playAchievement();
         promoFeedback.textContent = '🌌 Galaxy Skins unlocked for ALL characters!';
         promoFeedback.className = 'text-[11px] font-bold text-emerald-600';
+        promoCodeInput.value = '';
+        updateCarouselUI();
+        renderStore();
+      } else if (code === 'yyy') {
+        CHARACTERS.forEach((ch) => unlockedSkinIds.add(`${ch.id}_magma`));
+        saveUnlockedSkins();
+        sfx.playAchievement();
+        promoFeedback.textContent = '🌋 Magma Skins unlocked for ALL characters!';
+        promoFeedback.className = 'text-[11px] font-bold text-orange-600';
         promoCodeInput.value = '';
         updateCarouselUI();
         renderStore();
