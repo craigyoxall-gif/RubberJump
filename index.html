@@ -287,13 +287,13 @@
     </div>
   </div>
 
-  <!-- Boings Rubber Store Overlay (Tabbed: Characters & Skins) -->
+  <!-- Boings Rubber Store Overlay (Character Grid + Per-Character 3D Skins Gallery) -->
   <div id="storeOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-purple-300 w-full max-w-4xl p-5 sm:p-6 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between gap-3 mb-3">
         <div>
-          <h2 class="text-3xl font-bold text-purple-700">🛒 Rubber Store</h2>
-          <p class="text-slate-500 text-xs sm:text-sm font-semibold">Spend <span class="text-amber-600 font-bold">Boings</span> on new characters or cool makeover skins!</p>
+          <h2 id="storeTitle" class="text-3xl font-bold text-purple-700">🛒 Rubber Store</h2>
+          <p id="storeSubtitle" class="text-slate-500 text-xs sm:text-sm font-semibold">Buy new characters or tap <span class="text-indigo-600 font-bold">🎨 Skins</span> on any character to preview their makeovers!</p>
         </div>
         <div class="flex items-center gap-3">
           <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-1.5 flex items-center gap-1.5 shadow-inner">
@@ -304,142 +304,34 @@
         </div>
       </div>
 
-      <!-- Store Tabs -->
-      <div class="flex gap-2 mb-4 border-b-2 border-slate-100 pb-2">
-        <button id="tabCharactersBtn" type="button"
-                class="game-btn px-5 py-2 rounded-2xl font-bold text-sm bg-purple-600 text-white shadow">
-          🧸 Characters
+      <!-- Back bar (shown when viewing skins for a specific character) -->
+      <div id="storeBackBar" class="hidden flex items-center justify-between gap-2 mb-3 pb-2 border-b-2 border-slate-100">
+        <button id="storeBackBtn" type="button"
+                class="game-btn inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm px-4 py-2 rounded-2xl border border-slate-300">
+          ← Back to Characters
         </button>
-        <button id="tabSkinsBtn" type="button"
-                class="game-btn px-5 py-2 rounded-2xl font-bold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200">
-          🎨 Skins
-        </button>
+        <div id="storeCharBadge" class="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold text-sm px-4 py-1.5 rounded-full">
+          🎨 Viewing Skins
+        </div>
       </div>
 
       <!-- Store Content Grid -->
       <div id="storeGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-2 flex-1"></div>
-    </div>
-  </div>
 
-  <!-- Level Complete Overlay -->
-  <div id="levelCompleteOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-md p-6 text-center max-h-[92vh] overflow-y-auto">
-      <div class="text-sm font-bold uppercase tracking-widest text-emerald-600">20 Mounds Cleared!</div>
-      <h2 id="levelCompleteTitle" class="text-4xl font-bold text-slate-800 mt-1">Level 1 Complete!</h2>
-
-      <div class="mt-4 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-left text-sm sm:text-base">
-        <div class="flex justify-between font-semibold text-slate-700">
-          <span>🎯 Bullseyes (<span id="lcBullCount">0</span> × 5)</span>
-          <span id="lcBullPts" class="text-rose-500 font-bold">+0</span>
+      <!-- Secret Promo Code Bar (unlocks Galaxy Skins with code: xxx) -->
+      <div class="mt-3 pt-3 border-t-2 border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-indigo-700">
+          <span>🌌 Secret Skin Code:</span>
+          <span id="promoFeedback" class="text-[11px] font-bold"></span>
         </div>
-        <div class="flex justify-between font-semibold text-slate-700">
-          <span>🟡 Inner Ring (<span id="lcInnerCount">0</span> × 3)</span>
-          <span id="lcInnerPts" class="text-amber-500 font-bold">+0</span>
-        </div>
-        <div class="flex justify-between font-semibold text-slate-700">
-          <span>⚪ Middle Ring (<span id="lcMidCount">0</span> × 2)</span>
-          <span id="lcMidPts" class="text-sky-600 font-bold">+0</span>
-        </div>
-        <div class="flex justify-between font-semibold text-slate-700">
-          <span>🔵 Outer Ring (<span id="lcOutCount">0</span> × 1)</span>
-          <span id="lcOutPts" class="text-blue-600 font-bold">+0</span>
-        </div>
-        <div class="h-px bg-slate-200 my-1"></div>
-        <div class="flex justify-between font-semibold text-emerald-700">
-          <span>❤️ Lives Bonus (<span id="lcLivesCount">0</span> × 10)</span>
-          <span id="lcLivesPts" class="font-bold">+0</span>
-        </div>
-        <div id="lcJetpackRow" class="hidden flex justify-between font-semibold text-orange-600">
-          <span>🚀 Jetpack Bonus (<span id="lcJetpackCount">0</span> × 5)</span>
-          <span id="lcJetpackPts" class="font-bold">+0</span>
-        </div>
-        <div class="flex justify-between font-semibold text-amber-600">
-          <span>🏆 Achievements (<span id="lcAchCount">0</span>)</span>
-          <span id="lcAchPts" class="font-bold">+0</span>
-        </div>
-        <div class="flex justify-between font-semibold text-amber-700 pt-1 border-t border-slate-200">
-          <span>🪙 Boings Earned</span>
-          <span id="lcBoingsEarned" class="font-bold text-amber-600">+0</span>
-        </div>
-      </div>
-
-      <div id="lcAchSection" class="hidden mt-3 bg-amber-50/80 rounded-2xl p-3 border border-amber-200 text-left">
-        <div class="text-xs uppercase font-bold tracking-wider text-amber-700 mb-1.5">Unlocked This Level</div>
-        <div id="lcAchList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
-      </div>
-
-      <div class="mt-4 bg-amber-50 rounded-2xl py-3 border-2 border-amber-200">
-        <div class="text-xs uppercase font-bold tracking-wider text-amber-700">Total Score</div>
-        <div id="lcTotalScore" class="text-4xl font-bold text-rose-500">0</div>
-      </div>
-
-      <button id="nextLevelBtn" class="game-btn mt-5 w-full bg-emerald-500 text-white font-bold text-xl py-3.5 rounded-2xl shadow-xl border-b-4 border-emerald-700">
-        READY UP! (Level 2) ▶
-      </button>
-    </div>
-  </div>
-
-  <!-- Game Over Overlay -->
-  <div id="gameOverOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
-    <div class="w-full max-w-4xl flex flex-col md:flex-row gap-4 items-stretch justify-center max-h-[92vh]">
-      <div class="bg-white rounded-3xl shadow-2xl border-4 border-white p-5 sm:p-6 text-center flex-1 flex flex-col justify-between overflow-y-auto">
-        <div>
-          <h2 class="text-3xl sm:text-4xl font-bold text-rose-500">Game Over!</h2>
-          <p class="text-slate-500 font-semibold mt-0.5"><span id="goPlayerName">Player</span> • Reached Level <span id="goLevel">1</span></p>
-
-          <div id="goTotalBox" class="mt-3 bg-gradient-to-br from-amber-50 to-rose-50 rounded-2xl p-3 border-2 border-amber-200">
-            <div class="text-xs uppercase font-bold tracking-wider text-slate-500">Final Score</div>
-            <div id="goFinalScore" class="text-5xl font-bold text-rose-500 leading-tight">0</div>
-          </div>
-
-          <div class="mt-3 bg-emerald-50 rounded-2xl p-3 border-2 border-emerald-200 flex items-center justify-between">
-            <span class="font-bold text-emerald-800 text-sm sm:text-base">🎯 Perfect Landings</span>
-            <span id="goPerfectPct" class="text-2xl font-bold text-emerald-600">0%</span>
-          </div>
-
-          <div class="mt-3 bg-slate-50 rounded-2xl p-3 border border-slate-200 text-xs sm:text-sm space-y-1.5 text-left">
-            <div class="flex justify-between font-semibold text-slate-600">
-              <span>🎯 Bullseye</span><span id="goPctBull">0 (0%)</span>
-            </div>
-            <div class="flex justify-between font-semibold text-slate-600">
-              <span>🟡 Inner Ring</span><span id="goPctInner">0 (0%)</span>
-            </div>
-            <div class="flex justify-between font-semibold text-slate-600">
-              <span>⚪ Middle Ring</span><span id="goPctMid">0 (0%)</span>
-            </div>
-            <div class="flex justify-between font-semibold text-slate-600">
-              <span>🔵 Outer Ring</span><span id="goPctOut">0 (0%)</span>
-            </div>
-            <div class="flex justify-between font-semibold text-amber-600 pt-1 border-t border-slate-200">
-              <span>🏆 Achievement Bonus</span><span id="goAchPts">+0</span>
-            </div>
-          </div>
-
-          <div class="mt-3 bg-amber-50/70 rounded-2xl p-2.5 border border-amber-200 text-left">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs uppercase font-bold tracking-wider text-amber-700">Achievements Earned</span>
-              <span id="goAchCount" class="text-xs font-bold text-amber-800">0 / 18</span>
-            </div>
-            <div id="goAchList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 flex gap-3">
-          <button id="playAgainBtn" class="game-btn flex-1 bg-emerald-500 text-white font-bold text-lg py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700">
-            Play Again
-          </button>
-          <button id="newPlayerBtn" class="game-btn flex-1 bg-sky-500 text-white font-bold text-lg py-3 rounded-2xl shadow-lg border-b-4 border-sky-700">
-            New Player
+        <div class="flex items-center gap-2">
+          <input id="promoCodeInput" type="text" maxlength="16" placeholder="Enter code..."
+                 class="w-36 px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-purple-400 focus:outline-none text-xs font-bold uppercase tracking-wider text-slate-800 bg-slate-50" />
+          <button id="promoCodeBtn" type="button"
+                  class="game-btn bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs px-4 py-1.5 rounded-xl border-b-2 border-purple-800">
+            Redeem
           </button>
         </div>
-      </div>
-
-      <div class="bg-white rounded-3xl shadow-2xl border-4 border-white p-5 flex-1 flex flex-col max-h-[52vh] md:max-h-full">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-2xl font-bold text-slate-800">🏆 Top 20</h3>
-          <span id="leaderboardBadge" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Saved Locally</span>
-        </div>
-        <div id="leaderboardList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
       </div>
     </div>
   </div>
@@ -654,6 +546,21 @@
       { id: 'chick_gold',  charId: 'chicken',  name: 'Golden Goose',     desc: 'Shiny legendary poultry',     color: '#f59e0b', cost: 40, icon: '🥚' }
     ];
 
+    // Add Fortnite-style cosmic Galaxy Skin for EVERY character (unlocked via secret code 'xxx')
+    CHARACTERS.forEach((ch) => {
+      SKINS.push({
+        id: `${ch.id}_galaxy`,
+        charId: ch.id,
+        name: 'Galaxy',
+        desc: 'Cosmic Fortnite-style nebula',
+        color: '#6d28d9',
+        cost: 0,
+        codeOnly: true,
+        isGalaxy: true,
+        icon: '🌌'
+      });
+    });
+
     function getActiveCharacters() {
       return CHARACTERS.filter(c => !c.inStore || unlockedCharIds.has(c.id));
     }
@@ -698,7 +605,8 @@
 
     let levelStats = { bull: 0, inner: 0, mid: 0, out: 0 };
     let runStats = { bull: 0, inner: 0, mid: 0, out: 0 };
-    let activeStoreTab = 'characters';
+    let storeSkinCharId = null; // null = character grid, string = viewing skins for that characterId
+    let storePreviewEntries = []; // live 3D rotating previews in the store
 
     // DOM Elements
     const canvas = document.getElementById('gameCanvas');
@@ -731,14 +639,17 @@
     const carouselBoings = document.getElementById('carouselBoings');
     const openStoreBtn = document.getElementById('openStoreBtn');
     const storeOverlay = document.getElementById('storeOverlay');
+    const storeTitle = document.getElementById('storeTitle');
+    const storeSubtitle = document.getElementById('storeSubtitle');
+    const storeBackBar = document.getElementById('storeBackBar');
+    const storeBackBtn = document.getElementById('storeBackBtn');
+    const storeCharBadge = document.getElementById('storeCharBadge');
     const storeBoings = document.getElementById('storeBoings');
     const storeGrid = document.getElementById('storeGrid');
     const closeStoreBtn = document.getElementById('closeStoreBtn');
-    const tabCharactersBtn = document.getElementById('tabCharactersBtn');
-    const tabSkinsBtn = document.getElementById('tabSkinsBtn');
-
-    const carouselCharSwatch = document.getElementById('carouselCharSwatch');
-    const carouselCharName = document.getElementById('carouselCharName');
+    const promoCodeInput = document.getElementById('promoCodeInput');
+    const promoCodeBtn = document.getElementById('promoCodeBtn');
+    const promoFeedback = document.getElementById('promoFeedback');
     const carouselCharDesc = document.getElementById('carouselCharDesc');
     const skinToggleRow = document.getElementById('skinToggleRow');
     const skinToggleBtn = document.getElementById('skinToggleBtn');
@@ -1245,6 +1156,177 @@
       return tex;
     }
 
+    // Helper: Fortnite-style cosmic Galaxy texture (nebula + stars)
+    let _galaxyTexCache = null;
+    function getGalaxyTexture() {
+      if (_galaxyTexCache) return _galaxyTexCache;
+      const w = 512, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#09021d');
+      bg.addColorStop(0.32, '#2e1065');
+      bg.addColorStop(0.58, '#4c1d95');
+      bg.addColorStop(0.82, '#1e3a8a');
+      bg.addColorStop(1, '#05010f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const clouds = [
+        [140, 140, 180, 'rgba(236, 72, 153, 0.42)'],
+        [360, 190, 170, 'rgba(56, 189, 248, 0.40)'],
+        [240, 340, 190, 'rgba(168, 85, 247, 0.48)'],
+        [410, 390, 150, 'rgba(244, 114, 182, 0.35)'],
+        [90, 400, 140, 'rgba(34, 211, 238, 0.32)']
+      ];
+      clouds.forEach(([x, y, r, col]) => {
+        const g = ctx.createRadialGradient(x, y, 8, x, y, r);
+        g.addColorStop(0, col);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      });
+
+      // Swirling cosmic Milky Way band
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.45);
+      const band = ctx.createLinearGradient(0, -60, 0, 60);
+      band.addColorStop(0, 'rgba(0,0,0,0)');
+      band.addColorStop(0.5, 'rgba(216, 180, 254, 0.32)');
+      band.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = band;
+      ctx.fillRect(-350, -60, 700, 120);
+      ctx.restore();
+
+      // Twinkling stars
+      for (let i = 0; i < 320; i++) {
+        const sx = Math.random() * w;
+        const sy = Math.random() * h;
+        const sr = Math.random() < 0.08 ? 2.4 : Math.random() < 0.3 ? 1.4 : 0.8;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fillStyle = Math.random() < 0.2 ? '#bae6fd' : Math.random() < 0.2 ? '#fbcfe8' : '#ffffff';
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.needsUpdate = true;
+      _galaxyTexCache = tex;
+      return tex;
+    }
+
+    // Helper: Proper classic football (soccer ball) texture with matching hexagon/pentagon panels
+    function createFootballTexture(baseCol = '#f8fafc', patchCol = '#0f172a') {
+      const w = 1024, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseCol;
+      ctx.fillRect(0, 0, w, h);
+
+      const drawPoly = (cx, cy, r, sides, rot, fill, stroke) => {
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const a = rot + (i / sides) * Math.PI * 2;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.stroke(); }
+      };
+
+      const rows = [
+        { y: 92, count: 5, offset: 0 },
+        { y: 256, count: 5, offset: 0.5 },
+        { y: 420, count: 5, offset: 0 }
+      ];
+      rows.forEach((row) => {
+        const step = w / row.count;
+        for (let i = 0; i <= row.count; i++) {
+          const cx = (i + row.offset) * step;
+          const cy = row.y;
+          // Surrounding hexagon stitch lines
+          drawPoly(cx, cy, 86, 6, Math.PI / 6, null, 'rgba(15, 23, 42, 0.45)');
+          // Classic black pentagon center
+          drawPoly(cx, cy, 42, 5, -Math.PI / 2, patchCol, patchCol);
+          // Connecting seam spokes from pentagon corners to hexagon corners
+          for (let k = 0; k < 5; k++) {
+            const a = -Math.PI / 2 + (k / 5) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * 40, cy + Math.sin(a) * 40);
+            ctx.lineTo(cx + Math.cos(a) * 86, cy + Math.sin(a) * 86);
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+          }
+        }
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Helper: Detailed pebbled basketball texture with classic curved ribs
+    function createBasketballTexture(baseCol = '#ea580c', seamCol = '#1e1b18') {
+      const w = 1024, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseCol;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle pebbled leather grip dots
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      for (let y = 0; y < h; y += 8) {
+        for (let x = (y % 16 === 0 ? 0 : 4); x < w; x += 8) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.strokeStyle = seamCol;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+
+      // Equator seam
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      // Primary vertical seams
+      [0, w * 0.25, w * 0.5, w * 0.75, w].forEach((vx) => {
+        ctx.beginPath();
+        ctx.moveTo(vx, 0);
+        ctx.lineTo(vx, h);
+        ctx.stroke();
+      });
+
+      // Signature curved basketball side ribs
+      [w * 0.25, w * 0.75].forEach((cx) => {
+        ctx.beginPath();
+        ctx.arc(cx, 0, h * 0.42, 0, Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, h, h * 0.42, Math.PI, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
     // =========================================================================
     // 4. RUBBER CHARACTERS (WITH SKIN SUPPORT!)
     // =========================================================================
@@ -1418,34 +1500,23 @@
       } else if (typeId === 'football') {
         const baseCol = skinId === 'fb_gold' ? '#eab308' : skinId === 'fb_retro' ? '#92400e' : '#f8fafc';
         const patchCol = skinId === 'fb_gold' ? '#78350f' : skinId === 'fb_retro' ? '#fde68a' : '#0f172a';
-        const whiteMat = new THREE.MeshStandardMaterial({ color: baseCol, roughness: skinId === 'fb_gold' ? 0.25 : 0.35, metalness: skinId === 'fb_gold' ? 0.6 : 0 });
-        const blackMat = new THREE.MeshStandardMaterial({ color: patchCol, roughness: 0.45 });
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 26), whiteMat);
-        ball.position.y = 0.62; ball.castShadow = true; pivot.add(ball);
-        const patchDirs = [
-          [0, 1, 0], [0, -1, 0], [1, 0.3, 0], [-1, 0.3, 0], [0, 0.2, -1],
-          [0.7, 0.65, 0.4], [-0.7, 0.65, 0.4], [0.65, -0.5, 0.5], [-0.65, -0.5, 0.5]
-        ];
-        patchDirs.forEach(([dx, dy, dz]) => {
-          const patch = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 5), blackMat);
-          const v = new THREE.Vector3(dx, dy, dz).normalize();
-          patch.position.copy(v.clone().multiplyScalar(0.6)).add(new THREE.Vector3(0, 0.62, 0));
-          patch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
-          pivot.add(patch);
+        const fbTex = createFootballTexture(baseCol, patchCol);
+        const fbMat = new THREE.MeshStandardMaterial({
+          map: fbTex,
+          roughness: skinId === 'fb_gold' ? 0.25 : 0.36,
+          metalness: skinId === 'fb_gold' ? 0.55 : 0.04
         });
-        addCartoonFace({ y: 0.72, z: 0.57, spacing: 0.18, eyeScale: 1.0, smileRadius: 0.11, cheekColor: '#94a3b8' });
-      } else if (typeId === 'bball') {
-        const bCol = skinId === 'bb_street' ? '#2563eb' : skinId === 'bb_lava' ? '#dc2626' : '#f97316';
-        const sCol = skinId === 'bb_street' ? '#f8fafc' : '#1e293b';
-        const bballMat = new THREE.MeshStandardMaterial({ color: bCol, roughness: 0.55 });
-        const seamMat = new THREE.MeshStandardMaterial({ color: sCol, roughness: 0.6 });
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 26), bballMat);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 40, 32), fbMat);
         ball.position.y = 0.62; ball.castShadow = true; pivot.add(ball);
-        const eq = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 10, 36), seamMat);
-        eq.position.y = 0.62; eq.rotation.x = Math.PI / 2; pivot.add(eq);
-        const mer = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 10, 36), seamMat);
-        mer.position.y = 0.62; pivot.add(mer);
-        addCartoonFace({ y: 0.74, z: 0.57, spacing: 0.18, eyeScale: 1.0, smileRadius: 0.11, cheekColor: '#fb923c' });
+        addCartoonFace({ y: 0.72, z: 0.58, spacing: 0.18, eyeScale: 0.96, smileRadius: 0.105, cheekColor: '#94a3b8' });
+      } else if (typeId === 'bball') {
+        const bCol = skinId === 'bb_street' ? '#2563eb' : skinId === 'bb_lava' ? '#dc2626' : '#ea580c';
+        const sCol = skinId === 'bb_street' ? '#f8fafc' : '#1c1917';
+        const bbTex = createBasketballTexture(bCol, sCol);
+        const bballMat = new THREE.MeshStandardMaterial({ map: bbTex, roughness: 0.72, metalness: 0.02 });
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 40, 32), bballMat);
+        ball.position.y = 0.62; ball.castShadow = true; pivot.add(ball);
+        addCartoonFace({ y: 0.74, z: 0.58, spacing: 0.18, eyeScale: 0.96, smileRadius: 0.105, cheekColor: '#fb923c' });
       } else if (typeId === 'tennis') {
         const tCol = skinId === 'ten_pink' ? '#f43f5e' : skinId === 'ten_ice' ? '#38bdf8' : '#bef264';
         const tennisMat = new THREE.MeshStandardMaterial({ color: tCol, roughness: 0.92 });
@@ -1513,7 +1584,6 @@
         tyre.position.y = centerY; tyre.castShadow = true; pivot.add(tyre);
 
         if (isBike) {
-          // Thin chrome spokes for Bicycle Tyre
           const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 18), rimMat);
           hub.rotation.x = Math.PI / 2; hub.position.y = centerY; pivot.add(hub);
           for (let i = 0; i < 10; i++) {
@@ -1528,7 +1598,6 @@
           hub.rotation.x = Math.PI / 2; hub.position.y = centerY; pivot.add(hub);
         }
 
-        // Chunky outer tread lugs for Tractor, Michelin, and Kumho
         if (isTractor || isMichelin || isKumho) {
           const lugCount = isTractor ? 12 : 16;
           const lugGeo = isTractor
@@ -1544,7 +1613,6 @@
           }
         }
 
-        // White sidewall brand lettering for Michelin & Kumho
         if (isMichelin || isKumho) {
           const brandTex = createTyreBrandTexture(isMichelin ? 'MICHELIN' : 'KUMHO');
           const brandMat = new THREE.MeshBasicMaterial({ map: brandTex, transparent: true, side: THREE.DoubleSide });
@@ -1575,6 +1643,27 @@
         const beak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 14), beakMat);
         beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.44, 0.36); pivot.add(beak);
         addCartoonFace({ y: 1.56, z: 0.26, spacing: 0.11, eyeScale: 0.85, cheekColor: '#fb923c', withSmile: false });
+      }
+
+      // Apply Fortnite-style cosmic Galaxy material override if the Galaxy skin is equipped
+      if (skinId && skinId.endsWith('_galaxy')) {
+        const gTex = getGalaxyTexture();
+        const galaxyMat = new THREE.MeshStandardMaterial({
+          map: gTex,
+          emissiveMap: gTex,
+          emissive: new THREE.Color('#a855f7'),
+          emissiveIntensity: 0.62,
+          roughness: 0.22,
+          metalness: 0.35
+        });
+        pivot.traverse((obj) => {
+          if (obj.isMesh && obj.material && obj.material.color) {
+            const hex = '#' + obj.material.color.getHexString();
+            if (hex !== '#ffffff' && hex !== '#1e293b') {
+              obj.material = galaxyMat;
+            }
+          }
+        });
       }
 
       pivot.userData.faces = faces;
@@ -1873,7 +1962,7 @@
     }
 
     // =========================================================================
-    // 6. CAROUSEL SCENE & TABBED STORE (CHARACTERS + SKINS)
+    // 6. CAROUSEL SCENE & CLEAN PER-CHARACTER 3D STORE
     // =========================================================================
     const carouselRoot = new THREE.Group();
     carouselRoot.visible = false;
@@ -1971,7 +2060,6 @@
       else delete equippedSkins[ch.id];
       saveEquippedSkins();
 
-      // Swap just this character's 3D model on the podium immediately
       const item = carouselItems[carouselIndex];
       if (item) {
         item.podium.remove(item.pivot);
@@ -1985,104 +2073,235 @@
       skinToggleBtn.blur();
     });
 
-    function setStoreTab(tab) {
-      activeStoreTab = tab;
-      if (tab === 'characters') {
-        tabCharactersBtn.className = 'game-btn px-5 py-2 rounded-2xl font-bold text-sm bg-purple-600 text-white shadow';
-        tabSkinsBtn.className = 'game-btn px-5 py-2 rounded-2xl font-bold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200';
-      } else {
-        tabSkinsBtn.className = 'game-btn px-5 py-2 rounded-2xl font-bold text-sm bg-purple-600 text-white shadow';
-        tabCharactersBtn.className = 'game-btn px-5 py-2 rounded-2xl font-bold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200';
-      }
-      renderStore();
+    // Helper: live rotating 3D preview thumbnail inside store cards
+    function disposeStorePreviews() {
+      storePreviewEntries.forEach(entry => {
+        try { entry.renderer.dispose(); } catch (e) {}
+      });
+      storePreviewEntries = [];
     }
 
-    tabCharactersBtn.addEventListener('click', () => setStoreTab('characters'));
-    tabSkinsBtn.addEventListener('click', () => setStoreTab('skins'));
+    function createStore3DPreview(charId, skinId, width = 140, height = 112) {
+      const wrap = document.createElement('div');
+      wrap.className = 'w-full h-28 rounded-xl overflow-hidden bg-gradient-to-b from-sky-100 to-slate-100 border border-slate-200 flex items-center justify-center shadow-inner';
+      try {
+        const pvRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        pvRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        pvRenderer.setSize(width, height);
+        pvRenderer.domElement.style.width = '100%';
+        pvRenderer.domElement.style.height = '100%';
+        pvRenderer.domElement.style.objectFit = 'contain';
+        wrap.appendChild(pvRenderer.domElement);
+
+        const pvScene = new THREE.Scene();
+        pvScene.add(new THREE.HemisphereLight('#ffffff', '#cbd5e1', 1.1));
+        const pvDir = new THREE.DirectionalLight('#fff8eb', 0.9);
+        pvDir.position.set(3, 5, 4);
+        pvScene.add(pvDir);
+
+        const built = createRubberCharacter(charId, skinId);
+        built.pivot.position.set(0, -0.75, 0);
+        pvScene.add(built.pivot);
+
+        const pvCam = new THREE.PerspectiveCamera(36, width / height, 0.1, 20);
+        pvCam.position.set(0, 0.35, 3.6);
+        pvCam.lookAt(0, 0.1, 0);
+
+        storePreviewEntries.push({ renderer: pvRenderer, scene: pvScene, camera: pvCam, pivot: built.pivot });
+      } catch (e) {
+        // Fallback if WebGL context limit reached
+        const ch = CHARACTERS.find(c => c.id === charId);
+        wrap.innerHTML = `<span class="text-5xl">${ch?.icon || '🎨'}</span>`;
+      }
+      return wrap;
+    }
 
     function renderStore() {
+      disposeStorePreviews();
       storeBoings.textContent = String(boings);
       storeGrid.innerHTML = '';
 
-      if (activeStoreTab === 'characters') {
-        CHARACTERS.filter(c => c.inStore).forEach((ch) => {
-          const owned = unlockedCharIds.has(ch.id);
+      if (!storeSkinCharId) {
+        // MAIN STORE VIEW: Character Cards (each with its own 🎨 Skins button)
+        storeTitle.textContent = '🛒 Rubber Store';
+        storeSubtitle.innerHTML = 'Buy new characters or tap <span class="text-indigo-600 font-bold">🎨 Skins</span> on any character to see their live 3D makeovers!';
+        storeBackBar.classList.add('hidden');
+
+        CHARACTERS.forEach((ch) => {
+          const isStarter = !ch.inStore;
+          const owned = isStarter || unlockedCharIds.has(ch.id);
           const canAfford = boings >= ch.cost;
+          const charSkins = SKINS.filter(s => s.charId === ch.id);
+
           const card = document.createElement('div');
           card.className = `rounded-2xl p-3 border-2 flex flex-col items-center text-center gap-2 ${
-            owned ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'
+            owned ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'
           }`;
-          card.innerHTML = `
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl shadow-inner border border-white" style="background:${ch.color}33">
-              ${ch.icon || '⭐'}
-            </div>
-            <div>
-              <div class="font-bold text-slate-800 text-sm leading-tight">${ch.name}</div>
-              <div class="text-[11px] text-slate-500 font-semibold mt-0.5">${ch.desc}</div>
-            </div>
-            <button type="button" class="store-buy-btn game-btn w-full font-bold text-xs py-2 rounded-xl border-b-2 ${
-              owned
-                ? 'bg-emerald-500 text-white border-emerald-700 cursor-default'
-                : canAfford
-                  ? 'bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600'
-                  : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
-            }" ${owned || !canAfford ? 'disabled' : ''}>
-              ${owned ? '✓ Owned' : `🪙 ${ch.cost} Boings`}
-            </button>
+
+          const previewWrap = createStore3DPreview(ch.id, getEquippedSkinId(ch.id));
+          card.appendChild(previewWrap);
+
+          const info = document.createElement('div');
+          info.innerHTML = `
+            <div class="font-bold text-slate-800 text-sm leading-tight">${ch.name}</div>
+            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">${ch.desc}</div>
           `;
-          if (!owned && canAfford) {
-            card.querySelector('.store-buy-btn').addEventListener('click', () => {
-              boings -= ch.cost;
-              unlockedCharIds.add(ch.id);
-              saveBoings();
-              saveUnlockedChars();
-              sfx.playAchievement();
-              rebuildCarouselItems();
-              const active = getActiveCharacters();
-              const newIdx = active.findIndex(c => c.id === ch.id);
-              if (newIdx >= 0) {
-                carouselIndex = newIdx;
-                carouselTargetRot = -(newIdx * (Math.PI * 2)) / active.length;
-                carouselCurrentRot = carouselTargetRot;
-              }
-              updateCarouselUI();
+          card.appendChild(info);
+
+          const btnRow = document.createElement('div');
+          btnRow.className = 'w-full flex flex-col gap-1.5 mt-auto';
+
+          if (!owned) {
+            const buyBtn = document.createElement('button');
+            buyBtn.type = 'button';
+            buyBtn.className = `game-btn w-full font-bold text-xs py-2 rounded-xl border-b-2 ${
+              canAfford
+                ? 'bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600'
+                : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+            }`;
+            buyBtn.textContent = `🪙 Buy • ${ch.cost} Boings`;
+            buyBtn.disabled = !canAfford;
+            if (canAfford) {
+              buyBtn.addEventListener('click', () => {
+                boings -= ch.cost;
+                unlockedCharIds.add(ch.id);
+                saveBoings();
+                saveUnlockedChars();
+                sfx.playAchievement();
+                rebuildCarouselItems();
+                const active = getActiveCharacters();
+                const newIdx = active.findIndex(c => c.id === ch.id);
+                if (newIdx >= 0) {
+                  carouselIndex = newIdx;
+                  carouselTargetRot = -(newIdx * (Math.PI * 2)) / active.length;
+                  carouselCurrentRot = carouselTargetRot;
+                }
+                updateCarouselUI();
+                renderStore();
+              });
+            }
+            btnRow.appendChild(buyBtn);
+          } else {
+            const ownedTag = document.createElement('div');
+            ownedTag.className = 'w-full font-bold text-[11px] py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200';
+            ownedTag.textContent = isStarter ? '✓ Free Starter' : '✓ Owned';
+            btnRow.appendChild(ownedTag);
+          }
+
+          if (charSkins.length > 0) {
+            const skinsBtn = document.createElement('button');
+            skinsBtn.type = 'button';
+            skinsBtn.className = 'game-btn w-full font-bold text-xs py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white border-b-2 border-indigo-700';
+            skinsBtn.textContent = `🎨 Skins (${charSkins.length})`;
+            skinsBtn.addEventListener('click', () => {
+              storeSkinCharId = ch.id;
               renderStore();
             });
+            btnRow.appendChild(skinsBtn);
           }
+
+          card.appendChild(btnRow);
           storeGrid.appendChild(card);
         });
       } else {
-        SKINS.forEach((sk) => {
-          const parentChar = CHARACTERS.find(c => c.id === sk.charId);
+        // PER-CHARACTER SKINS GALLERY (Live 3D preview of EVERY skin for this character!)
+        const ch = CHARACTERS.find(c => c.id === storeSkinCharId);
+        const charOwned = ch && (!ch.inStore || unlockedCharIds.has(ch.id));
+        const charSkins = SKINS.filter(s => s.charId === storeSkinCharId);
+
+        storeTitle.textContent = `🎨 ${ch ? ch.name : ''} Skins`;
+        storeSubtitle.textContent = charOwned
+          ? 'Browse live 3D previews and buy or equip your favorite makeover!'
+          : `Preview all skins for ${ch ? ch.name : 'this character'} — unlock the character to equip them.`;
+        storeBackBar.classList.remove('hidden');
+        storeCharBadge.textContent = `${ch?.icon || '🎨'} ${ch ? ch.name : ''} • ${charSkins.length + 1} Looks`;
+
+        // Classic (default) look card
+        const classicEquipped = !getEquippedSkinId(storeSkinCharId);
+        const classicCard = document.createElement('div');
+        classicCard.className = `rounded-2xl p-3 border-2 flex flex-col items-center text-center gap-2 ${
+          classicEquipped && charOwned ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 border-slate-200'
+        }`;
+        classicCard.appendChild(createStore3DPreview(storeSkinCharId, null));
+        classicCard.innerHTML += `
+          <div>
+            <div class="font-bold text-slate-800 text-sm leading-tight">Classic</div>
+            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Original default look</div>
+          </div>
+        `;
+        const classicBtn = document.createElement('button');
+        classicBtn.type = 'button';
+        classicBtn.className = `game-btn w-full mt-auto font-bold text-xs py-2 rounded-xl border-b-2 ${
+          !charOwned
+            ? 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+            : classicEquipped
+              ? 'bg-indigo-500 text-white border-indigo-700 cursor-default'
+              : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-950'
+        }`;
+        classicBtn.textContent = !charOwned ? 'Default Look' : classicEquipped ? '✓ Equipped' : 'Equip Classic';
+        if (charOwned && !classicEquipped) {
+          classicBtn.addEventListener('click', () => {
+            delete equippedSkins[storeSkinCharId];
+            saveEquippedSkins();
+            rebuildCarouselItems();
+            updateCarouselUI();
+            renderStore();
+          });
+        }
+        classicCard.appendChild(classicBtn);
+        storeGrid.appendChild(classicCard);
+
+        // Purchasable skin cards with LIVE 3D preview
+        charSkins.forEach((sk) => {
           const owned = unlockedSkinIds.has(sk.id);
+          const equipped = getEquippedSkinId(storeSkinCharId) === sk.id;
           const canAfford = boings >= sk.cost;
+
           const card = document.createElement('div');
-          card.className = `rounded-2xl p-3 border-2 flex flex-col items-center text-center gap-1.5 ${
-            owned ? 'bg-indigo-50 border-indigo-300' : 'bg-slate-50 border-slate-200'
+          card.className = `rounded-2xl p-3 border-2 flex flex-col items-center text-center gap-2 ${
+            equipped ? 'bg-indigo-50 border-indigo-400' : owned ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'
           }`;
-          card.innerHTML = `
-            <div class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500">
-              ${parentChar ? parentChar.name : sk.charId}
-            </div>
-            <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-inner border border-white" style="background:${sk.color}33">
-              ${sk.icon || '🎨'}
-            </div>
-            <div>
-              <div class="font-bold text-slate-800 text-sm leading-tight">${sk.name}</div>
-              <div class="text-[11px] text-slate-500 font-semibold mt-0.5">${sk.desc}</div>
-            </div>
-            <button type="button" class="store-buy-btn game-btn w-full font-bold text-xs py-2 rounded-xl border-b-2 ${
-              owned
-                ? 'bg-indigo-500 text-white border-indigo-700 cursor-default'
-                : canAfford
-                  ? 'bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600'
-                  : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
-            }" ${owned || !canAfford ? 'disabled' : ''}>
-              ${owned ? '✓ Owned' : `🪙 ${sk.cost} Boings`}
-            </button>
+          card.appendChild(createStore3DPreview(sk.charId, sk.id));
+
+          const info = document.createElement('div');
+          info.innerHTML = `
+            <div class="font-bold text-slate-800 text-sm leading-tight">${sk.icon} ${sk.name}</div>
+            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">${sk.desc}</div>
           `;
-          if (!owned && canAfford) {
-            card.querySelector('.store-buy-btn').addEventListener('click', () => {
+          card.appendChild(info);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `game-btn w-full mt-auto font-bold text-xs py-2 rounded-xl border-b-2 ${
+            equipped
+              ? 'bg-indigo-500 text-white border-indigo-700 cursor-default'
+              : owned
+                ? 'bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700'
+                : sk.codeOnly
+                  ? 'bg-purple-100 text-purple-700 border-purple-300 cursor-not-allowed'
+                  : canAfford
+                    ? 'bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600'
+                    : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+          }`;
+          btn.textContent = equipped
+            ? '✓ Equipped'
+            : owned
+              ? 'Equip Skin'
+              : sk.codeOnly
+                ? '🔒 Code Only'
+                : `🪙 ${sk.cost} Boings`;
+          btn.disabled = equipped || (!owned && (sk.codeOnly || !canAfford));
+
+          if (!equipped && owned) {
+            btn.addEventListener('click', () => {
+              equippedSkins[sk.charId] = sk.id;
+              saveEquippedSkins();
+              rebuildCarouselItems();
+              updateCarouselUI();
+              renderStore();
+            });
+          } else if (!owned && !sk.codeOnly && canAfford) {
+            btn.addEventListener('click', () => {
               boings -= sk.cost;
               unlockedSkinIds.add(sk.id);
               equippedSkins[sk.charId] = sk.id;
@@ -2095,17 +2314,48 @@
               renderStore();
             });
           }
+
+          card.appendChild(btn);
           storeGrid.appendChild(card);
         });
       }
     }
 
+    function redeemPromoCode() {
+      const code = (promoCodeInput.value || '').trim().toLowerCase();
+      if (code === 'xxx') {
+        CHARACTERS.forEach((ch) => unlockedSkinIds.add(`${ch.id}_galaxy`));
+        saveUnlockedSkins();
+        sfx.playAchievement();
+        promoFeedback.textContent = '🌌 Galaxy Skins unlocked for ALL characters!';
+        promoFeedback.className = 'text-[11px] font-bold text-emerald-600';
+        promoCodeInput.value = '';
+        updateCarouselUI();
+        renderStore();
+      } else {
+        promoFeedback.textContent = 'Invalid code — try again!';
+        promoFeedback.className = 'text-[11px] font-bold text-rose-500';
+      }
+    }
+    promoCodeBtn.addEventListener('click', redeemPromoCode);
+    promoCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); redeemPromoCode(); }
+    });
+
+    storeBackBtn.addEventListener('click', () => {
+      storeSkinCharId = null;
+      renderStore();
+      storeBackBtn.blur();
+    });
+
     openStoreBtn.addEventListener('click', () => {
+      storeSkinCharId = null;
       renderStore();
       storeOverlay.classList.remove('hidden');
       openStoreBtn.blur();
     });
     closeStoreBtn.addEventListener('click', () => {
+      disposeStorePreviews();
       storeOverlay.classList.add('hidden');
       closeStoreBtn.blur();
     });
@@ -2116,6 +2366,7 @@
       hud.classList.add('hidden');
       gameOverOverlay.classList.add('hidden');
       levelCompleteOverlay.classList.add('hidden');
+      disposeStorePreviews();
       storeOverlay.classList.add('hidden');
       carouselOverlay.classList.remove('hidden');
       carouselPlayerName.textContent = playerName;
@@ -2597,25 +2848,36 @@
       requestAnimationFrame(roll);
     }
 
-    nextLevelBtn.addEventListener('click', () => {
-      levelCompleteOverlay.classList.add('hidden');
-      startLevel(level + 1);
-      nextLevelBtn.blur();
-    });
+    if (nextLevelBtn) {
+      nextLevelBtn.addEventListener('click', () => {
+        if (levelCompleteOverlay) levelCompleteOverlay.classList.add('hidden');
+        startLevel(level + 1);
+        nextLevelBtn.blur();
+      });
+    }
 
     async function saveScoreAndRenderBoard() {
-      const entryId = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const localEntry = { id: entryId, name: playerName, charId: selectedCharId, score, level };
-
       let board = [];
-      try { board = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]'); } catch (e) { board = []; }
-      board.push(localEntry);
+      let activeEntryId = 'local_' + Date.now();
+      let usingGlobal = false;
+
+      try {
+        board = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]');
+        if (!Array.isArray(board)) board = [];
+      } catch (e) { board = []; }
+
+      const newEntry = {
+        id: activeEntryId,
+        name: playerName || 'PLAYER',
+        score,
+        level,
+        charId: selectedCharId,
+        uid: currentUser ? currentUser.uid : null
+      };
+      board.push(newEntry);
       board.sort((a, b) => b.score - a.score);
       board = board.slice(0, 20);
-      localStorage.setItem(BOARD_KEY, JSON.stringify(board));
-
-      let usingGlobal = false;
-      let activeEntryId = entryId;
+      try { localStorage.setItem(BOARD_KEY, JSON.stringify(board)); } catch (e) {}
 
       if (fbDb) {
         if (currentUser) {
@@ -2623,15 +2885,15 @@
           try {
             const docRef = await fbDb.collection('leaderboard').add({
               uid: currentUser.uid,
-              name: playerName,
-              charId: selectedCharId,
+              name: playerName || currentUser.displayName || 'PLAYER',
               score,
               level,
+              charId: selectedCharId,
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
             activeEntryId = docRef.id;
           } catch (e) {
-            console.warn('Could not post global score:', e);
+            console.warn('Could not write global score:', e);
           }
         }
         try {
@@ -2733,29 +2995,26 @@
       setTimeout(saveScoreAndRenderBoard, 60);
     }
 
-    playAgainBtn.addEventListener('click', () => {
-      gameOverOverlay.classList.add('hidden');
-      startNewGame();
-      playAgainBtn.blur();
-    });
+    if (playAgainBtn) {
+      playAgainBtn.addEventListener('click', () => {
+        if (gameOverOverlay) gameOverOverlay.classList.add('hidden');
+        startNewGame();
+        playAgainBtn.blur();
+      });
+    }
 
-    newPlayerBtn.addEventListener('click', () => {
-      gameOverOverlay.classList.add('hidden');
-      hud.classList.add('hidden');
-      playerNameInput.value = '';
-      nameOverlay.classList.remove('hidden');
-      gameState = State.NAME;
-      newPlayerBtn.blur();
-    });
+    if (newPlayerBtn) {
+      newPlayerBtn.addEventListener('click', () => {
+        if (gameOverOverlay) gameOverOverlay.classList.add('hidden');
+        hud.classList.add('hidden');
+        playerNameInput.value = '';
+        nameOverlay.classList.remove('hidden');
+        gameState = State.NAME;
+        newPlayerBtn.blur();
+      });
+    }
 
-    // =========================================================================
-    // 9. INPUT HANDLING (SPACEBAR & TOUCH/CLICK)
-    // =========================================================================
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Enter' && gameState === State.NAME) {
-        submitName();
-        return;
-      }
       if (e.code === 'Enter' && gameState !== State.NAME) {
         e.preventDefault();
         return;
@@ -2801,6 +3060,14 @@
       const dt = Math.min(0.05, (now - lastTime) * 0.001);
       lastTime = now;
       const nowSec = now * 0.001;
+
+      // Rotate live 3D previews inside the Store overlay
+      if (storePreviewEntries.length > 0 && !storeOverlay.classList.contains('hidden')) {
+        for (const pv of storePreviewEntries) {
+          pv.pivot.rotation.y += dt * 1.1;
+          pv.renderer.render(pv.scene, pv.camera);
+        }
+      }
 
       for (const c of clouds) {
         c.position.x += c.userData.speed * dt;
@@ -3083,12 +3350,19 @@
     }
 
     window.onload = function () {
-      setPlayerCharacter(selectedCharId);
-      buildLevel(1);
-      moundGroup.visible = false;
-      player.visible = false;
-      animate();
-      startLoadingScreen();
+      try {
+        setPlayerCharacter(selectedCharId);
+        buildLevel(1);
+        moundGroup.visible = false;
+        player.visible = false;
+        animate();
+        startLoadingScreen();
+      } catch (err) {
+        console.error('Startup error:', err);
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) overlay.style.display = 'none';
+        if (nameOverlay) nameOverlay.classList.remove('hidden');
+      }
     };
 
     function startLoadingScreen() {
