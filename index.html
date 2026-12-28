@@ -589,6 +589,7 @@
     };
 
     let gameState = State.LOADING;
+    let playerName = 'PLAYER';
     let selectedCharId = localStorage.getItem(CHAR_KEY) || 'duck';
     if (!CHARACTERS.some(c => c.id === selectedCharId)) selectedCharId = 'duck';
 
@@ -650,6 +651,8 @@
     const promoCodeInput = document.getElementById('promoCodeInput');
     const promoCodeBtn = document.getElementById('promoCodeBtn');
     const promoFeedback = document.getElementById('promoFeedback');
+    const carouselCharSwatch = document.getElementById('carouselCharSwatch');
+    const carouselCharName = document.getElementById('carouselCharName');
     const carouselCharDesc = document.getElementById('carouselCharDesc');
     const skinToggleRow = document.getElementById('skinToggleRow');
     const skinToggleBtn = document.getElementById('skinToggleBtn');
@@ -2026,13 +2029,13 @@
     function updateCarouselUI() {
       const list = getActiveCharacters();
       const ch = list[carouselIndex] || list[0];
-      carouselCharName.textContent = ch.name;
-      carouselCharDesc.textContent = ch.desc;
+      if (carouselCharName) carouselCharName.textContent = ch.name;
+      if (carouselCharDesc) carouselCharDesc.textContent = ch.desc;
 
       const ownedSkins = getOwnedSkinsForChar(ch.id);
       const eqId = getEquippedSkinId(ch.id);
       const eqSkin = ownedSkins.find(s => s.id === eqId) || null;
-      carouselCharSwatch.style.backgroundColor = eqSkin ? eqSkin.color : ch.color;
+      if (carouselCharSwatch) carouselCharSwatch.style.backgroundColor = eqSkin ? eqSkin.color : ch.color;
 
       if (ownedSkins.length > 0) {
         skinToggleRow.classList.remove('hidden');
@@ -2362,14 +2365,14 @@
 
     function openCarousel() {
       gameState = State.CAROUSEL;
-      nameOverlay.classList.add('hidden');
-      hud.classList.add('hidden');
-      gameOverOverlay.classList.add('hidden');
-      levelCompleteOverlay.classList.add('hidden');
+      if (nameOverlay) nameOverlay.classList.add('hidden');
+      if (hud) hud.classList.add('hidden');
+      if (gameOverOverlay) gameOverOverlay.classList.add('hidden');
+      if (levelCompleteOverlay) levelCompleteOverlay.classList.add('hidden');
       disposeStorePreviews();
-      storeOverlay.classList.add('hidden');
-      carouselOverlay.classList.remove('hidden');
-      carouselPlayerName.textContent = playerName;
+      if (storeOverlay) storeOverlay.classList.add('hidden');
+      if (carouselOverlay) carouselOverlay.classList.remove('hidden');
+      if (carouselPlayerName) carouselPlayerName.textContent = playerName;
       saveBoings();
 
       moundGroup.visible = false;
