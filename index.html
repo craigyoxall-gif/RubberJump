@@ -62,17 +62,24 @@
       text-shadow: 0 3px 12px rgba(245, 158, 11, 0.9), 0 2px 0 #78350f;
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     }
-    /* Achievement Top-Center Banner */
-    @keyframes achBannerInOut {
-      0% { transform: translateY(-130%) scale(0.85); opacity: 0; }
-      12% { transform: translateY(0) scale(1.04); opacity: 1; }
-      18% { transform: translateY(0) scale(1); opacity: 1; }
-      84% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(-120%) scale(0.9); opacity: 0; }
+    /* Achievement Floating Pop (matches Bullseye / Ring landing pop style) */
+    @keyframes achFloatPop {
+      0% { transform: translate(-50%, 10px) scale(0.65); opacity: 0; }
+      14% { transform: translate(-50%, -12px) scale(1.18); opacity: 1; }
+      24% { transform: translate(-50%, -18px) scale(1.0); opacity: 1; }
+      80% { transform: translate(-50%, -32px) scale(1.0); opacity: 1; }
+      100% { transform: translate(-50%, -78px) scale(0.92); opacity: 0; }
     }
-    .ach-banner {
-      animation: achBannerInOut 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.38), 0 0 0 3px #facc15, 0 0 24px rgba(250, 204, 21, 0.5);
+    .ach-pop {
+      position: fixed;
+      left: 50%;
+      top: 30%;
+      pointer-events: none;
+      z-index: 100;
+      text-align: center;
+      font-weight: 700;
+      text-shadow: 0 4px 0 rgba(15, 23, 42, 0.35), 0 0 18px rgba(250, 204, 21, 0.65);
+      animation: achFloatPop 2.6s ease-out forwards;
     }
     /* Animated Loading Screen */
     @keyframes loadBounce {
@@ -173,8 +180,8 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top-Center Achievement Banner Container -->
-  <div id="achievementBannerContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-3"></div>
+  <!-- Achievement Floating Pop Container -->
+  <div id="achievementBannerContainer" class="fixed inset-0 z-[100] pointer-events-none"></div>
 
   <!-- 30-Second Dark 3D Spotlight Carousel Loading Screen -->
   <div id="loadingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-between py-6 px-4 sm:p-8 overflow-hidden pointer-events-auto"
@@ -365,6 +372,10 @@
           <span>❤️ Lives Bonus (<span id="lcLivesCount">0</span> × 10)</span>
           <span id="lcLivesPts" class="font-bold">+0</span>
         </div>
+        <div id="lcJetpackRow" class="hidden flex justify-between font-semibold text-orange-600">
+          <span>🚀 Jetpack Bonus (<span id="lcJetpackCount">0</span> × 5)</span>
+          <span id="lcJetpackPts" class="font-bold">+0</span>
+        </div>
         <div class="flex justify-between font-semibold text-amber-600">
           <span>🏆 Achievements (<span id="lcAchCount">0</span>)</span>
           <span id="lcAchPts" class="font-bold">+0</span>
@@ -429,7 +440,7 @@
           <div class="mt-3 bg-amber-50/70 rounded-2xl p-2.5 border border-amber-200 text-left">
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-xs uppercase font-bold tracking-wider text-amber-700">Achievements Earned</span>
-              <span id="goAchCount" class="text-xs font-bold text-amber-800">0 / 15</span>
+              <span id="goAchCount" class="text-xs font-bold text-amber-800">0 / 16</span>
             </div>
             <div id="goAchList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
           </div>
@@ -512,7 +523,8 @@
       { id: 'level_1_clear',   icon: '🏁', name: 'First Finish',        desc: 'Complete Level 1',                      pts: 15 },
       { id: 'level_3_reach',   icon: '🌪️', name: 'Tilt Master',         desc: 'Complete Level 2 (rotating mounds!)',   pts: 35 },
       { id: 'score_100',       icon: '💯', name: 'Century Club',        desc: 'Reach 100 points in one game',          pts: 20 },
-      { id: 'score_250',       icon: '🌟', name: 'Super Bouncer',       desc: 'Reach 250 points in one game',          pts: 50 }
+      { id: 'score_250',       icon: '🌟', name: 'Super Bouncer',       desc: 'Reach 250 points in one game',          pts: 50 },
+      { id: 'jetpack_legend',  icon: '🧑‍🚀', name: 'Jetpack Legend!',     desc: '5 bullseyes in a row — blast off!',     pts: 75 }
     ];
 
     let allTimeAchIds = new Set();
@@ -528,6 +540,9 @@
     let bullseyeStreak = 0;
     let safeStreak = 0;
     let levelLivesLost = 0;
+    let levelJetpackMounds = 0;
+    let levelJetpackBonus = 0;
+    let jetpackAnim = null;
     const achBannerQueue = [];
     let achBannerShowing = false;
 
@@ -549,6 +564,7 @@
       CHARGING: 'CHARGING',
       JUMPING: 'JUMPING',
       FALLING: 'FALLING',
+      JETPACK: 'JETPACK',
       LEVEL_COMPLETE: 'LEVEL_COMPLETE',
       GAME_OVER: 'GAME_OVER'
     };
@@ -616,7 +632,7 @@
 
     hudBest.textContent = bestScore;
 
-    // Achievement Banner Queue & Unlock Helper
+    // Achievement Floating Pop Queue & Unlock Helper (matches bullseye/ring pop style)
     function processAchievementQueue() {
       if (achBannerShowing || achBannerQueue.length === 0) return;
       achBannerShowing = true;
@@ -624,26 +640,18 @@
       const container = document.getElementById('achievementBannerContainer');
       if (container) {
         const el = document.createElement('div');
-        el.className = 'ach-banner w-full bg-slate-900/95 text-white rounded-2xl px-4 py-2.5 flex items-center gap-3 backdrop-blur-md';
+        el.className = 'ach-pop flex flex-col items-center gap-0.5 whitespace-nowrap';
         el.innerHTML = `
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center text-2xl shrink-0 shadow-inner border-2 border-yellow-200">
-            ${ach.icon}
-          </div>
-          <div class="flex-1 min-w-0 text-left">
-            <div class="text-[10px] font-bold uppercase tracking-widest text-yellow-300 leading-none">Achievement Unlocked!</div>
-            <div class="text-base font-bold text-white leading-tight truncate">${ach.name}</div>
-            <div class="text-xs text-slate-300 leading-tight truncate">${ach.desc}</div>
-          </div>
-          <div class="bg-emerald-500 text-white font-bold text-xs px-2.5 py-1 rounded-full shrink-0 border border-emerald-300">
-            +${ach.pts}
-          </div>
+          <div class="text-xs sm:text-sm uppercase tracking-widest text-yellow-200 font-bold">🏆 Achievement!</div>
+          <div class="text-2xl sm:text-3xl font-bold text-yellow-300 leading-tight">${ach.icon} ${ach.name} +${ach.pts}!</div>
+          <div class="text-xs sm:text-sm text-white/95 font-semibold">${ach.desc}</div>
         `;
         container.appendChild(el);
         setTimeout(() => {
           el.remove();
           achBannerShowing = false;
           processAchievementQueue();
-        }, 3450);
+        }, 2650);
       } else {
         achBannerShowing = false;
       }
@@ -881,6 +889,30 @@
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t + i * 0.07); osc.stop(t + i * 0.07 + 0.35);
         });
+      },
+      playJetpack() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        const t = audioCtx.currentTime;
+        const bufferSize = audioCtx.sampleRate * 2.2;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(280, t);
+        filter.frequency.exponentialRampToValueAtTime(1100, t + 0.6);
+        filter.frequency.exponentialRampToValueAtTime(420, t + 2.1);
+        filter.Q.setValueAtTime(1.2, t);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.01, t);
+        gain.gain.linearRampToValueAtTime(0.24, t + 0.2);
+        gain.gain.setValueAtTime(0.2, t + 1.5);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 2.15);
+        noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        noise.start(t); noise.stop(t + 2.2);
       },
       playFall() {
         // Playful bubbly "trump" sound when missing a mound
@@ -1198,12 +1230,62 @@
     player.rotation.order = 'YXZ';
     scene.add(player);
 
+    // 3D Attachable Jetpack for the 5-bullseye streak award
+    function createJetpackMesh() {
+      const jp = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.65, roughness: 0.25 });
+      const redMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.35 });
+      const nozzleMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.8, roughness: 0.3 });
+      const flameMat = new THREE.MeshBasicMaterial({ color: '#fb923c' });
+      const coreFlameMat = new THREE.MeshBasicMaterial({ color: '#fef08a' });
+
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 0.18), redMat);
+      bridge.position.set(0, 0.85, -0.45);
+      jp.add(bridge);
+
+      const flames = [];
+      [-0.22, 0.22].forEach((x) => {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.72, 16), bodyMat);
+        tank.position.set(x, 0.85, -0.58);
+        jp.add(tank);
+
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), redMat);
+        cap.position.set(x, 1.21, -0.58);
+        jp.add(cap);
+
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.18, 12), nozzleMat);
+        nozzle.position.set(x, 0.42, -0.58);
+        jp.add(nozzle);
+
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.75, 12), flameMat);
+        flame.rotation.x = Math.PI;
+        flame.position.set(x, -0.02, -0.58);
+        jp.add(flame);
+
+        const core = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.45, 10), coreFlameMat);
+        core.rotation.x = Math.PI;
+        core.position.set(x, 0.1, -0.58);
+        jp.add(core);
+
+        flames.push(flame, core);
+      });
+
+      jp.userData.flames = flames;
+      return jp;
+    }
+
+    const jetpackMesh = createJetpackMesh();
+    jetpackMesh.visible = false;
+    player.add(jetpackMesh);
+
     function setPlayerCharacter(typeId) {
       selectedCharId = typeId;
       localStorage.setItem(CHAR_KEY, typeId);
       while (player.children.length > 0) player.remove(player.children[0]);
       const built = createRubberCharacter(typeId);
       player.add(built.pivot);
+      player.add(jetpackMesh);
+      jetpackMesh.visible = false;
       player.userData.faces = built.faces;
       charSwapAnim = 1;
     }
@@ -1637,6 +1719,10 @@
       levelAchIds = new Set();
       levelAchPts = 0;
       levelLivesLost = 0;
+      levelJetpackMounds = 0;
+      levelJetpackBonus = 0;
+      jetpackAnim = null;
+      jetpackMesh.visible = false;
       hudLevel.textContent = String(level);
       updateLivesUI();
       buildLevel(level);
@@ -1704,6 +1790,44 @@
       sfx.playTwang();
     }
 
+    function triggerJetpackAward() {
+      gameState = State.JETPACK;
+      sfx.stopCharge();
+      setPlayerPowerGlow(0);
+      bullseyeStreak = 0;
+
+      const remaining = Math.max(0, MOUNDS_PER_LEVEL - currentMoundIndex);
+      levelJetpackMounds = remaining;
+      levelJetpackBonus = remaining * 5;
+      score += levelJetpackBonus;
+      hudScore.textContent = String(score);
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem(BEST_KEY, String(bestScore));
+        hudBest.textContent = String(bestScore);
+      }
+
+      unlockAchievement('jetpack_legend');
+      checkScoreAchievements();
+      showScorePop('🚀 JETPACK AWARD! 5× BULLSEYE!', '#fb923c');
+      spawnParticles(player.position, '#fb923c', 28, 6);
+
+      const waypoints = [];
+      for (let i = currentMoundIndex; i <= MOUNDS_PER_LEVEL; i++) {
+        if (mounds[i]) waypoints.push(new THREE.Vector3(mounds[i].x, MOUND_TOP_Y + 4.4, mounds[i].z));
+      }
+      const endMound = mounds[MOUNDS_PER_LEVEL] || mounds[mounds.length - 1];
+
+      jetpackMesh.visible = true;
+      jetpackAnim = {
+        phase: 'rise',
+        t: 0,
+        startPos: player.position.clone(),
+        waypoints,
+        endPos: new THREE.Vector3(endMound.x, MOUND_TOP_Y, endMound.z)
+      };
+    }
+
     function handleLanding() {
       const next = mounds[currentMoundIndex + 1];
       const dist = Math.hypot(player.position.x - next.x, player.position.z - next.z);
@@ -1758,6 +1882,8 @@
 
         if (currentMoundIndex >= MOUNDS_PER_LEVEL) {
           showLevelComplete();
+        } else if (bullseyeStreak >= 5) {
+          triggerJetpackAward();
         } else {
           faceNextMound();
           updateCameraTargets();
@@ -1804,6 +1930,14 @@
       document.getElementById('lcOutPts').textContent = `+${levelStats.out}`;
       document.getElementById('lcLivesCount').textContent = lives;
       document.getElementById('lcLivesPts').textContent = `+${livesBonus}`;
+      const lcJetpackRow = document.getElementById('lcJetpackRow');
+      if (levelJetpackBonus > 0) {
+        lcJetpackRow.classList.remove('hidden');
+        document.getElementById('lcJetpackCount').textContent = levelJetpackMounds;
+        document.getElementById('lcJetpackPts').textContent = `+${levelJetpackBonus}`;
+      } else {
+        lcJetpackRow.classList.add('hidden');
+      }
       document.getElementById('lcAchCount').textContent = levelAchIds.size;
       document.getElementById('lcAchPts').textContent = `+${levelAchPts}`;
 
@@ -1829,7 +1963,7 @@
       levelCompleteOverlay.classList.remove('hidden');
 
       const totalEl = document.getElementById('lcTotalScore');
-      const startVal = Math.max(0, score - livesBonus - levelAchPts - (levelStats.bull * 5 + levelStats.inner * 3 + levelStats.mid * 2 + levelStats.out));
+      const startVal = Math.max(0, score - livesBonus - levelJetpackBonus - levelAchPts - (levelStats.bull * 5 + levelStats.inner * 3 + levelStats.mid * 2 + levelStats.out));
       const t0 = performance.now();
       function roll(now) {
         const p = Math.min(1, (now - t0) / 800);
@@ -2186,6 +2320,74 @@
           unlockAchievement('one_up_hero');
           showScorePop('❤️ +1 LIFE!', '#22c55e');
           spawnParticles(oneUpToken.position, '#22c55e', 22, 5.5);
+        }
+      }
+
+      // Jetpack Flight Interlude
+      if (gameState === State.JETPACK && jetpackAnim) {
+        // Flicker thruster flames
+        if (jetpackMesh.userData.flames) {
+          const flick = 0.8 + Math.random() * 0.55;
+          jetpackMesh.userData.flames.forEach(f => f.scale.set(1, flick, 1));
+        }
+
+        if (jetpackAnim.phase === 'rise') {
+          jetpackAnim.t += dt / 0.85;
+          const p = Math.min(1, jetpackAnim.t);
+          const ease = 1 - Math.pow(1 - p, 3);
+          player.position.y = jetpackAnim.startPos.y + ease * 4.4;
+          player.rotation.y = jumpYaw + ease * Math.PI * 2;
+          player.scale.set(1, 1, 1);
+          if (Math.random() < 0.45) spawnParticles(player.position, '#fef08a', 2, 2.2);
+          camLookTarget.copy(player.position);
+          camPosTarget.set(player.position.x - 8, player.position.y + 4.5, player.position.z + 11.5);
+          if (p >= 1) {
+            jetpackAnim.phase = 'fly';
+            jetpackAnim.t = 0;
+            sfx.playJetpack();
+          }
+        } else if (jetpackAnim.phase === 'fly') {
+          jetpackAnim.t += dt / 2.2;
+          const p = Math.min(1, jetpackAnim.t);
+          const wps = jetpackAnim.waypoints;
+          if (wps.length > 1) {
+            const segFloat = p * (wps.length - 1);
+            const idx = Math.min(wps.length - 2, Math.floor(segFloat));
+            const localT = segFloat - idx;
+            player.position.lerpVectors(wps[idx], wps[idx + 1], localT);
+            player.position.y += Math.sin(p * Math.PI) * 1.4;
+            const dx = wps[idx + 1].x - wps[idx].x;
+            const dz = wps[idx + 1].z - wps[idx].z;
+            jumpYaw = Math.atan2(dx, dz);
+            player.rotation.set(0.35, jumpYaw, 0);
+          }
+          if (Math.random() < 0.8) {
+            spawnParticles(player.position.clone().add(new THREE.Vector3(0, 0.2, 0)), Math.random() < 0.5 ? '#fb923c' : '#facc15', 2, 3.0);
+          }
+          camLookTarget.copy(player.position);
+          camPosTarget.set(player.position.x - 9.5, player.position.y + 5.5, player.position.z + 13.5);
+          if (p >= 1) {
+            jetpackAnim.phase = 'land';
+            jetpackAnim.t = 0;
+            jetpackAnim.landStart = player.position.clone();
+          }
+        } else if (jetpackAnim.phase === 'land') {
+          jetpackAnim.t += dt / 0.55;
+          const p = Math.min(1, jetpackAnim.t);
+          const ease = 1 - Math.pow(1 - p, 2);
+          player.position.lerpVectors(jetpackAnim.landStart, jetpackAnim.endPos, ease);
+          player.rotation.set(0.35 * (1 - ease), jumpYaw, 0);
+          camLookTarget.copy(player.position);
+          camPosTarget.set(player.position.x - 8.5, 9.5, player.position.z + 12.5);
+          if (p >= 1) {
+            jetpackMesh.visible = false;
+            jetpackAnim = null;
+            currentMoundIndex = MOUNDS_PER_LEVEL;
+            updateTargetBadge();
+            spawnParticles(player.position, '#facc15', 28, 5.5);
+            sfx.playLand('bull');
+            showLevelComplete();
+          }
         }
       }
 
