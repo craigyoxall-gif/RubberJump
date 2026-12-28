@@ -1212,6 +1212,20 @@
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(t); osc.stop(t + 0.62);
+      },
+      playJetpackIgnite() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, t);
+        osc.frequency.exponentialRampToValueAtTime(640, t + 0.85);
+        gain.gain.setValueAtTime(0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 1.05);
       }
     };
 
@@ -1224,12 +1238,12 @@
     }
 
     // =========================================================================
-    // 3. THREE.JS SCENE, CAMERA, RENDERER & LIGHTING
+    // 3. THREE.JS SCENE, CAMERA, RENDERER, LIGHTING & SPACE VISUALS
     // =========================================================================
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2('#dff3ff', 0.012);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 180);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 240);
     camera.position.set(-8, 9, 14);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -1269,6 +1283,56 @@
       g.userData.speed = 0.35 + Math.random() * 0.4;
       scene.add(g);
       clouds.push(g);
+    }
+
+    // Starfield & Planets (fade in at high elevation / space)
+    const starCount = 420;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.35) * 160;
+      starPositions[i * 3 + 1] = 4 + Math.random() * 65;
+      starPositions[i * 3 + 2] = -25 - Math.random() * 75;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: '#ffffff', size: 0.42, transparent: true, opacity: 0 });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    const spacePlanets = new THREE.Group();
+    const saturnMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.6, transparent: true, opacity: 0 });
+    const saturn = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 24), saturnMat);
+    saturn.position.set(28, 22, -46);
+    const saturnRingMat = new THREE.MeshBasicMaterial({ color: '#fde68a', side: THREE.DoubleSide, transparent: true, opacity: 0 });
+    const saturnRing = new THREE.Mesh(new THREE.RingGeometry(4.4, 6.2, 32), saturnRingMat);
+    saturnRing.rotation.x = Math.PI * 0.42;
+    saturnRing.rotation.y = 0.25;
+    saturn.add(saturnRing);
+    spacePlanets.add(saturn);
+
+    const moonMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.85, transparent: true, opacity: 0 });
+    const spaceMoon = new THREE.Mesh(new THREE.SphereGeometry(1.9, 20, 20), moonMat);
+    spaceMoon.position.set(-14, 19, -38);
+    spacePlanets.add(spaceMoon);
+    scene.add(spacePlanets);
+
+    function lerpNum(a, b, t) { return a + (b - a) * t; }
+    function updateSpaceEnvironment(elevY) {
+      const t = Math.max(0, Math.min(1, (elevY - 1.5) / 11.5));
+      const r1 = lerpNum(184, 5, t),   g1 = lerpNum(228, 7, t),   b1 = lerpNum(255, 22, t);
+      const r2 = lerpNum(230, 18, t),  g2 = lerpNum(246, 22, t),  b2 = lerpNum(255, 58, t);
+      const r3 = lerpNum(243, 42, t),  g3 = lerpNum(239, 28, t),  b3 = lerpNum(230, 74, t);
+      document.body.style.background = `linear-gradient(180deg, rgb(${r1|0},${g1|0},${b1|0}) 0%, rgb(${r2|0},${g2|0},${b2|0}) 55%, rgb(${r3|0},${g3|0},${b3|0}) 100%)`;
+
+      const fr = lerpNum(223, 10, t), fg = lerpNum(243, 14, t), fb = lerpNum(255, 38, t);
+      scene.fog.color.setRGB(fr / 255, fg / 255, fb / 255);
+      cloudMat.opacity = Math.max(0, 0.88 * (1 - t * 1.2));
+
+      const spaceAlpha = Math.max(0, Math.min(1, (t - 0.35) / 0.55));
+      starMat.opacity = spaceAlpha;
+      saturnMat.opacity = spaceAlpha;
+      saturnRingMat.opacity = spaceAlpha * 0.85;
+      moonMat.opacity = spaceAlpha;
     }
 
     const particles = [];
@@ -1645,11 +1709,28 @@
     let player = new THREE.Group();
     player.rotation.order = 'YXZ';
     scene.add(player);
+    let jetpackMesh = null;
+
+    function buildJetpackMesh() {
+      const jp = new THREE.Group();
+      const tankMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.3, metalness: 0.4 });
+      const nozMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.8, roughness: 0.3 });
+      [-0.22, 0.22].forEach((x) => {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.72, 14), tankMat);
+        tank.position.set(x, 0.85, -0.45);
+        jp.add(tank);
+        const noz = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 12), nozMat);
+        noz.position.set(x, 0.42, -0.45);
+        jp.add(noz);
+      });
+      return jp;
+    }
 
     function setPlayerCharacter(typeId) {
       selectedCharId = typeId;
       localStorage.setItem(CHAR_KEY, typeId);
       while (player.children.length > 0) player.remove(player.children[0]);
+      jetpackMesh = null;
       const built = createRubberCharacter(typeId, getEquippedSkinId(typeId));
       player.add(built.pivot);
       player.userData.faces = built.faces;
@@ -1992,7 +2073,7 @@
     });
 
     // =========================================================================
-    // 7. GAMEPLAY, JUMPING, SPIKE MOUNDS & OVERLAYS
+    // 7. GAMEPLAY, JUMPING, SPIKE MOUNDS, JETPACK & OVERLAYS
     // =========================================================================
     let jumpStart = new THREE.Vector3();
     let jumpEnd = new THREE.Vector3();
@@ -2001,6 +2082,8 @@
     let jumpPeak = 4.2;
     let jumpYaw = 0;
     let fallVel = new THREE.Vector3();
+    let jetpackT = 0;
+    let jetpackStartPos = new THREE.Vector3();
 
     function faceNextMound() {
       const cur = mounds[currentMoundIndex];
@@ -2043,10 +2126,12 @@
     function startLevel(lvl) {
       level = lvl;
       currentMoundIndex = 0;
+      bullseyeStreak = 0;
       levelStats = { bull: 0, inner: 0, mid: 0, out: 0 };
       levelAchIds = new Set();
       levelAchPts = 0;
       levelLivesLost = 0;
+      if (jetpackMesh) { player.remove(jetpackMesh); jetpackMesh = null; }
       if (hudLevel) hudLevel.textContent = String(level);
       buildLevel(level);
       const start = mounds[0];
@@ -2096,7 +2181,26 @@
       if (powerPct) powerPct.textContent = '0%';
     }
 
+    function startJetpackSequence() {
+      gameState = State.JETPACK;
+      jetpackT = 0;
+      jetpackStartPos.copy(player.position);
+      if (jetpackMesh) { player.remove(jetpackMesh); jetpackMesh = null; }
+      jetpackMesh = buildJetpackMesh();
+      player.add(jetpackMesh);
+      sfx.playJetpackIgnite();
+      unlockAchievement('jetpack_legend');
+      const skipped = Math.max(0, MOUNDS_PER_LEVEL - currentMoundIndex);
+      if (skipped > 0) {
+        score += skipped * 10;
+        if (hudScore) hudScore.textContent = String(score);
+        if (score > bestScore) updateBestMeta(score);
+        showScorePop(`🚀 JETPACK +${skipped * 10}!`, '#38bdf8');
+      }
+    }
+
     function showLevelCompleteScreen() {
+      if (jetpackMesh) { player.remove(jetpackMesh); jetpackMesh = null; }
       gameState = State.LEVEL_COMPLETE;
       if (lvlCompleteTitle) lvlCompleteTitle.textContent = `Level ${level} Clear!`;
       if (lvlBullCount) lvlBullCount.textContent = String(levelStats.bull);
@@ -2210,6 +2314,11 @@
           if (levelLivesLost === 0) unlockAchievement('flawless_level');
           addBoings(25);
           showLevelCompleteScreen();
+          return;
+        }
+        if (bullseyeStreak >= 5 && currentMoundIndex < MOUNDS_PER_LEVEL) {
+          bullseyeStreak = 0;
+          startJetpackSequence();
           return;
         }
         faceNextMound(); updateCameraTargets(); gameState = State.IDLE;
@@ -2326,6 +2435,34 @@
         }
       }
 
+      if (gameState === State.JETPACK) {
+        jetpackT += dt * 0.48;
+        const lastM = mounds[mounds.length - 1] || mounds[0];
+        if (jetpackT < 0.25) {
+          const rt = jetpackT / 0.25;
+          player.position.y = jetpackStartPos.y + rt * 4.2;
+          player.rotation.set(0, jumpYaw, Math.sin(rt * Math.PI * 4) * 0.12);
+          spawnParticles(player.position.clone().add(new THREE.Vector3(0, 0.3, 0)), '#fde047', 1, 1.8);
+        } else if (jetpackT < 1.0) {
+          const ft = (jetpackT - 0.25) / 0.75;
+          player.position.x = THREE.MathUtils.lerp(jetpackStartPos.x, lastM.x, ft);
+          player.position.z = THREE.MathUtils.lerp(jetpackStartPos.z, lastM.z, ft);
+          player.position.y = THREE.MathUtils.lerp(jetpackStartPos.y + 4.2, lastM.y + 3.2, ft) + Math.sin(ft * Math.PI) * 3.0;
+          player.rotation.set(0.35, Math.atan2(lastM.x - jetpackStartPos.x, lastM.z - jetpackStartPos.z), 0);
+          spawnParticles(player.position.clone().add(new THREE.Vector3(0, 0.2, 0)), '#f97316', 2, 2.4);
+          camLookTarget.set(player.position.x, player.position.y, player.position.z);
+          camPosTarget.set(player.position.x - 8.5, player.position.y + 7.5, player.position.z + 13.5);
+        } else {
+          currentMoundIndex = MOUNDS_PER_LEVEL;
+          player.position.set(lastM.x, lastM.y, lastM.z);
+          unlockAchievement('level_1_clear');
+          if (level >= 2) unlockAchievement('level_3_reach');
+          if (levelLivesLost === 0) unlockAchievement('flawless_level');
+          addBoings(25);
+          showLevelCompleteScreen();
+        }
+      }
+
       if (gameState === State.FALLING) {
         fallVel.y -= 24 * dt;
         player.position.addScaledVector(fallVel, dt);
@@ -2340,6 +2477,7 @@
       }
 
       if (player.userData.faces) updateCharacterFaces(player.userData.faces, dt);
+      updateSpaceEnvironment(player.position.y);
       if (carouselRoot.visible) { camera.position.lerp(new THREE.Vector3(0, 3.8, 9.2), Math.min(1, dt * 6)); camera.lookAt(0, 1.0, 0); }
       else { camera.position.lerp(camPosTarget, Math.min(1, dt * 5)); camCurrentLook.lerp(camLookTarget, Math.min(1, dt * 5)); camera.lookAt(camCurrentLook); }
       renderer.render(scene, camera);
