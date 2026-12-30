@@ -58,6 +58,21 @@
     .jet-banner div { font-size:clamp(15px,4vw,24px); letter-spacing:.06em; }
     .jet-banner strong { display:block; font-size:clamp(46px,14vw,104px); line-height:1.05; color:#fde047; }
     @keyframes jetBanner { 0% { opacity:0; transform:scale(.3); } 14% { opacity:1; transform:scale(1.12); } 22% { transform:scale(1); } 85% { opacity:1; } 100% { opacity:0; transform:translateY(-40px); } }
+    #hudFoot { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    #jetBar { width: 100%; max-width: 380px; padding: 6px 10px 8px; border-radius: 14px; background: rgba(255,255,255,.88); border: 2px solid #fff; box-shadow: 0 4px 12px rgba(15,23,42,.18); }
+    #jetBar .jb-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 12px; line-height: 1.2; color: #334155; margin-bottom: 5px; white-space: nowrap; }
+    #jetBar .jb-pips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    #jetBar .jb-pips i { height: 12px; border-radius: 6px; background: #cbd5e1; transition: background .2s, transform .2s; }
+    #jetBar .jb-pips i.on { background: linear-gradient(180deg, #fde047, #f97316); }
+    #jetBar .jb-pips i.new { animation: jbPop .4s ease-out; }
+    #jetBar.close { border-color: #f97316; animation: jbGlow 1s ease-in-out infinite; }
+    #jetBar.close #jetText { color: #c2410c; }
+    #jetBar.lost { animation: jbLost .4s ease-out; }
+    @keyframes jbPop { 40% { transform: scale(1.12, 1.7); } }
+    @keyframes jbGlow { 50% { box-shadow: 0 0 0 4px rgba(249,115,22,.35), 0 0 18px rgba(249,115,22,.65); } }
+    @keyframes jbLost { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+    @media (min-width: 1000px) { #jetBar { position: fixed; left: calc(50% - 190px); bottom: 16px; width: 380px; } #jetBar .jb-top { font-size: 14px; } #jetBar .jb-pips i { height: 14px; } }
+    @media (prefers-reduced-motion: reduce) { #jetBar, #jetBar .jb-pips i { animation: none !important; } }
     .score-pop {
       position: fixed; pointer-events: none; z-index: 40;
       font-weight: 700; text-shadow: 0 3px 0 rgba(0,0,0,0.2);
@@ -212,9 +227,16 @@
 
     <!-- Bottom Right Power Meter & Short Mobile Hint -->
     <div class="flex items-end justify-between gap-2">
-      <div class="bg-white/75 backdrop-blur-sm rounded-xl px-3 py-1 text-[11px] sm:text-xs font-bold text-slate-600 shadow border border-white">
-        <span class="sm:hidden">Hold screen to jump</span>
-        <span class="hidden sm:inline">Hold SPACE or press &amp; hold screen to jump</span>
+      <div id="hudFoot">
+        <div class="bg-white/75 backdrop-blur-sm rounded-xl px-3 py-1 text-[11px] sm:text-xs font-bold text-slate-600 shadow border border-white w-fit">
+          <span class="sm:hidden">Hold screen to jump</span>
+          <span class="hidden sm:inline">Hold SPACE or press &amp; hold screen to jump</span>
+        </div>
+        <!-- Five bullseyes in a row fills this and fires the jetpack -->
+        <div id="jetBar" role="progressbar" aria-label="Bullseyes in a row towards the jetpack" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+          <div class="jb-top"><span>🚀 Jetpack</span><span id="jetText">5 bullseyes in a row</span></div>
+          <div class="jb-pips"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
       </div>
       <div class="flex flex-col items-center gap-1 bg-white/85 backdrop-blur-md rounded-2xl p-1.5 sm:p-2 shadow-lg border-2 border-white">
         <span id="powerPct" class="text-[10px] sm:text-xs font-bold text-rose-500 leading-none">0%</span>
@@ -622,7 +644,9 @@
 
     let fbAuth = null;
     let fbDb = null;
-    let currentUser = null;
+    let currentUser = null;   // somebody signed in with Google
+    let guestUser = null;     // a nameless account, made the first time a guest finishes a game, so their score can be posted
+    const safeText = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);   // names are words, never code
 
     try {
       if (window.firebase && !firebase.apps.length) {
@@ -921,7 +945,7 @@
           hudBestEl.innerHTML = String(bestScore);
         } else if (mode === 1) {
           labelEl.textContent = 'Holder';
-          hudBestEl.innerHTML = `<span class="text-xs sm:text-sm truncate max-w-[74px] inline-block align-bottom">${bestMeta.name || '---'}</span>`;
+          hudBestEl.innerHTML = `<span class="text-xs sm:text-sm truncate max-w-[74px] inline-block align-bottom">${safeText(bestMeta.name || '---')}</span>`;
         } else if (mode === 2) {
           labelEl.textContent = 'When';
           if (bestMeta.ts) {
@@ -948,6 +972,7 @@
     let level = 1;
     let lives = 3;
     let unlimitedLives = false;
+    let testGame = false;     // true once infinite lives or always-bullseye has helped: that game stays off the leaderboard
     let currentMoundIndex = 0;
     let charge = 0;
     let chargeDir = 1;
@@ -1222,24 +1247,29 @@
         const saved = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]');
         if (Array.isArray(saved)) board = saved.map(e => ({ ...e, isCurrent: false }));
       } catch (e) {}
-      board.push(entry);
+      if (!testGame) board.push(entry);
       board.sort((a, b) => b.score - a.score);
       board = board.slice(0, 20);
       try {
         localStorage.setItem(BOARD_KEY, JSON.stringify(board.map(({ isCurrent, ...rest }) => rest)));
       } catch (e) {}
 
-      if (fbDb && currentUser) {
+      if (fbDb) {
         try {
-          await fbDb.collection('leaderboard').add({
-            uid: currentUser.uid,
-            name: entry.name,
-            score: entry.score,
-            level: entry.level,
-            charId: entry.charId,
-            skinId: entry.skinId || null,
-            ts: entry.ts
-          });
+          if (!testGame) try {
+            if (!currentUser && !guestUser && fbAuth) guestUser = (await fbAuth.signInAnonymously()).user;
+            const who = currentUser || guestUser;
+            if (who) await fbDb.collection('leaderboard').add({
+              uid: who.uid,
+              name: entry.name,
+              score: entry.score,
+              level: entry.level,
+              charId: entry.charId,
+              skinId: entry.skinId || null,
+              ts: entry.ts,
+              guest: !currentUser
+            });
+          } catch (e) { console.warn('Score not posted:', e.code || e); }
           const snap = await fbDb.collection('leaderboard').orderBy('score', 'desc').limit(20).get();
           const cloudBoard = [];
           snap.forEach((doc) => {
@@ -1260,19 +1290,25 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-5 text-slate-400">#${idx + 1}</span>
             ${getCharSkinIconHtml(row.charId, row.skinId)}
-            <span class="truncate max-w-[110px]">${row.name}</span>
+            <span class="truncate max-w-[110px]">${safeText(row.name)}</span>
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <span class="text-[10px] text-sky-600">Lvl ${row.level || 1}</span>
-            <span class="text-rose-500 text-sm">${row.score}</span>
+            <span class="text-[10px] text-sky-600">Lvl ${Number(row.level) || 1}</span>
+            <span class="text-rose-500 text-sm">${Number(row.score) || 0}</span>
           </div>
         </div>
       `).join('');
     }
 
     if (fbAuth) {
-      fbAuth.onAuthStateChanged((user) => {
+      // onIdTokenChanged, because it also reports a guest becoming a Google player
+      let shownFor;
+      fbAuth.onIdTokenChanged((account) => {
+        guestUser = account && account.isAnonymous ? account : null;
+        const user = account && !account.isAnonymous ? account : null;
         currentUser = user;
+        if (shownFor === (user ? user.uid : null)) return;   // nothing new to show
+        shownFor = user ? user.uid : null;
         if (user) {
           if (googleSignInBtn) googleSignInBtn.classList.add('hidden');
           if (userChip) userChip.classList.remove('hidden');
@@ -1294,9 +1330,18 @@
         if (!fbAuth) return;
         try {
           const provider = new firebase.auth.GoogleAuthProvider();
-          await fbAuth.signInWithPopup(provider);
+          if (guestUser) {
+            // keep this guest's scores with their Google account
+            try { await guestUser.linkWithPopup(provider); await fbAuth.currentUser.getIdToken(true); }
+            catch (e) {
+              if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
+              // that Google account has played before: use it
+              if (e.credential) await fbAuth.signInWithCredential(e.credential); else await fbAuth.signInWithPopup(provider);
+            }
+          } else await fbAuth.signInWithPopup(provider);
         } catch (e) {
           console.warn('Google sign-in failed:', e);
+          if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;   // they changed their mind
           alert('Google Sign-In could not open here (e.g. inside a TV WebView). You can still play as a Guest!');
         }
       });
@@ -4246,6 +4291,42 @@
       const mx = (cur.x + next.x) * 0.5, my = (cur.y + next.y) * 0.5, mz = (cur.z + next.z) * 0.5;
       camLookTarget.set(mx, my + 0.6, mz);
       camPosTarget.set(mx - 8.5, my + 9.2, mz + 13.5);
+      if (camera.aspect < 1.15) fitCamera(cur, next);
+    }
+
+    /* Narrow screens: stand far enough back that both islands fit across the screen, and no further.
+       Also turn a little, so jumps to the left and jumps to the right take up the same room. */
+    const fitRight = new THREE.Vector3(), fitAhead = new THREE.Vector3(), fitTo = new THREE.Vector3();
+    function fitCamera(cur, next) {
+      const narrow = Math.min(1, Math.max(0, (1.15 - camera.aspect) / 0.4));
+      const turn = THREE.MathUtils.lerp(Math.atan2(8.5, 13.5), Math.PI / 4, narrow), flat = Math.hypot(8.5, 13.5), up = 8.6;
+      fitAhead.set(Math.sin(turn) * flat, -up, -Math.cos(turn) * flat).normalize();   // the way the camera looks
+      fitRight.set(Math.cos(turn), 0, Math.sin(turn));
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * 0.95;   // a small gap at each side
+      let back = Math.hypot(flat, up);                                                          // never closer than on a big screen
+      const include = (x, y, z, r) => {
+        fitTo.set(x, y, z).sub(camLookTarget);
+        back = Math.max(back, (Math.abs(fitTo.dot(fitRight)) + r) / half - fitTo.dot(fitAhead));
+      };
+      include(cur.x, cur.y, cur.z, cur.radius);
+      include(next.x, next.y, next.z, next.radius);
+      if (oneUpToken && !oneUpToken.userData.collected && currentMoundIndex === 6) include(oneUpOrbitCenter.x, oneUpOrbitCenter.y, oneUpOrbitCenter.z, 3.7);
+      camPosTarget.copy(camLookTarget).addScaledVector(fitAhead, -back);
+    }
+
+    /* the bar along the bottom: bullseyes in a row, out of the five that fire the jetpack */
+    const jetBar = document.getElementById('jetBar'), jetText = document.getElementById('jetText'), jetPips = [...jetBar.querySelectorAll('i')];
+    let jetShown = -1;
+    function updateJetBar() {
+      const n = gameState === State.JETPACK ? 5 : Math.min(5, bullseyeStreak);
+      if (n === jetShown) return;
+      const lost = jetShown > 0 && n === 0 && jetShown < 5;
+      jetPips.forEach((p, i) => { p.className = i < n ? (i >= jetShown && jetShown >= 0 ? 'on new' : 'on') : ''; });
+      jetText.textContent = ['5 bullseyes in a row', '1 of 5', '2 of 5', '3 of 5', 'One more!', 'Lift off!'][n];
+      jetBar.className = n === 4 ? 'close' : '';
+      if (lost) { void jetBar.offsetWidth; jetBar.className = 'lost'; }
+      jetBar.setAttribute('aria-valuenow', String(n));
+      jetShown = n;
     }
 
     function updateLivesUI() {
@@ -4300,6 +4381,7 @@
     }
 
     function startNewGame() {
+      testGame = false;
       score = 0; lives = 3; bullseyeStreak = 0; safeStreak = 0;
       runStats = { bull: 0, inner: 0, mid: 0, out: 0 };
       runAchIds = new Set(); runAchPts = 0;
@@ -4332,7 +4414,7 @@
       jumpStart.copy(player.position);
       jumpEnd.set(cur.x + Math.sin(jumpYaw) * dist, cur.y, cur.z + Math.cos(jumpYaw) * dist);
       const next = mounds[currentMoundIndex + 1];
-      if (alwaysBull && next) jumpEnd.set(next.x, next.y, next.z);
+      if (alwaysBull && next) { testGame = true; jumpEnd.set(next.x, next.y, next.z); }
       jumpProgress = 0;
       jumpDuration = 0.52 + charge * 0.14;
       jumpPeak = 3.2 + charge * 2.2;
@@ -4419,7 +4501,7 @@
     function triggerSpikeImpale(mound) {
       sfx.playSpikeHit();
       levelLivesLost++;
-      if (!unlimitedLives) lives -= 1;
+      if (!unlimitedLives) lives -= 1; else testGame = true;
       bullseyeStreak = 0; safeStreak = 0;
       updateLivesUI();
       showScorePop('IMPALED! 🩸', '#ef4444');
@@ -4503,7 +4585,7 @@
         faceNextMound(); updateCameraTargets(); gameState = State.IDLE;
       } else {
         sfx.playFall(); levelLivesLost++;
-        if (!unlimitedLives) lives -= 1;
+        if (!unlimitedLives) lives -= 1; else testGame = true;
         bullseyeStreak = 0; safeStreak = 0; updateLivesUI();
         fallVel.set(0, -1, 0); gameState = State.FALLING;
       }
@@ -4552,7 +4634,7 @@
     window.addEventListener('keyup', (e) => { if (e.code === 'Space' && gameState === State.CHARGING) { e.preventDefault(); releaseCharge(); } });
     canvas.addEventListener('pointerdown', () => { if (gameState === State.IDLE) beginCharge(); });
     window.addEventListener('pointerup', () => { if (gameState === State.CHARGING) releaseCharge(); });
-    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); if ([State.IDLE, State.CHARGING, State.JUMPING, State.FALLING].includes(gameState)) updateCameraTargets(); });
 
     // =========================================================================
     // LOADING SCREEN: "Rubbers Assemble" 3D sequence
@@ -5079,6 +5161,7 @@
       }
       else { camera.position.lerp(camPosTarget, Math.min(1, dt * 5)); camCurrentLook.lerp(camLookTarget, Math.min(1, dt * 5)); camera.lookAt(camCurrentLook); }
       updateMoundCountdown();
+      updateJetBar();
       updateSpaceEnvironment(dt);
       if (gameState === State.LOADING) assembly.update(loadProgress / 3.4, dt);
       else renderer.render(scene, camera);
