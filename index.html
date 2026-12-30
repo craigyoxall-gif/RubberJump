@@ -332,6 +332,9 @@
       <button id="openStoreBtn" type="button" class="pointer-events-auto game-btn bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-base px-4 sm:px-5 py-1.5 sm:py-2 rounded-full shadow-lg border-b-4 border-purple-800">
         🎒 Locker
       </button>
+      <button id="openBoardBtn" type="button" class="pointer-events-auto game-btn bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs sm:text-base px-4 sm:px-5 py-1.5 sm:py-2 rounded-full shadow-lg border-b-4 border-sky-700">
+        🏆 Leaderboard
+      </button>
     </div>
 
     <div class="flex flex-col items-center gap-2.5 sm:gap-3 pointer-events-auto mb-2">
@@ -461,6 +464,11 @@
 
   <!-- Playing without a Google account -->
   <style>
+    @media (orientation:landscape) and (max-height:500px) {      /* sideways phones: card on the left, character on the right */
+      #carouselOverlay > div:nth-child(2) { position:absolute; left:12px; bottom:10px; width:min(330px, 42vw); }
+      #carouselOverlay > div:nth-child(2) #charCard { width:100%; }
+      #carouselOverlay > div:nth-child(2) button { font-size:14px; }
+    }
     #googleSignInBtn { border:4px solid transparent; border-radius:16px; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg, #4285f4 0 25%, #ea4335 0 50%, #fbbc05 0 75%, #34a853 0) border-box; }
     #googleSignInBtn:hover { background:linear-gradient(#f8fafc,#f8fafc) padding-box, linear-gradient(90deg, #4285f4 0 25%, #ea4335 0 50%, #fbbc05 0 75%, #34a853 0) border-box; }
     #playerNameInput { min-width:0; }   /* let it shrink, so NEXT stays on narrow phones */
@@ -485,6 +493,37 @@
         <button id="localYes" type="button" class="game-btn">Yes</button>
         <button id="localNo" type="button" class="game-btn">No</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard, opened from the player select screen -->
+  <style>
+    @media (max-width:639px) {                 /* four buttons share one row on phones */
+      #carouselOverlay > div:first-child { column-gap:5px; }
+      #carouselOverlay > div:first-child > :not(:first-child) { padding:7px 7px; font-size:min(11.5px, 2.95vw); white-space:nowrap; gap:3px; }
+      #carouselOverlay > div:first-child > :not(:first-child) span { font-size:inherit; }
+    }
+    @media (min-width:640px) and (max-width:1000px) {
+      #carouselOverlay > div:first-child { column-gap:7px; flex-wrap:nowrap; }
+      #carouselOverlay > div:first-child > * { padding:7px 12px; font-size:13px; white-space:nowrap; }
+      #carouselOverlay > div:first-child > * span { font-size:13px; }
+    }
+    #boardOverlay { position:fixed; inset:0; z-index:45; display:flex; align-items:center; justify-content:center; padding:14px; background:rgba(15,23,42,.6); }
+    #boardOverlay.hidden { display:none; }
+    #boardOverlay > div { width:100%; max-width:460px; max-height:88vh; max-height:88dvh; box-sizing:border-box; padding:18px; border-radius:24px; background:#fff; border:4px solid #7dd3fc; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(0,0,0,.3); }
+    #boardOverlay h2 { font-size:24px; font-weight:700; color:#0c4a6e; }
+    #boardOverlay p { font-size:13px; font-weight:600; color:#64748b; margin:2px 0 12px; }
+    #boardRows { flex:1; min-height:120px; overflow-y:auto; padding:8px; border-radius:16px; background:#f8fafc; border:2px solid #e2e8f0; display:flex; flex-direction:column; gap:4px; }
+    #boardRows > * { flex:none; }
+    #boardRows .note { margin:auto; padding:20px; text-align:center; font-weight:700; color:#64748b; }
+    #boardClose { width:100%; margin-top:12px; padding:12px 0; border-radius:16px; background:#0ea5e9; color:#fff; font-weight:700; font-size:17px; border-bottom:4px solid #0369a1; }
+  </style>
+  <div id="boardOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+    <div>
+      <h2 id="boardTitle">🏆 Leaderboard</h2>
+      <p id="boardSub">Top 20 in the world</p>
+      <div id="boardRows"></div>
+      <button id="boardClose" type="button" class="game-btn">Close</button>
     </div>
   </div>
 
@@ -1391,7 +1430,11 @@
       if (dailyMode) board = await dailyBoard(entry);
       showBoardTitle();
       if (!leaderboardList) return;
-      leaderboardList.innerHTML = board.map((row, idx) => `
+      leaderboardList.innerHTML = boardRowsHtml(board);
+    }
+
+    function boardRowsHtml(board) {
+      return board.map((row, idx) => `
         <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-bold ${row.isCurrent ? 'leader-current text-slate-900' : 'bg-white border border-slate-100 text-slate-700'}">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-5 text-slate-400">#${idx + 1}</span>
@@ -1405,6 +1448,34 @@
         </div>
       `).join('');
     }
+
+    // the same top 20, opened from the player select screen
+    async function openBoard() {
+      const box = document.getElementById('boardOverlay'), rows = document.getElementById('boardRows'), sub = document.getElementById('boardSub');
+      box.classList.remove('hidden');
+      sub.textContent = 'Top 20 in the world';
+      rows.innerHTML = '<div class="note">Loading scores…</div>';
+      let board = null;
+      if (fbDb) try {
+        const slow = new Promise((_, no) => setTimeout(() => no(new Error('timed out')), 8000));
+        const snap = await Promise.race([fbDb.collection('leaderboard').orderBy('score', 'desc').limit(20).get(), slow]);
+        const me = (currentUser || guestUser || {}).uid;
+        board = [];
+        snap.forEach((doc) => { const d = doc.data(); board.push({ ...d, isCurrent: !!me && d.uid === me }); });
+      } catch (e) { board = null; }
+      if (!board) {                                         // no connection: show this device's own scores
+        try { board = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]'); } catch (e) {}
+        if (!Array.isArray(board)) board = [];
+        sub.textContent = "Couldn't reach the world scores, so here are the ones on this device";
+      }
+      rows.innerHTML = board.length ? boardRowsHtml(board) : '<div class="note">No scores yet. Be the first!</div>';
+      rows.scrollTop = 0;
+    }
+    const closeBoard = () => document.getElementById('boardOverlay').classList.add('hidden');
+    document.getElementById('openBoardBtn').addEventListener('click', openBoard);
+    document.getElementById('boardClose').addEventListener('click', closeBoard);
+    document.getElementById('boardOverlay').addEventListener('click', (e) => { if (e.target.id === 'boardOverlay') closeBoard(); });
+    window.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeBoard(); });
 
     if (fbAuth) {
       // onIdTokenChanged, because it also reports a guest becoming a Google player
@@ -2041,11 +2112,15 @@
       const w = 512, h = 512;
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
-      const ctx = c.getContext('2d');
-      const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, '#09021d'); bg.addColorStop(0.32, '#2e1065');
-      bg.addColorStop(0.58, '#4c1d95'); bg.addColorStop(0.82, '#1e3a8a'); bg.addColorStop(1, '#05010f');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      const ctx = c.getContext('2d'), px = ctx.createImageData(w, h);   // meets itself at every edge, so no join shows
+      const stops = ['#0d0326', '#2e1065', '#5b21b6', '#4c1d95', '#1e3a8a', '#1b0a44', '#0d0326'].map((q) => new THREE.Color(q)), mix = new THREE.Color();
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const a = x / w * Math.PI * 2, b = y / h * Math.PI * 2;
+        const f = (((x / w + y / h + 0.05 * Math.sin(a * 2 + b) + 0.04 * Math.sin(b * 3 - a)) % 1) + 1) % 1 * 6, k = Math.min(5, Math.floor(f)), q = (y * w + x) * 4;
+        mix.copy(stops[k]).lerp(stops[k + 1], f - k);
+        px.data[q] = mix.r * 255; px.data[q + 1] = mix.g * 255; px.data[q + 2] = mix.b * 255; px.data[q + 3] = 255;
+      }
+      ctx.putImageData(px, 0, 0);
       for (let i = 0; i < 240; i++) {
         ctx.beginPath();
         ctx.arc(Math.random() * w, Math.random() * h, Math.random() < 0.1 ? 2.2 : 1.0, 0, Math.PI * 2);
@@ -2325,7 +2400,7 @@
 
     // eyes, brows and four mouths; returns a function that sets the expression
     function moodFace(parent, o) {
-      const { y, z, spacing = 0.16, s = 1, mouth = true, mouthY = -0.2, mouthZ = 0, cheeks = '#fb7185', brow = '#1e293b', grump = 0, idleMouth = 'smile', lip = '#141a29', wrap = 0, browY = 0.165, browW = 1 } = o;
+      const { y, z, spacing = 0.16, s = 1, mouth = true, mouthY = -0.2, mouthZ = 0, brow = '#1e293b', grump = 0, idleMouth = 'smile', lip = '#141a29', wrap = 0, browY = 0.165, browW = 1 } = o;
       const M = (color, r = 0.3) => new THREE.MeshStandardMaterial({ color, roughness: r });
       const lipM = M(lip, 0.3), white = M('#ffffff', 0.2), ink = M('#141a29', 0.15), dark = M('#5b1226', 0.6), tongue = M('#fb7185', 0.5), browM = M(brow, 0.6);
       const glint = new THREE.MeshBasicMaterial({ color: '#ffffff' });
@@ -2338,7 +2413,6 @@
         put(p, new THREE.SphereGeometry(0.066 * s, 16, 12), ink, 0, 0, 0.034 * s, 1, 1.12, 0.45);
         put(p, new THREE.SphereGeometry(0.021 * s, 8, 8), glint, 0.022 * s, 0.03 * s, 0.062 * s, 1, 1, 0.5);
         const b = put(root, new THREE.SphereGeometry(0.1 * s, 14, 8), browM, d * spacing, browY * s, 0.03 * s, browW, 0.24, 0.35);
-        if (cheeks) put(root, new THREE.SphereGeometry(0.06 * s, 12, 8), M(cheeks, 0.7), d * (spacing + 0.075 * s), -0.15 * s, -0.012 - wrap * 0.04, 1.25, 0.7, 0.4);
         return { e, p, b, d };
       });
       const mouths = {};
@@ -2394,6 +2468,7 @@
         st.vel += (-150 * st.wob - 7 * st.vel) * dt; st.wob += st.vel * dt;      // springy wobble after take-off and landing
         st.pop = Math.max(0, st.pop - dt * 3.2);
         step(dt, mood, st);
+        if (faces.drift) { faces.drift.position.y = Math.sin(st.t * 1.8) * 0.05; faces.drift.rotation.y = Math.sin(st.t * 0.8) * 0.2; }
       };
       faces.rig(0);
     }
@@ -2417,6 +2492,28 @@
         cyl(p, r, r * 0.92, 0.09, goldM, 0, y, 0);
         for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; mesh(p, new THREE.ConeGeometry(0.05, 0.16, 8), goldM, Math.sin(a) * r * 0.9, y + 0.11, Math.cos(a) * r * 0.9); orb(p, 0.028, jewel, Math.sin(a) * r * 0.9, y + 0.2, Math.cos(a) * r * 0.9); }
       };
+
+      const cosmicKit = (top, y, w, side, ringY, z = 0) => {     // top is the part that wears the crown; y and w are its height and half width
+        if (!cosmic) return;
+        const lava = glow('#fbbf24', '#f97316', 0.9), fire = glow('#f97316', '#dc2626', 0.8), rock = std('#1c1412', { roughness: 0.5, metalness: 0.3 }), drift = group(pivot, 0, 0, 0);
+        if (galaxy) {
+          const yellow = glow('#fde047', '#eab308', 0.85);
+          const star = (p, r, x, yy, zz) => { const q = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * 0.45 : r; q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k); } return mesh(p, new THREE.ExtrudeGeometry(q, { depth: 0.035, bevelEnabled: false }), yellow, x, yy, zz); };
+          star(top, 0.13, 0, y + 0.24, z); star(top, 0.085, -0.24, y + 0.14, z); star(top, 0.085, 0.24, y + 0.14, z);
+          const orbit = mesh(pivot, new THREE.TorusGeometry(side + 0.3, 0.018, 8, 64), trim, 0, ringY, 0); orbit.rotation.set(Math.PI / 2 + 0.3, 0.22, 0);
+          orb(drift, 0.095, glow('#fb923c', '#c2410c', 0.5), -(side + 0.34), 1.45, 0.1); mesh(drift, new THREE.TorusGeometry(0.155, 0.014, 6, 32), yellow, -(side + 0.34), 1.45, 0.1).rotation.set(1.2, 0.35, 0);
+          orb(drift, 0.065, white, side + 0.34, 1.3, 0.1); [[-(side + 0.28), 0.4], [side + 0.3, 0.3], [side + 0.2, 1.75]].forEach(([a, b]) => mesh(drift, new THREE.OctahedronGeometry(0.045), yellow, a, b, 0.1));
+        } else {
+          [-1, 1].forEach((d) => {
+            const c = new THREE.CatmullRomCurve3([[w * 0.8, y - 0.1, z], [w + 0.17, y + 0.02, z], [w + 0.19, y + 0.22, z]].map((q) => new THREE.Vector3(d * q[0], q[1], q[2])));
+            mesh(top, new THREE.TubeGeometry(c, 16, 0.055, 8, false), rock); mesh(top, new THREE.ConeGeometry(0.056, 0.17, 10), lava, d * (w + 0.193), y + 0.3, z).rotation.z = -d * 0.1;
+          });
+          [[0, 0.15, 0.11, 0.34, 0], [-0.13, 0.08, 0.08, 0.25, 0.4], [0.13, 0.08, 0.08, 0.25, -0.4]].forEach(([x, yy, r, h, tilt]) => { mesh(top, new THREE.ConeGeometry(r, h, 10), fire, x, y + yy, z).rotation.z = tilt; mesh(top, new THREE.ConeGeometry(r * 0.55, h * 0.6, 10), lava, x, y + yy - 0.03, z + 0.09).rotation.z = tilt; });
+          [[-(side + 0.32), 1.3, 0.055], [side + 0.34, 1.15, 0.045], [-(side + 0.26), 0.42, 0.045], [side + 0.3, 0.3, 0.06], [side + 0.16, 1.7, 0.035]].forEach(([a, b, r]) => mesh(drift, new THREE.IcosahedronGeometry(r, 0), lava, a, b, 0.1));
+        }
+        kitDrift = drift;
+      };
+      let kitDrift = null;
 
       if (typeId === 'chicken') {
         const party = theme === 'party';
@@ -2447,6 +2544,7 @@
         [[0.14, 0.05, 0.085], [0.27, 0.0, 0.1], [0.2, -0.13, 0.085]].forEach(([y, z, r]) => orb(head, r, red, 0, 0.1 + y * 0.8, z, 0.5, 1.25, 1));   // comb
         if (party) { const hat = group(head, 0.11, 0.24, 0.02); hat.rotation.z = -0.35; mesh(hat, new THREE.ConeGeometry(0.12, 0.3, 20), glow('#22d3ee', '#0e7490', 0.5), 0, 0.1, 0); ring(hat, 0.085, 0.016, glow('#fde047', '#a16207', 0.5), 0, 0.05, 0); orb(hat, 0.05, glow('#fde047', '#a16207', 0.5), 0, 0.27, 0); }
         if (gold) { const c = group(head, 0, 0.23, -0.02); c.scale.setScalar(0.8); crown(c, 0, 0.17, glow('#ef4444', '#7f1d1d', 0.6)); }
+        cosmicKit(head, galaxy ? 0.34 : 0.22, 0.2, 0.36, 0.52, -0.12);
         const upper = mesh(head, new THREE.ConeGeometry(0.125, 0.33, 18), beakM, 0, -0.02, 0.35, 1.2, 1, 0.62); upper.rotation.x = Math.PI / 2 + 0.08;
         const jaw = group(head, 0, -0.075, 0.2);
         const low = mesh(jaw, new THREE.ConeGeometry(0.1, 0.25, 16), beakM, 0, -0.01, 0.1, 1.1, 1, 0.5); low.rotation.x = Math.PI / 2;
@@ -2482,6 +2580,7 @@
         const water = group(cup, 0, 0.6, 0); cyl(water, 0.455, 0.45, 0.04, waterM, 0, 0, 0);
         const bubbles = [[0.2, 0.12, 0.06], [-0.16, -0.18, 0.075], [-0.05, 0.22, 0.05], [0.14, -0.2, 0.045]].map(([x, z, r]) => orb(water, r, std('#ffffff', { transparent: true, opacity: 0.75, roughness: 0.05 }), x, 0.03, z));
         if (gold) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; mesh(cup, new THREE.OctahedronGeometry(0.045), glow(i % 2 ? '#ef4444' : '#38bdf8', i % 2 ? '#991b1b' : '#0369a1', 0.6), Math.sin(a) * 0.53, 0.74, Math.cos(a) * 0.53); }
+        cosmicKit(cup, galaxy ? 0.86 : 0.8, 0.46, 0.5, 0.52);
         // a bent rubber patch on the back, so there is something to see from behind
         const patch = group(cup, 0, 0.46, -0.5); patch.rotation.x = 0.03;
         const pm = trim || (gold ? white : blue ? glow('#7dd3fc', '#0369a1', 0.3) : glow('#fca5a5', '#991b1b', 0.15));
@@ -2517,6 +2616,7 @@
         const tails = [-1, 1].map((d) => { const r = group(band, d * 0.03, 0, -R * 0.96); r.rotation.z = d * 0.5; return { d, j: floppyChain(r, 4, 0.085, (j, i) => { mesh(j, new THREE.BoxGeometry(0.1 + i * 0.008, 0.095, 0.028), i === 3 ? stripe : bandM, 0, 0.042, 0); }) }; });
         if (pink) { const leaf = glow('#22c55e', '#14532d', 0.3); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, m = orb(body, 0.13, leaf, Math.sin(a) * 0.13, R * 0.98, Math.cos(a) * 0.13, 0.5, 0.2, 1.25); m.rotation.order = 'YXZ'; m.rotation.set(0.25, a, 0); } const stem = cyl(body, 0.025, 0.035, 0.15, leaf, 0, R + 0.08, 0); stem.rotation.z = 0.2; }
         if (ice) { const im = glow('#dff6ff', '#38bdf8', 0.5, { flatShading: true }); [[0, 0.22, 0.3, 0], [-0.13, 0.17, 0.2, 0.4], [0.13, 0.17, 0.2, -0.4]].forEach(([x, y, h, r]) => { const m = mesh(body, new THREE.OctahedronGeometry(0.075), im, x, R + y - 0.12, 0, 1, h / 0.13, 1); m.rotation.z = r; }); }
+        cosmicKit(body, R - 0.03, 0.3, 0.54, 0.5);
         const shoeM = trim || (pink ? glow('#16a34a', '#14532d', 0.2) : ice ? glow('#1d4ed8', '#1e3a8a', 0.3) : white), sole = magma ? std('#1c1412') : std(ice || pink || galaxy ? '#ffffff' : '#ef4444', { roughness: 0.5 });
         const shoes = [-1, 1].map((d) => { const s = group(pivot, d * 0.23, 0.1, 0.06); orb(s, 0.15, shoeM, 0, 0.02, 0.05, 0.85, 0.72, 1.3); cyl(s, 0.14, 0.14, 0.045, sole, 0, -0.075, 0.05).scale.set(0.95, 1, 1.42); return { s, d }; });
         const face = moodFace(body, { y: 0.03, z: 0.53, spacing: 0.17, s: 1.08, wrap: 0.3, lip: cosmic ? '#ffffff' : '#141a29', mouthY: -0.17, mouthZ: 0.012, cheeks: cosmic ? null : pink ? '#fecdd3' : ice ? '#f9a8d4' : '#fbbf24', brow: magma || galaxy ? '#f8fafc' : pink ? '#7f1233' : ice ? '#0c4a6e' : '#5b6b12' });
@@ -2528,8 +2628,14 @@
         });
 
       } else if (typeId === 'ninja') {
-        const suit = std('#2b3a5c', { roughness: 0.7, emissive: '#172038', emissiveIntensity: 0.5 }), dark = std('#1a2440', { roughness: 0.75 });
-        const red = glow('#ef3b3b', '#7f1d1d', 0.35), steel = std('#dbe4f0', { metalness: 0.5, roughness: 0.18, emissive: '#64748b', emissiveIntensity: 0.35 }), skin = std('#f3c49b', { roughness: 0.6 });
+        const snow = theme === 'snow', facet = { flatShading: true };
+        const suit = cosmic || (snow ? std('#f1f5f9', { roughness: 0.75, emissive: '#64748b', emissiveIntensity: 0.18 }) : gold ? std('#1b1b26', { roughness: 0.28, metalness: 0.3, emissive: '#0b0b14', emissiveIntensity: 0.5 }) : std('#2b3a5c', { roughness: 0.7, emissive: '#172038', emissiveIntensity: 0.5 }));
+        const dark = galaxy ? std('#3b1a80', { roughness: 0.5, emissive: '#2e1065', emissiveIntensity: 0.5 }) : magma ? std('#1c1412', { roughness: 0.55, metalness: 0.3 }) : snow ? glow('#7cc8ee', '#075985', 0.3) : gold ? std('#0c0c12', { roughness: 0.3, metalness: 0.3 }) : std('#1a2440', { roughness: 0.75 });
+        const red = galaxy ? glow('#d56bf5', '#a21caf', 0.6) : magma ? glow('#f97316', '#dc2626', 0.75) : snow ? glow('#0ea5e9', '#075985', 0.4) : glow('#ef3b3b', '#7f1d1d', 0.35);
+        const armour = galaxy ? glow('#67e8f9', '#0891b2', 0.7) : magma ? std('#2a1d19', { roughness: 0.5, metalness: 0.35, flatShading: true }) : snow ? glow('#38bdf8', '#075985', 0.5, { metalness: 0.2 }) : goldM;
+        const ice = std('#bae6fd', { roughness: 0.05, metalness: 0.2, emissive: '#0ea5e9', emissiveIntensity: 0.6, ...facet }), plasma = glow('#f0abfc', '#d946ef', 0.85, facet), lava = glow('#fbbf24', '#f97316', 0.9, facet);
+        const jewel = galaxy ? plasma : magma ? lava : snow ? ice : glow('#ef4444', '#991b1b', 0.6), fancy = galaxy || magma || snow || gold;
+        const steel = fancy ? armour : std('#dbe4f0', { metalness: 0.5, roughness: 0.18, emissive: '#64748b', emissiveIntensity: 0.35 }), skin = std('#f3c49b', { roughness: 0.6 });
         lathe(pivot, [[0.02, 0.2], [0.27, 0.21], [0.35, 0.32], [0.33, 0.52], [0.27, 0.74], [0.18, 0.86]], suit);
         [-1, 1].forEach((d) => { const m = mesh(pivot, new THREE.BoxGeometry(0.075, 0.42, 0.03), dark, d * 0.055, 0.65, 0.29); m.rotation.set(-0.24, 0, d * 0.42); });   // crossed collar
         const sash = ring(pivot, 0.335, 0.055, red, 0, 0.42, 0); sash.scale.z = 1.3;
@@ -2539,20 +2645,58 @@
         const arms = [-1, 1].map((d) => { const a = group(pivot, d * 0.27, 0.74, 0); const u = orb(a, 0.095, suit, d * 0.05, -0.12, 0.02, 0.95, 1.75, 0.95); u.rotation.z = d * 0.3; cyl(a, 0.075, 0.07, 0.09, red, d * 0.1, -0.26, 0.04); orb(a, 0.085, skin, d * 0.11, -0.34, 0.05); return { a, d }; });
         // crossed swords
         const swords = group(pivot, 0, 0.72, -0.36);
-        [-1, 1].forEach((d) => { const s = group(swords, 0, 0, d * 0.035); s.rotation.z = -d * 0.72; mesh(s, new THREE.BoxGeometry(0.085, 0.72, 0.04), dark, 0, -0.1, 0); orb(s, 0.045, goldM, 0, -0.47, 0); cyl(s, 0.095, 0.095, 0.03, goldM, 0, 0.27, 0); cyl(s, 0.038, 0.038, 0.28, red, 0, 0.42, 0); [0.35, 0.43, 0.51].forEach((y) => ring(s, 0.038, 0.011, white, 0, y, 0)); orb(s, 0.048, goldM, 0, 0.57, 0); });
+        [-1, 1].forEach((d) => { const s = group(swords, 0, 0, d * 0.035); s.rotation.z = -d * 0.72; mesh(s, new THREE.BoxGeometry(0.085, 0.72, 0.04), galaxy || magma || snow ? jewel : dark, 0, -0.1, 0); orb(s, 0.045, goldM, 0, -0.47, 0); cyl(s, 0.095, 0.095, 0.03, goldM, 0, 0.27, 0); cyl(s, 0.038, 0.038, 0.28, red, 0, 0.42, 0); [0.35, 0.43, 0.51].forEach((y) => ring(s, 0.038, 0.011, white, 0, y, 0)); orb(s, 0.048, goldM, 0, 0.57, 0); });
         const head = group(pivot, 0, 1.17, 0);
         orb(head, 0.44, suit, 0, 0, 0, 1.04, 0.94, 1);
         mesh(head, new THREE.SphereGeometry(0.447, 32, 14, Math.PI / 2 - 0.88, 1.76, Math.PI / 2 - 0.27, 0.5), skin, 0, 0, 0, 1.04, 0.94, 1);   // eye slit
         const band = cyl(head, 0.425, 0.445, 0.115, red, 0, 0.185, 0); band.scale.set(1.02, 1, 0.99);
-        const plate = mesh(head, new THREE.CylinderGeometry(0.452, 0.466, 0.13, 20, 1, true, -0.42, 0.84), std('#dbe4f0', { metalness: 0.5, roughness: 0.18, emissive: '#64748b', emissiveIntensity: 0.35, side: THREE.DoubleSide }), 0, 0.185, 0);
+        const plate = mesh(head, new THREE.CylinderGeometry(0.452, 0.466, 0.13, 20, 1, true, -0.42, 0.84), (() => { const m = steel.clone(); m.side = THREE.DoubleSide; return m; })(), 0, 0.185, 0);
         const sh = new THREE.Shape(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = i % 2 ? 0.018 : 0.055; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
         mesh(head, new THREE.ExtrudeGeometry(sh, { depth: 0.015, bevelEnabled: false }), dark, 0, 0.185, 0.455);
         orb(head, 0.085, red, 0, 0.18, -0.44);
         const tails = [-1, 1].map((d) => { const g = group(head, d * 0.04, 0.18, -0.47); g.rotation.z = d * 0.32; return { d, j: floppyChain(g, 6, 0.095, (j, i) => mesh(j, new THREE.BoxGeometry(0.12 - i * 0.008, 0.105, 0.024), red, 0, 0.047, 0)) }; });
+        const drift = group(pivot, 0, 0, 0);                  // things that float around the special skins
+        if (fancy) {
+          const shape = (n, r1, r2, d = 0.035) => { const q = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? r2 : r1; q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(q, { depth: d, bevelEnabled: false }); };
+          const gem = (p, r, m, x, y, z, sy = 1) => mesh(p, new THREE.OctahedronGeometry(r), m, x, y, z, 1, sy, 1);
+          [-1, 1].forEach((d) => {                           // shoulder armour, moving with the arms
+            const a = arms[d < 0 ? 0 : 1].a, pad = mesh(a, new THREE.SphereGeometry(0.155, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), armour, d * 0.045, -0.035, 0.01, 1, 0.85, 1.1); pad.rotation.z = -d * 0.55;
+            if (snow || magma) [[0.11, 0.09, 0.2], [0.17, 0, 0.14]].forEach(([x, y, h]) => { mesh(a, new THREE.ConeGeometry(0.045, h, 6), jewel, d * x, y + 0.02, 0.01).rotation.z = -d * 0.75; }); else orb(a, 0.05, jewel, d * 0.13, 0.035, 0.05);
+          });
+          feet.forEach(({ f }) => mesh(f, new THREE.SphereGeometry(0.128, 16, 10, 0, Math.PI, 0, Math.PI / 2), armour, 0, -0.16, 0.085, 0.92, 0.68, 1.12));   // toe caps
+          const scarf = ring(pivot, 0.2, 0.062, gold ? goldM : red, 0, 0.83, 0); scarf.scale.y = 1.1;
+          if (snow) {                                         // fur collar, ice crown, snowflake
+            const fur = std('#ffffff', { roughness: 1, emissive: '#94a3b8', emissiveIntensity: 0.25, ...facet });
+            for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; mesh(pivot, new THREE.IcosahedronGeometry(0.075, 0), fur, Math.sin(a) * 0.26, 0.8, Math.cos(a) * 0.26); }
+            [[0, 0.53, 0.32, 0], [-0.17, 0.46, 0.23, 0.4], [0.17, 0.46, 0.23, -0.4]].forEach(([x, y, h, rz]) => { gem(head, 0.07, ice, x, y, 0.05, h / 0.14).rotation.z = rz; });
+            for (let i = 0; i < 3; i++) mesh(pivot, new THREE.BoxGeometry(0.028, 0.2, 0.02), armour, 0, 0.6, 0.345).rotation.z = i / 3 * Math.PI;
+            [[-0.62, 1.55], [0.64, 1.35], [-0.6, 0.5], [0.62, 0.35]].forEach(([x, y]) => gem(drift, 0.045, ice, x, y, 0.1));
+          } else if (gold) {                                  // crescent crest and throwing-star badge
+            const crest = mesh(head, new THREE.TorusGeometry(0.2, 0.034, 10, 32, Math.PI * 1.2), goldM, 0, 0.47, 0.36); crest.rotation.z = -Math.PI * 1.1;
+            [-1, 1].forEach((d) => { mesh(head, new THREE.ConeGeometry(0.034, 0.12, 8), goldM, d * 0.2, 0.57, 0.36).rotation.z = d * 0.4; });
+            mesh(pivot, shape(4, 0.13, 0.042), goldM, 0, 0.6, 0.325); orb(pivot, 0.032, jewel, 0, 0.6, 0.37); gem(head, 0.06, jewel, 0, 0.3, 0.42);
+          } else if (galaxy) {                                // star crown, planets and a ring
+            const star = glow('#fde047', '#eab308', 0.85);
+            [[0, 0.62, 0.13], [-0.23, 0.53, 0.09], [0.23, 0.53, 0.09]].forEach(([x, y, r]) => mesh(head, shape(5, r, r * 0.45), star, x, y, 0.06));
+            mesh(pivot, shape(5, 0.12, 0.054), star, 0, 0.6, 0.325);
+            const orbit = mesh(pivot, new THREE.TorusGeometry(0.66, 0.017, 8, 64), armour, 0, 0.55, 0); orbit.rotation.set(Math.PI / 2 - 0.2, 0.22, 0);
+            orb(drift, 0.09, glow('#fb923c', '#c2410c', 0.5), -0.68, 1.5, 0.1); mesh(drift, new THREE.TorusGeometry(0.145, 0.013, 6, 32), star, -0.68, 1.5, 0.1).rotation.set(1.2, 0.35, 0);
+            orb(drift, 0.06, glow('#e2e8f0', '#64748b', 0.5), 0.68, 1.4, 0.1); [[0.55, 1.78], [-0.66, 0.42], [0.66, 0.3]].forEach(([x, y]) => gem(drift, 0.042, star, x, y, 0.1));
+          } else {                                            // horns, flames and embers
+            [-1, 1].forEach((d) => {
+              const c = new THREE.CatmullRomCurve3([[0.26, 0.28, 0.08], [0.45, 0.4, 0.08], [0.47, 0.6, 0.08]].map((q) => new THREE.Vector3(d * q[0], q[1], q[2])));
+              mesh(head, new THREE.TubeGeometry(c, 16, 0.058, 8, false), armour); mesh(head, new THREE.ConeGeometry(0.059, 0.18, 8), lava, d * 0.473, 0.68, 0.08).rotation.z = -d * 0.1;
+            });
+            [[0, 0.57, 0.11, 0.36, 0], [-0.13, 0.5, 0.08, 0.26, 0.4], [0.13, 0.5, 0.08, 0.26, -0.4]].forEach(([x, y, r, h, tilt]) => { mesh(head, new THREE.ConeGeometry(r, h, 8), red, x, y, 0.02).rotation.z = tilt; mesh(head, new THREE.ConeGeometry(r * 0.55, h * 0.6, 8), lava, x, y - 0.03, 0.1).rotation.z = tilt; });
+            orb(pivot, 0.085, lava, 0, 0.56, 0.33, 1, 1, 0.45); mesh(pivot, new THREE.ConeGeometry(0.078, 0.16, 10), lava, 0.01, 0.655, 0.32);
+            [[-0.66, 1.45, 0.05], [0.68, 1.36, 0.04], [-0.62, 0.4, 0.045], [0.64, 0.25, 0.055], [0.6, 1.8, 0.03]].forEach(([x, y, r]) => mesh(drift, new THREE.IcosahedronGeometry(r, 0), lava, x, y, 0.1));
+          }
+        }
         const face = moodFace(head, { y: 0.02, z: 0.425, spacing: 0.15, s: 0.92, mouth: false, cheeks: null, grump: 0.42, wrap: 0.32, brow: '#10172a' });
         rigDriver(faces, (dt, mood, st) => {
           face(dt, mood);
           swords.visible = mood !== 'jet';
+          drift.position.y = Math.sin(st.t * 1.8) * 0.05; drift.rotation.y = Math.sin(st.t * 0.8) * 0.25;
           head.position.y = 1.17 - st.wind * 0.05 + st.wob * 0.12; head.rotation.x = st.wind * 0.12;
           tails.forEach(({ d, j }) => j.forEach((g, i) => { g.rotation.x = (i ? -0.06 : -1.95) + (i ? 0 : st.air * 0.5) + Math.sin(st.t * (3.2 + st.air * 14) - i * 0.8 + d * 0.5) * (0.09 + st.air * 0.2) + st.wob * 0.4; }));
           sashTails.forEach((j, k) => j.forEach((g, i) => { g.rotation.x = -0.04 + Math.sin(st.t * (2.5 + st.air * 12) - i + k) * (0.05 + st.air * 0.3); }));
@@ -2560,6 +2704,7 @@
           feet.forEach(({ f, d }) => { f.rotation.x = st.air * d * 0.75; });
         });
       }
+      faces.drift = kitDrift;
     }
 
     // shoes and arms shared by several characters; each adds its own movement to `movers`
@@ -2642,10 +2787,11 @@
       });
     }
 
+    const INKS = { stamp_ruby: '#be123c', stamp_jade: '#047857', stamp_galaxy: '#0e7ea6', stamp_magma: '#ea580c' };
     function stampInk(mound) {                                 // the Rubber Stamp leaves its mark where it lands
       if (!mound) return;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.85, map: printTexture(256, 256, (x) => {
-        x.translate(128, 128); x.strokeStyle = x.fillStyle = '#5b21b6'; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, 116, 0, 7); x.stroke(); x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 100, 0, 7); x.stroke();
+        x.translate(128, 128); x.strokeStyle = x.fillStyle = INKS[getEquippedSkinId('stamp')] || '#5b21b6'; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, 116, 0, 7); x.stroke(); x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 100, 0, 7); x.stroke();
         x.font = 'bold 50px Fredoka, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('BOING!', 0, 18); x.font = '34px Arial'; x.fillText('★ ★ ★', 0, -42); x.fillText('★ ★ ★', 0, 68);
       }) }));
       m.rotation.set(-Math.PI / 2, 0, -0.75 + (Math.random() - 0.5) * 0.6);
@@ -2680,8 +2826,7 @@
         movers.push((dt, mood) => go(dt, mood));
       }
 
-      const ninjaSkin = typeId === 'ninja' && ['ninja_snow', 'ninja_gold', 'ninja_galaxy', 'ninja_magma'].includes(skinId);
-      if (RIGGED.includes(typeId) && typeId !== 'tyre' && !ninjaSkin) {
+      if (RIGGED.includes(typeId) && typeId !== 'tyre') {
         buildRigged(typeId, skinId, pivot, faces);
         pivot.userData.faces = faces;
         return { pivot, height, faces };
@@ -2736,7 +2881,7 @@
           if (galaxy) {
             [[0, top + 0.3, 0.13], [-0.25, top + 0.19, 0.085], [0.25, top + 0.19, 0.085]].forEach(([x, y, r]) => star(r, yellow, x, y, 0.08));
             const orbit = add(new THREE.TorusGeometry(side + 0.3, 0.018, 8, 64), cyan, 0, waist, 0);
-            orbit.rotation.set(Math.PI / 2 - 0.2, 0.22, 0);
+            orbit.rotation.set(Math.PI / 2 + (['ball', 'football', 'bball'].includes(typeId) ? 0.34 : -0.2), 0.22, 0);
             ball(0.095, orange, -(side + 0.38), top - 0.25, 0.1);
             add(new THREE.TorusGeometry(0.155, 0.014, 6, 32), yellow, -(side + 0.38), top - 0.25, 0.1).rotation.set(1.2, 0.35, 0);
             ball(0.065, white, side + 0.36, top - 0.35, 0.1);
@@ -3062,18 +3207,22 @@
                 return [255, 74 + 100 * m, 132 + 78 * m];
               }) }));
           add(new THREE.SphereGeometry(0.6, 48, 36), pink, 0, 0.76, 0);
-          const band = shiny('#22d3ee', '#0e7490', 0.45);
+          const band = galaxy ? shiny('#d56bf5', '#a21caf', 0.6) : magma ? lava : theme === '8ball' ? red : shiny('#22d3ee', '#0e7490', 0.45);
           if (!theme) {
           add(new THREE.SphereGeometry(0.606, 40, 6, 0, Math.PI * 2, 2.12, 0.2), white, 0, 0.76, 0);   // racing stripes, below the face
           add(new THREE.SphereGeometry(0.606, 40, 4, 0, Math.PI * 2, 2.42, 0.08), white, 0, 0.76, 0);
           add(new THREE.SphereGeometry(0.618, 40, 8, 0, Math.PI * 2, 0.5, 0.26), band, 0, 0.76, 0);
-          ball(0.085, band, 0, 1.2, -0.45);
+          star(0.1, gold, 0, 1.22, 0.47).rotation.x = -0.65;
+          }
+          if (cosmic) add(new THREE.SphereGeometry(0.618, 40, 8, 0, Math.PI * 2, 0.5, 0.26), band, 0, 0.76, 0);
+          if (theme !== 'beach') {                           // ribbon tails streaming out behind
+          const hat = theme === '8ball', ky = hat ? 1.43 : 1.2, kz = hat ? -0.3 : -0.45;
+            ball(hat ? 0.06 : 0.085, band, 0, ky, kz);
           [-1, 1].forEach((d) => {
-            const g = new THREE.Group(); g.position.set(d * 0.04, 1.2, -0.48); g.rotation.z = d * 0.4; pivot.add(g);
-            const j = floppyChain(g, 6, 0.1, (q, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.115 - i * 0.004, 0.11, 0.026), i === 5 ? white : band); m.position.y = 0.05; m.castShadow = true; q.add(m); });
+            const g = new THREE.Group(); g.position.set(d * 0.04, ky, kz - 0.03); g.rotation.z = d * 0.4; pivot.add(g);
+            const j = floppyChain(g, 6, 0.1, (q, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.115 - i * 0.004, 0.11, 0.026), i === 5 ? (magma ? obsidian : white) : band); m.position.y = 0.05; m.castShadow = true; q.add(m); });
             movers.push((dt, mood, st) => j.forEach((q, i) => { q.rotation.x = (i ? -0.08 : -1.85) + (i ? 0 : st.air * 0.45) + Math.sin(st.t * (3 + st.air * 14) - i * 0.8 + d * 0.5) * (0.1 + st.air * 0.2) + st.wob * 0.35; }));
           });
-          star(0.1, gold, 0, 1.22, 0.47).rotation.x = -0.65;
           }
           if (theme === 'beach') {                           // striped beach ball and a swim ring
             const stripes = [red, yellow, shiny('#2563eb', '#1e3a8a', 0.35), shiny('#22c55e', '#15803d', 0.35)];
@@ -3089,6 +3238,8 @@
             x2.fillStyle = '#0f172a'; x2.font = 'bold 96px Fredoka, Arial, sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText('8', 64, 70);
             const badge = add(new THREE.CircleGeometry(0.19, 32), std('#ffffff', { map: new THREE.CanvasTexture(c), roughness: 0.15 }), 0, 1.16, 0.468);
             badge.rotation.x = -0.73;
+            const back = add(new THREE.CircleGeometry(0.25, 32), badge.material, 0, 0.8, -0.603); back.rotation.y = Math.PI;
+            [-1, 1].forEach((d) => { const m = add(new THREE.CircleGeometry(0.17, 32), badge.material, d * 0.602, 0.78, -0.06); m.rotation.y = d * (Math.PI / 2 + 0.1); });
             const black = std('#111827', { roughness: 0.15, metalness: 0.3 });
             cyl(0.34, 0.34, 0.045, black, 0, 1.37, -0.08); cyl(0.22, 0.21, 0.36, black, 0, 1.56, -0.08); cyl(0.225, 0.225, 0.08, red, 0, 1.43, -0.08);
             [[-0.78, 1.55, red], [-0.86, 0.4, yellow], [0.72, 0.16, shiny('#2563eb', '#1e3a8a', 0.4)]].forEach(([x, y, m]) => ball(0.12, m, x, y, 0.1));
@@ -3224,7 +3375,23 @@
           }
           add(new THREE.OctahedronGeometry(0.065), ruby, 0, 1.53, 0.35);
           const velvet = glow('#be123c', '#4c0519', 0.45);   // cape with ermine collar
-          add(new THREE.CylinderGeometry(0.36, 0.72, 0.72, 32, 1, true, Math.PI * 0.55, Math.PI * 0.9), velvet, 0, 0.55, -0.1).material.side = THREE.DoubleSide;
+          const capeMap = printTexture(256, 256, (x) => {
+            x.fillStyle = '#c4123f'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fcc93a'; x.fillRect(0, 228, 256, 12); x.fillRect(0, 0, 9, 256); x.fillRect(247, 0, 9, 256);
+            x.translate(128, 128); x.beginPath(); [[-46, 34], [-56, -30], [-26, 0], [0, -44], [26, 0], [56, -30], [46, 34]].forEach((q, n) => x[n ? 'lineTo' : 'moveTo'](q[0], q[1])); x.closePath(); x.fill(); x.fillRect(-46, 40, 92, 12);
+          });
+          const cloth = new THREE.PlaneGeometry(1, 1, 12, 14), cp = cloth.attributes.position, cu = cloth.attributes.uv;
+          for (let n = 0; n < cu.count; n++) cu.setX(n, 1 - cu.getX(n));
+          const cape = add(cloth, std('#ffffff', { map: capeMap, side: THREE.DoubleSide, roughness: 0.6, emissive: '#ffffff', emissiveMap: capeMap, emissiveIntensity: 0.18 }), 0, 0, 0); cape.frustumCulled = false;
+          movers.push((dt, mood, st) => {                     // lies over the duck's back, then lifts and streams out in the air
+            const fly = Math.min(1, st.air * 0.8 + (mood === 'cheer' ? 0.2 : 0) + Math.max(0, st.wob));
+            for (let n = 0; n < cp.count; n++) {
+              const u = (n % 13) / 12 - 0.5, v = Math.floor(n / 13) / 14, th = 0.93 - v * 1.35, over = 1.15 + 0.4 * Math.exp(-Math.pow((v - 0.36) * 3.2, 2)) * (1 - Math.abs(u) * 0.9);
+              const wave = Math.sin(v * 6 - st.t * (2.4 + st.air * 11) + u * 4) * v * (0.025 + st.air * 0.09), wide = 0.56 + v * 0.95, round = Math.cos(u * 1.9);
+              const y0 = 0.46 + 0.437 * over * Math.sin(th) - (1 - round) * 0.18, z0 = -0.644 * over * Math.cos(th) * (0.55 + 0.45 * round), y1 = 0.83 - v * 0.12 + wave * 1.6, z1 = -0.3 - v * 1.15;
+              cp.setXYZ(n, u * wide, y0 + (y1 - y0) * fly + wave * 0.4, z0 + (z1 - z0) * fly - Math.abs(wave) * 0.5);
+            }
+            cp.needsUpdate = true; cloth.computeVertexNormals();
+          });
           for (let i = 0; i < 22; i++) {
             const a = (i / 22) * Math.PI * 2;
             ball(0.08, std('#ffffff', { roughness: 1, emissive: '#94a3b8', emissiveIntensity: 0.2 }), Math.sin(a) * 0.32, 0.83, 0.06 + Math.cos(a) * 0.34);
@@ -4177,23 +4344,111 @@
     let camZoom = 0;
     let demo = null;
 
+    const smooth = (p) => p * p * (3 - 2 * p);
+
     function rebuildCarouselItems() {
       stopDemo();
       while (carouselGroup.children.length > 0) { freeModel(carouselGroup.children[0]); carouselGroup.remove(carouselGroup.children[0]); }
       carouselItems.length = 0;
       const list = getActiveCharacters();
+      heroSeen = null;
       list.forEach((ch, idx) => {
-        const angle = (idx / list.length) * Math.PI * 2;
         const podium = new THREE.Group();
-        podium.position.set(Math.sin(angle) * carouselRadius, 0, Math.cos(angle) * carouselRadius);
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.28, 28), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 }));
-        disc.position.y = -0.14; podium.add(disc);
+        const isle = new THREE.Group(), body = buildMoundMesh(MOUND_STYLES[HOME_ISLES[ch.id]] ? HOME_ISLES[ch.id] : 'grass', MOUND_RADIUS, 1);
+        body.scale.set(0.66, 0.62, 0.66); isle.add(body); isle.rotation.y = idx * 1.7; podium.add(isle);
         const built = createRubberCharacter(ch.id, getEquippedSkinId(ch.id));
         podium.add(built.pivot);
         carouselGroup.add(podium);
-        carouselItems.push({ char: ch, podium, pivot: built.pivot, faces: built.faces });
+        carouselItems.push({ char: ch, podium, isle, pivot: built.pivot, faces: built.faces });
       });
     }
+
+    // ==== Character select stage: one big hero on a floating island, everyone else smaller around it ====
+    const HERO_SCALE = 1.42, HERO_Z = 3.9;
+    const HOME_ISLES = { duck: 'grass', eraser: 'candy', block: 'candy', dual: 'lava', ball: 'bouncy', stamp: 'spin', ninja: 'space', plunger: 'bouncy', football: 'grass', bball: 'spin', tennis: 'grass', bottle: 'bouncy', tyre: 'crumble', chicken: 'crumble', drop: 'space' };
+    const stageFx = new THREE.Group(); carouselRoot.add(stageFx);
+    const fxMat = (o) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, ...o });
+    const softSpot = printTexture(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+    const fx = (() => {
+      const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); stageFx.add(m); return m; };
+      const rays = put(new THREE.PlaneGeometry(11, 11), fxMat({ map: printTexture(512, 512, (x) => {      // sunburst behind the hero
+        x.translate(256, 256);
+        for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, w = i % 2 ? 0.1 : 0.15, g = x.createRadialGradient(0, 0, 30, 0, 0, 250); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 252, a - w, a + w); x.fill(); }
+      }), opacity: 0.4 }), 0, 1.5, 1.6);
+      const glow = put(new THREE.PlaneGeometry(8, 8), fxMat({ map: softSpot, opacity: 0.6 }), 0, 1.4, 1.8);
+      const fade = printTexture(4, 128, (x) => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 0, 4, 128); });
+      const wall = put(new THREE.CylinderGeometry(1.75, 1.62, 1.5, 64, 1, true), fxMat({ map: fade, opacity: 0.5, side: THREE.BackSide }), 0, 0.68, HERO_Z);   // curtain of light rising off the rim
+      const pulse = put(new THREE.RingGeometry(0.9, 1, 72), fxMat({ opacity: 0 }), 0, 0.05, HERO_Z); pulse.rotation.x = -Math.PI / 2;
+      const sparks = [];
+      for (let i = 0; i < 30; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softSpot, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); stageFx.add(s); sparks.push({ s, a: Math.random() * 6.28, r: 1.35 + Math.random() * 1.1, y: Math.random(), v: 0.12 + Math.random() * 0.2, k: 0.1 + Math.random() * 0.16 }); }
+      return { rays, glow, wall, pulse, sparks, tint: new THREE.Color('#facc15'), want: new THREE.Color('#facc15'), pale: new THREE.Color(), hit: 0 };
+    })();
+    const itemColour = (item) => {                              // very dark colours are lifted so they still glow
+      const c = new THREE.Color((SKINS.find((s) => s.id === getEquippedSkinId(item.char.id)) || item.char).color), h = c.getHSL({});
+      return h.l < 0.5 ? c.setHSL(h.h, Math.max(0.75, h.s), 0.6) : c;
+    };
+    let heroSeen = null, stageClock = 0, stageBox = null, stageBoxAge = 9;
+    const wrapSlot = (s, n) => ((s % n) + n + n / 2) % n - n / 2;
+
+    function layoutStage(dt) {
+      const n = carouselItems.length; if (!n) return;
+      stageClock += dt;
+      const step = Math.PI * 2 / n, narrow = camera.aspect < 0.85, clear = camZoom;            // `clear` empties the stage for Try It
+      const sideX = narrow ? 2.45 : 4.3, sideZ = narrow ? -0.4 : 0.6;
+      carouselGroup.rotation.y = 0;
+      carouselItems.forEach((item, i) => {
+        const slot = wrapSlot(i + carouselCurrentRot / step, n), d = Math.abs(slot), side = Math.sign(slot);
+        const focus = smooth(Math.max(0, 1 - d)), out = Math.min(1, d), more = Math.max(0, d - 1);
+        const show = smooth(Math.max(0, Math.min(1, (Math.min(3.4, n / 2 + 0.2) - d) / 0.6))) * (focus > 0.5 ? 1 : 1 - clear);
+        item.podium.visible = show > 0.01;
+        const bob = Math.sin(stageClock * 1.5 + i * 1.7) * 0.07 * (1 - clear);
+        const curve = Math.sin(out * Math.PI / 2);
+        item.podium.position.set(side * (curve * sideX - more * (narrow ? 1.0 : 0.35) + (narrow ? 0 : more * 0.9)), bob * (1 - focus * 0.6) + more * 0.75 - out * 0.1, HERO_Z + (sideZ - HERO_Z) * out - more * 3.1);
+        const pop = item === heroSeen && focus > 0.5 ? 1 + 0.1 * fx.hit * Math.cos(fx.hit * 9) : 1;
+        item.podium.scale.setScalar(Math.max(0.001, (0.74 + (HERO_SCALE - 0.74) * focus) * show * pop));
+        item.isle.rotation.y += dt * 0.12 * (1 - focus);
+        if (!demo || demo.item !== item) item.pivot.rotation.y = (1 - focus) * -side * 0.32 + focus * Math.sin(stageClock * 0.7) * 0.16;
+      });
+      // new hero: change the colour of the lights, a ring of light, a little cheer
+      const hero = carouselItems[carouselIndex], near = Math.abs(carouselTargetRot - carouselCurrentRot) < step * 0.3;
+      if (hero) fx.want.copy(itemColour(hero));
+      if (hero && hero !== heroSeen && near) { if (heroSeen) { fx.hit = 1; heroCheer = 1; } heroSeen = hero; }
+      fx.hit = Math.max(0, fx.hit - dt * 1.6); heroCheer = Math.max(0, heroCheer - dt);
+      fx.tint.lerp(fx.want, Math.min(1, dt * 6)); fx.pale.copy(fx.tint).lerp(fx.white, 0.45);
+      const settle = 1 - Math.min(1, Math.abs(carouselTargetRot - carouselCurrentRot) / step), on = 0.35 + 0.65 * smooth(Math.max(0, settle));
+      fx.rays.material.color.copy(fx.pale); fx.rays.material.opacity = 0.42 * on * (1 - clear);
+      fx.glow.material.color.copy(fx.tint); fx.glow.material.opacity = (0.55 + Math.sin(stageClock * 2) * 0.08) * on * (1 - clear);
+      fx.wall.material.color.copy(fx.pale); fx.wall.material.opacity = (0.42 + fx.hit * 0.5 + Math.sin(stageClock * 3) * 0.05) * on;
+      fx.wall.visible = fx.rays.visible = fx.glow.visible = clear < 0.6;
+      fx.pulse.material.color.copy(fx.pale); fx.pulse.material.opacity = fx.hit * 0.9; fx.pulse.scale.setScalar(1.6 + (1 - fx.hit) * 2.6);
+      fx.sparks.forEach((q) => { q.y = (q.y + dt * q.v) % 1; q.a += dt * 0.35; const r = q.r * (1 + fx.hit * 0.25); q.s.position.set(Math.sin(q.a) * r, -0.2 + q.y * 3.3, HERO_Z + Math.cos(q.a) * r * 0.8); const k = q.k * (1 + fx.hit) * Math.sin(q.y * Math.PI); q.s.scale.set(k, k, 1); q.s.material.color.copy(fx.pale); q.s.material.opacity = 0.95 * (1 - clear); });
+    }
+    let heroCheer = 0; fx.spin = 0; fx.white = new THREE.Color('#ffffff');
+
+    // Fit the hero into whatever space the buttons and card leave free, on any screen
+    function frameStage(dt) {
+      const W = window.innerWidth, H = window.innerHeight;
+      if ((stageBoxAge += dt) > 0.3 || !stageBox) {
+        stageBoxAge = 0;
+        const card = document.getElementById('charCard').getBoundingClientRect(), bar = document.querySelector('#carouselOverlay > div').getBoundingClientRect(), beside = card.right < W * 0.6 && card.width < W * 0.6 && H < 500;
+        stageBox = beside ? { l: card.right, r: W - 64, t: bar.bottom, b: H } : { l: 0, r: W, t: bar.bottom, b: card.top };
+      }
+      const b = stageBox, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), free = Math.max(90, b.b - b.t);
+      const dist = Math.max(4.15 * H / (2 * tan * free), 4.3 * H / (2 * tan * Math.max(200, b.r - b.l)));
+      const z = camZoom, pitch = 0.2, cy = 1.2, tall = camera.aspect < 0.85 ? 1.5 : 0;
+      // slide the picture, rather than the camera, so the hero is always seen straight on
+      const ox = ((b.l + b.r) / 2 - W / 2), oy = ((b.t + b.b) / 2 - H / 2);
+      stageShift.x += (ox - stageShift.x) * (stageSnap ? 1 : Math.min(1, dt * 6)); stageShift.y += (oy - stageShift.y) * (stageSnap ? 1 : Math.min(1, dt * 6));
+      camera.setViewOffset(W, H, -stageShift.x, -stageShift.y, W, H);
+      const at = new THREE.Vector3(0, cy + Math.sin(pitch) * dist, HERO_Z + Math.cos(pitch) * dist), look = new THREE.Vector3(0, cy, HERO_Z);
+      at.lerp(new THREE.Vector3(0, 5.2, 9.5 + dist * 0.95 + tall), z); look.lerp(new THREE.Vector3(0, 2.3, 1.6), z);
+      const k = stageSnap ? 1 : Math.min(1, dt * 6); stageSnap = false;
+      camera.position.lerp(at, k); stageLook.lerp(look, k); camera.lookAt(stageLook);
+      const back = new THREE.Vector3(0, 1.35, HERO_Z).sub(camera.position), far = 1 + 13 / back.length();          // light rays sit behind everyone, lined up with the hero
+      [fx.rays, fx.glow].forEach((m, i) => { m.position.copy(camera.position).addScaledVector(back, far - i * 0.02); m.quaternion.copy(camera.quaternion); m.scale.setScalar(far * (i ? 0.95 : 1)); });
+      fx.spin += dt * 0.12; fx.rays.rotateZ(fx.spin);
+    }
+    let stageSnap = true; const stageLook = new THREE.Vector3(0, 1, 0), stageShift = { x: 0, y: 0 };
 
     // ---- "Try It!" demo: jump to a mound in the middle and back again ----
     const demoMound = new THREE.Group();
@@ -4206,9 +4461,9 @@
       demoMound.add(island);
     })();
 
-    const DEMO_TOP = 0.35, DEMO_HOME = carouselRadius;
+    const DEMO_TOP = 0.35 * HERO_SCALE, DEMO_HOME = HERO_Z, DEMO_FAR = -1.7;
+    demoMound.position.z = DEMO_FAR;
     const demoSteps = [['turn', 0.35], ['squash', 0.6], ['jump', 0.95], ['land', 0.55], ['spin', 0.9], ['squash', 0.6], ['jump', 0.95], ['land', 0.55]];
-    const smooth = (p) => p * p * (3 - 2 * p);
 
     function setDemoButtons(busy) {
       [carouselPrev, carouselNext, ...skinToggleRow.querySelectorAll('button'), tryCharBtn].forEach((b) => {
@@ -4222,8 +4477,9 @@
       const item = carouselItems[carouselIndex];
       if (demo || !item || gameState !== State.CAROUSEL) return;
       carouselCurrentRot = carouselTargetRot;
-      carouselGroup.rotation.y = carouselCurrentRot;
+      layoutStage(0);
       carouselRoot.add(item.pivot);
+      item.pivot.scale.setScalar(HERO_SCALE);
       item.pivot.rotation.order = 'YXZ';
       item.pivot.rotation.set(0, 0, 0);
       item.pivot.position.set(0, 0, DEMO_HOME);
@@ -4250,7 +4506,7 @@
 
     function updateDemo(dt) {
       demoMound.visible = demoMound.scale.x > 0.02 || !!demo;
-      const size = demo ? 1 : 0.001;
+      const size = demo ? HERO_SCALE : 0.001;
       demoMound.scale.setScalar(demoMound.scale.x + (size - demoMound.scale.x) * Math.min(1, dt * 9));
       if (!demo) return;
 
@@ -4259,8 +4515,8 @@
       demo.t += dt;
       const p = Math.min(1, demo.t / length);
       const pivot = demo.item.pivot;
-      const from = demo.back ? { z: 0, y: DEMO_TOP } : { z: DEMO_HOME, y: 0 };
-      const to = demo.back ? { z: DEMO_HOME, y: 0 } : { z: 0, y: DEMO_TOP };
+      const from = demo.back ? { z: DEMO_FAR, y: DEMO_TOP } : { z: DEMO_HOME, y: 0 };
+      const to = demo.back ? { z: DEMO_HOME, y: 0 } : { z: DEMO_FAR, y: DEMO_TOP };
       const yaw = demo.back ? 0 : Math.PI;           // face the way we are about to jump
       let z = from.z, y = from.y, flip = 0, sx = 1, sy = 1;
 
@@ -4268,7 +4524,7 @@
         pivot.rotation.y = Math.PI * smooth(p);
         y += Math.sin(p * Math.PI) * 0.3;
       } else if (kind === 'spin') {                   // the mound swivels them round to face home
-        z = 0; y = DEMO_TOP;
+        z = DEMO_FAR; y = DEMO_TOP;
         const q = smooth(Math.min(1, p / 0.85));      // brief pause once facing front
         demoMound.rotation.y = Math.PI * q;
         pivot.rotation.y = Math.PI + Math.PI * q;
@@ -4301,10 +4557,10 @@
         if (!demo.back) demoMound.position.y = dip; else demo.item.podium.position.y = dip;
       }
 
-      pivot.scale.set(sx, sy, sx);
+      pivot.scale.set(sx * HERO_SCALE, sy * HERO_SCALE, sx * HERO_SCALE);
       pivot.rotation.x = flip;
       // flip around the middle of the body rather than the feet
-      const mid = new THREE.Vector3(0, 0.85, 0);
+      const mid = new THREE.Vector3(0, 0.85 * HERO_SCALE, 0);
       const swung = mid.clone().applyEuler(pivot.rotation);
       pivot.position.set(mid.x - swung.x, y + mid.y - swung.y, z - swung.z);
       if (kind === 'jump' && demo.item.char.id === 'drop') dropTrail(new THREE.Vector3(0, y, z), dt);
@@ -4318,8 +4574,6 @@
     }
 
     if (tryCharBtn) tryCharBtn.addEventListener('click', startDemo);
-
-    rebuildCarouselItems();
 
     function updateCarouselUI() {
       const list = getActiveCharacters();
@@ -4914,7 +5168,9 @@
       if (storeOverlay) storeOverlay.classList.add('hidden');
       if (carouselOverlay) carouselOverlay.classList.remove('hidden');
       if (carouselPlayerName) carouselPlayerName.textContent = playerName;
-      moundGroup.visible = false; player.visible = false; carouselRoot.visible = true;
+      if (oneUpToken) oneUpToken.visible = false;
+      if (oneUpOrbitRing) oneUpOrbitRing.visible = false;
+      moundGroup.visible = false; player.visible = false; carouselRoot.visible = true; stageSnap = true; stageBox = null;
       rebuildCarouselItems(); selectCarouselChar(selectedCharId);
       showReveals();
     }
@@ -5253,12 +5509,13 @@
         if (safeStreak >= 20) unlockAchievement('safe_streak_20');
 
         const norm = landedDist / landedMound.radius;
+        const foot = selectedCharId === 'plunger' ? 0.096 / landedMound.radius : 0;   // its thin base made bullseyes too easy
         let pts = 0, tier = 'out', label = 'OUTER', color = '#60a5fa';
         if (landedMound.isMini) {
-          if (norm <= 0.48) { tier = 'bull'; pts = 25; label = 'BULLSEYE!'; color = '#facc15'; }
+          if (norm <= 0.48 - foot) { tier = 'bull'; pts = 25; label = 'BULLSEYE!'; color = '#facc15'; }
           else { tier = 'inner'; pts = 15; label = 'YELLOW!'; color = '#fde047'; }
         } else {
-          if (norm <= 0.24) { tier = 'bull'; pts = 20; label = 'BULLSEYE!'; color = '#facc15'; }
+          if (norm <= 0.24 - foot) { tier = 'bull'; pts = 20; label = 'BULLSEYE!'; color = '#facc15'; }
           else if (norm <= 0.49) { tier = 'inner'; pts = 12; label = 'INNER!'; color = '#fde047'; }
           else if (norm <= 0.74) { tier = 'mid'; pts = 8; label = 'MIDDLE'; color = '#f8fafc'; }
           else { tier = 'out'; pts = 4; label = 'OUTER'; color = '#60a5fa'; if (norm >= 0.9) unlockAchievement('edge_clutch'); }
@@ -5425,10 +5682,11 @@
       crumble: { lip: '#d6b483', lipDark: '#8a6a45', soil: ['#cdb089', '#a98a68', '#84694f', '#5f4a39'], trim: '#6b4f34' },
       bouncy: { lip: '#2dd4bf', lipDark: '#0f766e', soil: ['#5eead4', '#2dd4bf', '#14b8a6', '#0f766e'], trim: '#fde047' }
     });
+    const SELECT_SKY = ['#1b1f6b', '#6a45c9', '#ff9fc4'];
     const skyMix = new THREE.Color(), skyNow = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
     let skyAmount = 0, skyStarted = false;
     function tintSky(colors, fog, dt) {          // blend the current world's sky over the altitude sky
-      const world = [State.LOADING, State.NAME, State.CAROUSEL].includes(gameState) ? null : WORLDS[worldIndex(level)].sky;
+      const world = gameState === State.CAROUSEL || gameState === State.NAME ? SELECT_SKY : gameState === State.LOADING ? null : WORLDS[worldIndex(level)].sky;
       const ease = Math.min(1, dt * 1.5);
       skyAmount += ((world ? 0.85 : 0) - skyAmount) * ease;
       if (world) skyNow.forEach((c, i) => { if (!skyStarted) c.set(world[i]); else c.lerp(skyMix.set(world[i]), ease); });
@@ -6375,11 +6633,10 @@
 
       if (carouselRoot.visible) {
         carouselCurrentRot += (carouselTargetRot - carouselCurrentRot) * Math.min(1, dt * 8);
-        carouselGroup.rotation.y = carouselCurrentRot;
-        // everyone keeps facing forwards while the ring turns
+        layoutStage(dt);
         carouselItems.forEach((item) => {
-          if (!demo || demo.item !== item) item.pivot.rotation.y = -carouselCurrentRot;
-          if (item.faces.rig) { const k = demo && demo.item === item ? demoSteps[demo.step][0] : ''; item.faces.mood = k === 'squash' ? 'charge' : k === 'jump' ? 'fly' : k === 'land' || k === 'spin' ? 'cheer' : 'idle'; }
+          if (!item.podium.visible && !(demo && demo.item === item)) return;       // out of sight, no need to animate
+          if (item.faces.rig) { const k = demo && demo.item === item ? demoSteps[demo.step][0] : ''; item.faces.mood = k === 'squash' ? 'charge' : k === 'jump' ? 'fly' : k === 'land' || k === 'spin' || (item === heroSeen && heroCheer > 0) ? 'cheer' : 'idle'; }
           updateCharacterFaces(item.faces, dt);
         });
         updateDemo(dt);
@@ -6490,10 +6747,9 @@
       if (carouselRoot.visible) {
         // pull back smoothly so the whole jump is in view
         camZoom += ((demo ? 1 : 0) - camZoom) * Math.min(1, dt * 3.5);
-        camera.position.lerp(new THREE.Vector3(0, 4.2 + camZoom * 0.9, 10.8 + camZoom * 2.0), Math.min(1, dt * 6));
-        camera.lookAt(0, -1.4 + camZoom * 2.1, camZoom * 1.0);
+        frameStage(dt);
       }
-      else { camera.position.lerp(camPosTarget, Math.min(1, dt * 5)); camCurrentLook.lerp(camLookTarget, Math.min(1, dt * 5)); camera.lookAt(camCurrentLook); }
+      else { if (camera.view) camera.clearViewOffset(); camera.position.lerp(camPosTarget, Math.min(1, dt * 5)); camCurrentLook.lerp(camLookTarget, Math.min(1, dt * 5)); camera.lookAt(camCurrentLook); }
       updateMoundCountdown();
       updateJetBar();
       updateSpaceEnvironment(dt);
