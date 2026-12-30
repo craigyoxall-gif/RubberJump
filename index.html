@@ -200,7 +200,8 @@
     <div class="end-head"><div class="t"><h2>Who's jumping?</h2><p>Pick the name you want on the leaderboard</p></div></div>
     <div class="end-body">
       <div><button id="googleSignInBtn" type="button">Sign in with Google</button><div id="userChip" class="hidden"><img id="userAvatar" src="" alt=""><span id="userDisplayName">Player</span><button id="signOutBtn" type="button">Sign out</button></div></div>
-      <div class="nm-row"><input id="playerNameInput" type="text" maxlength="10" placeholder="PLAYER" aria-label="Player name"><button id="nameNextBtn" type="button">Next</button></div>
+      <div class="nm-row"><input id="playerNameInput" type="text" maxlength="10" placeholder="PLAYER" aria-label="Player name" aria-describedby="nameOops"><button id="nameNextBtn" type="button">Next</button></div>
+      <p id="nameOops" role="alert" hidden>That name isn't allowed. Try a different one</p>
       <div id="virtualKeyboard"><div id="kbGrid"></div></div>
     </div>
   </div></div>
@@ -790,6 +791,7 @@
     /* new skin */
     #revealOverlay { background:rgba(16,19,42,.78); } #revealOverlay .end { max-width:390px; text-align:center; } #revealOverlay .end-head { display:block; padding:16px 18px; } #revealKind { font-size:13.5px; font-weight:700; color:#fcd34d; } #revealName { margin-top:2px; font-size:23px; font-weight:800; line-height:1.12; } #revealCanvas { width:260px; height:260px; max-height:46vh; object-fit:contain; margin:6px auto 0; background:radial-gradient(circle,#eeecff 0%,#f4f5fb 52%,transparent 70%); } #revealCount { font-size:12.5px; font-weight:600; color:#6b7291; min-height:18px; } #revealOverlay .end-foot { grid-template-columns:1fr 1.9fr; padding-top:8px; box-shadow:none; } #revealOverlay .end-foot .go { grid-column:auto; order:2; }
     /* name */
+    #nameOops { grid-column:1 / -1; margin:-3px 2px 0; font-size:14px; font-weight:700; color:#be123c; text-align:center; } #nameOops[hidden] { display:none; } #playerNameInput.oops { border-color:#f43f5e !important; background:#fff1f3 !important; animation:nmShake .35s; } @keyframes nmShake { 25% { transform:translateX(-6px); } 50% { transform:translateX(5px); } 75% { transform:translateX(-3px); } } @media (prefers-reduced-motion:reduce) { #playerNameInput.oops { animation:none; } }
     #nameOverlay { background:rgba(16,19,42,.5); } #nameOverlay .end { max-width:560px; } .nm-row { display:flex; gap:9px; } #playerNameInput { flex:1; min-width:0; height:54px; padding:0 14px; border-radius:16px; border:2px solid #dfe2ef; background:#f4f5fb; font-size:21px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; text-align:center; color:#1b1f3b; } #playerNameInput:focus { outline:none; border-color:#5b4be1; background:#fff; } #playerNameInput::placeholder { color:#a6acc6; } #nameNextBtn { min-width:112px; border-radius:16px; background:#10b981; color:#fff; font-size:17px; font-weight:800; box-shadow:0 4px 0 #047857; } #nameNextBtn:active { transform:translateY(2px); }
     #googleSignInBtn { width:100%; min-height:48px; border-radius:16px !important; font-size:15px; font-weight:700; color:#1b1f3b; } #googleSignInBtn.hidden, #userChip.hidden { display:none; } #userChip { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:16px; background:#e9faf3; } #userAvatar { width:30px; height:30px; border-radius:50%; } #userDisplayName { flex:1; min-width:0; font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #signOutBtn { min-height:32px; padding:0 8px; font-size:13px; font-weight:700; color:#be123c; }
     #virtualKeyboard { padding:8px 6px; border-radius:18px; background:#f0f1f8; } #kbGrid { display:grid; gap:6px; } #kbGrid > div { display:flex; flex-wrap:nowrap !important; gap:5px; width:100%; } #kbGrid button { flex:1 1 0; width:auto !important; min-width:0; height:44px; padding:0 !important; border:0 !important; border-radius:11px; background:#fff; color:#1b1f3b; font-size:16px; font-weight:700; box-shadow:0 2px 0 #d3d7e6; } #kbGrid > div:last-child button:nth-child(n+7) { flex:1.55 1 0; font-size:11.5px; }
@@ -892,6 +894,28 @@
     let fbDb = null;
     let currentUser = null;   // somebody signed in with Google
     let guestUser = null;     // a nameless account, made the first time a guest finishes a game, so their score can be posted
+    // ---- Names: nothing rude, however it's spelt. The word list is scrambled so it isn't sitting here in plain sight ----
+    const nameCheck = (() => {
+      const un = (t) => t.replace(/[A-Z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 52) % 26 + 65)).split(' ');
+      const INSIDE = un('SHPX SPHX SIPX CUHPX CUHX SHXLBH SHXBSS SHXRE SHXVA SHXA SHPP FUVG FULG PHAG XHAG JNAX OBYYBPX OBYYBK GJNG CVFFBSS CVFFRQ CVFFSYNC CVFFURNQ ONFGNEQ OVGPU OVNGPU ORLBGPU JUBER FYHG NEFRUBYR NEFRSNPR NEFRJVCR NFFUBYR NFFUNG NFFJVCR QHZONFF SNGNFF WNPXNFF QVPXURNQ PBPXFHPX QVYQB CRAVF CRAHF INTVAN CHFFL CHFFV OYBJWBO UNAQWBO EVZWBO WVMM ZVYS OBARE PYVG FPEBGHZ ORYYRAQ GBFFRE OHTTRE FUNTTRE FXNAX ONYYFNPX ONYYFNP AHGFNPX BETNFZ RERPGVBA UBEAL CBEA OHXXNXR PHZFUBG PHZFYHG PERNZCVR TNATONAT ZNFGHEO RWNPHY SRYYNG FBQBZ CNRQB CRQBCU CRQBSVY ENCVFG AVTTRE AVTTN AVTTE AVTTNU AVTHU SNTTBG SNTTVG SNTTL GENAAL ERGNEQ FCNFGVP TLCCB TBYYVJBT JRGONPX GBJRYURNQ ENTURNQ FNAQAVT UVGYRE UVGGYRE ANMV FVRTURVY URVYUVG FHPXZL RNGZLNFF YVPXZL OBBOF OBBOVRF GVGGVRF ZBGURESHP TBGBURYY XVYYHEFRYS XVYYLBHE UNATHEFRYS'), ALONE = un('SHX SHXF SHP SHK SXH SHD CUHD FUG FUVGR NFF NFFRF NEFR NEFRF GVG GVGF GVGGL OBBO PBPX PBPXF XBPX QVPX QVPXF QVX QVPP CEVPX CEVPXF XABO XABOF PENC PENCCL PHZ PHZF PHZZVAT PHZZRE XHZ FRK FRKL FRKV NANY NAHF ABAPR ABAPRF CRQB CRQBF CNXV CNXVF PUVAX PUVAXF TBBX TBBXF PBBA PBBAF XVXR XVXRF FCVP FCVPF JBT JBTF AVT AVTF SNT SNTF QLXR QLXRF UBZB UBZBF YRFOB FCNM FCNMM FCNPXRE CVXRL CVXRLF XXX URVY ENCR ENCRQ ENCRE ENCVAT CVFF CVFFRE CVFFL FUNT FUNTF FUNTTRQ FUNTTVAT FYNT FYNTF UBR UBRF GUBG GUBGF CHOR CHORF CHOVP ZVATR CHANAV CBBA CBBAGNAT PYHATR WREXBSS WNPXBSS JGS FGSH TGSB XLF ZBSB FHVPVQR VAPRFG GBFFCBG GHEQ GHEQF AHQRF AHQR FGEVCCRE SRYPU FZRTZN DHRRS OHGGUBYR OHGGCYHT OHZUBYR OHZURNQ ABO ABOURNQ ABOF ABORAQ XABOURNQ XABORAQ XABOWBPXRL QVPXSNPR PBPXURNQ INT INW NFFNFF'), FINE = un('FPHAGUBECR FJNAX FNYGJNGRE NGJNGRE CUHXRG CBEAPUNV FAVTTRE NFUXRANMV GUBEAL PNEOBARE FUVGNXR FUVVGNXR PYVGUREBR URENPYVG PYVGHF ANMVE ANMVZ ANMVN ANMVS ZVFUVG CHFFLPNG ORJNAX ERGNEQNAG FCRAVFGBAR CRAVFGBAR FBQBZN UBEALNX SNTTVBYV QROHTTRE OHTTREV ANMVEN UBFUVGN GBFUVG XNFUVG LBFUVG ZNGFHFUVG ZBEVFUVG XVABFUVG LNZNFUVG GNXRFUVG UNFUVG YNXFUVG ENXFUVG VFUVG NXFUVG QVXFUVG UNEFUVG XFUVG EVFUVG FUVGNY GURENCVFG GENCCVFG ZVYSBEQ ZVYSBEG ZVYSRYQ HENAHF GJNGPU GJNGRE ANMVB TANMM ANMMVFR OBAARE CRAAVFG CRAAVFV CRAAVFB CRAVFFBA CRAVFGBA CRAVFGRE JUVGYRE JUVGGYRE JNFUVGN LNFUVGN BFUVGN SFUVGM IFUVGM EHFUVGV FUVVGR AJNAXJB FPUJNAX XHAGM XHAGRE SHPPV FYHGFXL FYHGMXL FYHGRE FCBEA QNPHAGB ORYYRAQVE PYVGRF PENTURNQ FCNFGVPV RFXRANMV JNAXRY CNPYVGNK'), PADS = 'BIG MY HUGE FAT THE MR MRS MISS SIR IM IMA YOU YOUR LITTLE LIL TINY SMALL LONG HARD KING LORD QUEEN BOY GIRL BRO FACE HEAD HOLE LOVER SUCKER LICKER EATER MUNCHER XX LOL LOVE FREE GOT HAIRY BIGGEST FAST OFF YOURMUM MUM SMELLY DIRTY HOT WET KISS BUM BUTT DUMB STUPID UGLY FKN X'.split(' ');
+      const LOOKS = { 0: 'O', 1: 'I', 2: 'Z', 3: 'E', 4: 'A', 5: 'S', 6: 'G', 7: 'T', 8: 'B', 9: 'G', '@': 'A', $: 'S', '!': 'I', '|': 'I', '+': 'T', '(': 'C', '<': 'C', '€': 'E', '£': 'L', '*': '?', '#': '?', '%': '?' };
+      const same = (t, w, at = 0) => { let real = 0; for (let i = 0; i < w.length; i++) { const c = t[at + i]; if (c === w[i]) real++; else if (c !== '?') return false; } return real >= Math.max(2, w.length - 2); };      // ? stands for a starred-out letter
+      const has = (t, w) => { for (let i = 0; i + w.length <= t.length; i++) if (same(t, w, i)) return true; return false; };
+      function forms(raw) {                                                                 // the different ways a name can be read
+        const t = String(raw || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), swap = (q) => q.replace(/./g, (c) => LOOKS[c] || c), keep = (q) => q.replace(/[^A-Z? ]/g, ''), out = new Set();
+        const v = [t.replace(/[^A-Z ]/g, ''), keep(swap(t)), keep(swap(t.replace(/^[\d ]+|[\d ]+$/g, ''))), keep(swap(t.replace(/1/g, 'L')))]; v.push(...v.map((q) => q.replace(/V/g, 'U'))); v.forEach((q) => { out.add(q); out.add(q.replace(/([A-Z])\1{2,}/g, '$1$1')); out.add(q.replace(/([A-Z])\1{2,}/g, '$1')); }); return [...out];
+      }
+      const alone = (t) => ALONE.some((w) => {
+        if (t.length === w.length) return same(t, w); if (!has(t, w)) return false;
+        for (let i = 0; i + w.length <= t.length; i++) if (same(t, w, i)) { const a = t.slice(0, i), b = t.slice(i + w.length); if ((!a || PADS.includes(a)) && (!b || PADS.includes(b))) return true; } return false;
+      });
+      const rude = (name) => forms(name).some((f) => {
+        const words = f.split(' ').filter(Boolean), all = words.join(''); if (!all) return false; let t = all; FINE.forEach((w) => { t = t.split(w).join(' '); });
+        if (INSIDE.some((w) => has(t, w))) return true; const thin = t.replace(/([A-Z])\1+/g, '$1'); if (thin !== t && INSIDE.some((w) => !/([A-Z])\1/.test(w) && w.length > 3 && has(thin, w))) return true;
+        return t === all && (words.some(alone) || alone(all));
+      });
+      return { rude, clean: (name, other = 'PLAYER') => rude(name) ? other : name };
+    })();
     const safeText = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);   // names are words, never code
 
     try {
@@ -1286,7 +1310,7 @@
           hudBestEl.innerHTML = String(bestScore);
         } else if (mode === 1) {
           labelEl.textContent = 'Holder';
-          hudBestEl.innerHTML = `<span class="text-xs sm:text-sm truncate max-w-[74px] inline-block align-bottom">${safeText(bestMeta.name || '---')}</span>`;
+          hudBestEl.innerHTML = `<span class="text-xs sm:text-sm truncate max-w-[74px] inline-block align-bottom">${safeText(nameCheck.clean(bestMeta.name || '---'))}</span>`;
         } else if (mode === 2) {
           labelEl.textContent = 'When';
           if (bestMeta.ts) {
@@ -1513,7 +1537,7 @@
             localStorage.setItem(CHAR_KEY, selectedCharId);
           }
           if (data.name && playerNameInput && !playerNameInput.value.trim()) {
-            playerNameInput.value = String(data.name).slice(0, 10).toUpperCase();
+            playerNameInput.value = nameCheck.clean(String(data.name).slice(0, 10).toUpperCase(), '');
           }
           if (Array.isArray(data.achievements)) {
             data.achievements.forEach(a => allTimeAchIds.add(a));
@@ -1675,7 +1699,7 @@
       return board.map((row, idx) => {
         const n = Number(row.score) || 0;
         return `
-        <div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${getCharSkinIconHtml(row.charId, row.skinId)}<span class="nm">${safeText(row.name)}</span><small>${mode === 'spiral' ? spiral.zoneName(n) : `${mode === 'robber' || mode === 'cop' ? 'Street' : 'Level'} ${Number(row.level) || 1}`}</small><b>${mode === 'robber' ? '£' : ''}${fmt(n)}${mode === 'cop' ? `<em>${n === 1 ? 'arrest' : 'arrests'}</em>` : ''}${mode === 'spiral' ? `<em>${n === 1 ? 'step' : 'steps'}</em>` : ''}</b></div>
+        <div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${getCharSkinIconHtml(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}</span><small>${mode === 'spiral' ? spiral.zoneName(n) : `${mode === 'robber' || mode === 'cop' ? 'Street' : 'Level'} ${Number(row.level) || 1}`}</small><b>${mode === 'robber' ? '£' : ''}${fmt(n)}${mode === 'cop' ? `<em>${n === 1 ? 'arrest' : 'arrests'}</em>` : ''}${mode === 'spiral' ? `<em>${n === 1 ? 'step' : 'steps'}</em>` : ''}</b></div>
       `; }).join('');
     }
 
@@ -1736,7 +1760,7 @@
           if (userAvatar) userAvatar.src = user.photoURL || '';
           if (userDisplayName) userDisplayName.textContent = (user.displayName || 'Player').split(' ')[0];
           if (playerNameInput && !playerNameInput.value.trim() && user.displayName) {
-            playerNameInput.value = user.displayName.split(' ')[0].toUpperCase().slice(0, 10);
+            playerNameInput.value = nameCheck.clean(user.displayName.split(' ')[0].toUpperCase().slice(0, 10), '');
           }
           loadCloudProfile(user.uid);
         } else {
@@ -6255,14 +6279,18 @@
     }
     const localOverlay = document.getElementById('localOverlay');
     const closeLocal = () => localOverlay.classList.add('hidden');
+    const nameOops = (on) => { document.getElementById('nameOops').hidden = !on; playerNameInput.classList.remove('oops'); if (on) { void playerNameInput.offsetWidth; playerNameInput.classList.add('oops'); } };
+    playerNameInput.addEventListener('input', () => nameOops(false)); if (kbGrid) kbGrid.addEventListener('click', () => nameOops(false));
     function leaveNameScreen() {
       closeLocal();
+      if (nameCheck.rude(playerNameInput.value)) { nameOops(true); return; }
       playerName = (playerNameInput.value || '').trim().toUpperCase().slice(0, 10) || 'PLAYER';
       if (hudName) hudName.textContent = playerName;
       openCarousel();
     }
     if (nameNextBtn) nameNextBtn.addEventListener('click', () => {
       nameNextBtn.blur();
+      if (nameCheck.rude(playerNameInput.value)) { nameOops(true); return; }
       if (currentUser || !fbAuth) { leaveNameScreen(); return; }   // signed in, or no Google to offer
       localOverlay.classList.remove('hidden');
     });
@@ -7123,7 +7151,7 @@
     const params = new URLSearchParams(location.search);
     const rival = {
       score: Math.min(1000000, parseInt(params.get('beat'), 10) || 0),
-      name: (params.get('by') || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 10) || 'A FRIEND',
+      name: nameCheck.clean((params.get('by') || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 10), '') || 'A FRIEND',
       day: /^\d{4}-\d\d-\d\d$/.test(params.get('day') || '') ? params.get('day') : ''
     };
     let beaten = false;
@@ -8031,6 +8059,74 @@
         portrait(s, i, (u) => { $('prPic').src = u; box.classList.remove('hidden'); sfx.playAchievement(); buzz([40, 40, 40, 40, 200]); [523, 659, 784, 1047].forEach((f, k) => beep(f, f, 0.22, 'triangle', 0.12, 0.1 + k * 0.13)); $('prWear').focus({ preventScroll: true }); });
       }
       const promoDone = () => { $('htPromo').classList.add('hidden'); const f = after2; after2 = null; if (f) f(); };
+
+      // ---- the police helicopter: a real airframe with a glass cockpit, a pilot, working lights and a lamp that follows you ----
+      function makeHeli() {
+        const H = new THREE.Group(), S = new THREE.Group(); H.add(S); const CY = (a, b, h, n = 20) => new THREE.CylinderGeometry(a, b, h, n), M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o }), P = (...a) => new THREE.Vector3(...a);
+        const blue = paint('#2450b8', { emissive: '#0c1f5c', emissiveIntensity: 0.45 }), sun = paint('#ffc21f', { emissive: '#8a5200', emissiveIntensity: 0.35 }), dark = M('#1a1f38', { roughness: 0.4 }), steel = metal('#cbd5e6', 0.22), white = paint('#ffffff', { emissive: '#7c86a8', emissiveIntensity: 0.25 }), black = M('#0d1022', { roughness: 0.7 }), pane = new THREE.MeshStandardMaterial({ color: '#17305e', metalness: 0.5, roughness: 0.05, envMap: env(), envMapIntensity: 1.5, emissive: '#1d4f8f', emissiveIntensity: 0.35, side: THREE.DoubleSide });
+        [blue, sun, white].forEach((m) => { m.side = THREE.DoubleSide; });
+        // the hull is one smooth surface; paintwork, windows and lettering are all cut from it so they hug the curves
+        const ribs = [[1.62, -0.14, 0.02, 0.02], [1.52, -0.13, 0.27, 0.22], [1.25, -0.08, 0.53, 0.46], [0.8, 0.0, 0.72, 0.68], [0.2, 0.04, 0.79, 0.77], [-0.4, 0.07, 0.75, 0.73], [-0.95, 0.17, 0.52, 0.52], [-1.45, 0.29, 0.29, 0.32], [-2.3, 0.37, 0.185, 0.2], [-3.55, 0.48, 0.11, 0.13]];
+        const rib = (z) => { let i = 0; while (i < ribs.length - 2 && z < ribs[i + 1][0]) i++; const q = [ribs[Math.max(0, i - 1)], ribs[i], ribs[i + 1], ribs[Math.min(ribs.length - 1, i + 2)]], t = Math.max(0, Math.min(1, (z - q[1][0]) / (q[2][0] - q[1][0]))); return [1, 2, 3].map((k) => { const m1 = (q[2][k] - q[0][k]) / (q[2][0] - q[0][0] || 1) * (q[2][0] - q[1][0]), m2 = (q[3][k] - q[1][k]) / (q[3][0] - q[1][0] || 1) * (q[2][0] - q[1][0]), t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * q[1][k] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * q[2][k] + (t3 - t2) * m2; }); };
+        const at = (a, z, out = 0) => { const [y, rx, ry] = rib(z), s = Math.sin(a), c = Math.cos(a), e = 0.86, f = (v) => Math.sign(v) * Math.pow(Math.abs(v), e); return P(f(s) * (Math.max(0.01, rx) + out), y + f(c) * (Math.max(0.01, ry) + out), z); };
+        const patch = (a0, a1, z0, z1, m, out = 0.006, na = 18, nz = 22, p = S) => { const pos = [], uv = [], ix = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= na; i++) { const q = at(a0 + (a1 - a0) * i / na, z0 + (z1 - z0) * j / nz, out); pos.push(q.x, q.y, q.z); uv.push(j / nz, 1 - i / na); } for (let j = 0; j < nz; j++) for (let i = 0; i < na; i++) { const a = j * (na + 1) + i, b = a + na + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, m), n = g.attributes.normal, k = Math.floor(na / 2), o = at(a0 + (a1 - a0) * k / na, (z0 + z1) / 2, out); const mid = Math.floor(nz / 2) * (na + 1) + k; if (n.getX(mid) * o.x + n.getY(mid) * (o.y - rib((z0 + z1) / 2)[0]) < 0) { for (let w = 0; w < ix.length; w += 3) { const t = ix[w]; ix[w] = ix[w + 1]; ix[w + 1] = t; } g.setIndex(ix); g.computeVertexNormals(); } p.add(q); return q; };
+        const seam = (list, r, m) => put(S, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list.map(([a, z]) => at(a, z, 0.012))), list.length * 7, r, 7, false), m), line = (a0, z0, a1, z1, n = 6) => Array.from({ length: n + 1 }, (_, i) => [a0 + (a1 - a0) * i / n, z0 + (z1 - z0) * i / n]);
+        const LIP = 1.72, FR = 0.46;                                                          // where the cockpit glass stops
+        patch(0, TAU, FR, -3.55, blue, 0, 44, 60); patch(LIP, TAU - LIP, 1.62, FR, blue, 0, 30, 22); patch(-0.85, 0.85, FR, -3.5, sun, 0.008, 18, 50);
+        [-1, 1].forEach((d) => {
+          const side = (a0, a1, z0, z1, m, out) => patch(d * a0, d * a1, z0, z1, m, out, 10, 26);
+          side(0.98, 1.42, 0.3, -0.28, pane, 0.01); side(1.02, 1.42, -0.42, -0.8, pane, 0.01); [[0.3, -0.28], [-0.42, -0.8]].forEach(([p, q]) => seam([...line(d * 0.97, p, d * 0.97, q), ...line(d * 0.97, q, d * 1.43, q).slice(1), ...line(d * 1.43, q, d * 1.43, p).slice(1), ...line(d * 1.43, p, d * 0.97, p).slice(1)], 0.014, white));
+          seam([...line(d * 0.9, 0.37, d * 2.2, 0.37), ...line(d * 2.2, 0.37, d * 2.2, -0.35).slice(1), ...line(d * 2.2, -0.35, d * 0.9, -0.35).slice(1)], 0.009, dark); const h = put(S, slab(0.16, 0.035, 0.03, 0.012, 0.006), steel); h.position.copy(at(d * 1.52, -0.22, 0.02)); h.rotation.y = Math.PI / 2;
+        });
+        const words = printTexture(512, 128, (x) => { x.clearRect(0, 0, 512, 128); x.fillStyle = '#ffffff'; x.font = '900 118px Inter, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('POLICE', 256, 70, 500); }), wordM = new THREE.MeshStandardMaterial({ map: words, transparent: true, roughness: 0.4, emissive: '#ffffff', emissiveMap: words, emissiveIntensity: 0.35, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+        const checks = printTexture(512, 64, (x) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 16; i++) { x.fillStyle = (i + j) % 2 ? '#ffd21f' : '#12337f'; x.fillRect(i * 32, j * 32, 32, 32); } }), checkM = new THREE.MeshStandardMaterial({ map: checks, roughness: 0.3, emissive: '#ffffff', emissiveMap: checks, emissiveIntensity: 0.16, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
+        patch(1.5, 1.86, 0.33, -0.86, wordM, 0.014, 8, 26); patch(-1.5, -1.86, -0.86, 0.33, wordM, 0.014, 8, 26); [1, -1].forEach((d) => { patch(d * 1.94, d * 2.26, 1.1, -1.3, checkM, 0.012, 8, 34); patch(d * 1.15, d * 1.95, -1.55, -3.2, checkM, 0.01, 8, 24); });
+        // cockpit: glass bubble on white frames, with a pilot and glowing dials behind it
+        const glass = new THREE.MeshPhongMaterial({ color: '#9fdcff', transparent: true, opacity: 0.3, shininess: 180, specular: '#ffffff', depthWrite: false, side: THREE.DoubleSide, emissive: '#2a6fb0', emissiveIntensity: 0.25 }); const bubble = patch(-LIP, LIP, 1.62, FR, glass, 0, 34, 24); bubble.renderOrder = 3;
+        [0, 0.92, -0.92].forEach((a) => seam(line(a, 1.6, a, FR, 8), a ? 0.018 : 0.022, white)); seam(line(-LIP, FR, LIP, FR, 14), 0.03, white); [1, -1].forEach((d) => seam(line(d * LIP, 1.6, d * LIP, FR, 8), 0.022, white));
+        const shine2 = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }); patch(-0.75, -0.3, 1.36, 0.72, shine2, 0.012, 6, 10).renderOrder = 4;
+        const back = put(S, new THREE.CircleGeometry(0.7, 30), black, 0, 0.02, FR - 0.02); back.scale.set(1, 0.98, 1); put(S, slab(1.1, 0.06, 0.95, 0.03, 0.02), black, 0, -0.32, 0.85); const dash = put(S, slab(0.78, 0.2, 0.14, 0.05, 0.02), dark, 0, -0.16, 1.18); dash.rotation.x = -0.4; ['#5dff9b', '#ffcf4a', '#6fe6ff', '#ff6b8a'].forEach((c, i) => put(S, new THREE.SphereGeometry(0.032, 8, 6), new THREE.MeshBasicMaterial({ color: c }), -0.24 + i * 0.16, -0.05, 1.1));
+        const pilot = new THREE.Group(); pilot.userData.keep = 1; pilot.position.set(0.02, -0.06, 0.74); H.add(pilot); const face = M('#f2b48c'), ginger = M('#b4521a', { emissive: '#5a2408', emissiveIntensity: 0.4 }), helmet = paint('#f5f7ff'), body = new THREE.Group(), skull = new THREE.Group(); pilot.add(body, skull);
+        put(body, new THREE.SphereGeometry(0.25, 18, 14), M('#2c4596'), 0, -0.2, 0).scale.set(1.15, 0.95, 0.75); [-1, 1].forEach((d) => { put(body, CY(0.06, 0.055, 0.3, 10), M('#2c4596'), d * 0.23, -0.24, 0.14).rotation.x = 1.2; put(body, new THREE.SphereGeometry(0.06, 10, 8), white, d * 0.2, -0.17, 0.29); }); bake(body); skull.position.y = 0.17;
+        put(skull, new THREE.SphereGeometry(0.185, 20, 16), face); put(skull, new THREE.SphereGeometry(0.215, 24, 14, 0, TAU, 0, Math.PI * 0.52), helmet, 0, 0.025, -0.02); const vis = put(skull, new THREE.SphereGeometry(0.205, 24, 10, -0.05, Math.PI + 0.1, 1.05, 0.62), new THREE.MeshStandardMaterial({ color: '#1b2140', metalness: 0.5, roughness: 0.06, envMap: env(), envMapIntensity: 1.6 }), 0, 0.03, 0); vis.rotation.y = 0; [-1, 1].forEach((d) => { put(skull, CY(0.075, 0.075, 0.05, 18), dark, d * 0.2, 0, 0).rotation.z = Math.PI / 2; for (let i = 0; i < 6; i++) put(skull, new THREE.SphereGeometry(0.042 * (1 - i * 0.13), 8, 6), ginger, d * (0.012 + i * 0.027), -0.09 + i * i * 0.0022, 0.185 - i * 0.012); }); put(skull, new THREE.SphereGeometry(0.036, 10, 8), M('#e08f70'), 0, -0.045, 0.2); bake(skull);
+        // engine, exhausts, mast
+        put(S, slab(0.72, 0.36, 1.35, 0.15, 0.07), blue, 0, 0.86, -0.32); put(S, slab(0.5, 0.2, 1.0, 0.09, 0.05), sun, 0, 1.05, -0.35); [-1, 1].forEach((d) => { for (let i = 0; i < 4; i++) put(S, slab(0.02, 0.2, 0.05, 0.008, 0.005, false), black, d * 0.365, 0.87, 0.12 - i * 0.1); const e = put(S, CY(0.105, 0.09, 0.36, 18), steel, d * 0.24, 0.92, -1.08); e.rotation.x = Math.PI / 2 - 0.2; const o = put(S, CY(0.08, 0.08, 0.02, 16), black, d * 0.24, 0.885, -1.262); o.rotation.x = Math.PI / 2 - 0.2; }); const scoop = put(S, slab(0.44, 0.13, 0.06, 0.05, 0.015), black, 0, 0.89, 0.36); scoop.rotation.x = 0.1; put(S, CY(0.075, 0.12, 0.42, 16), steel, 0, 1.28, -0.2);
+        // tail: fin, tailplane and end plates
+        const fin = new THREE.Shape(); fin.moveTo(-0.32, 0); fin.lineTo(0.26, 0); fin.lineTo(0.52, 0.86); fin.quadraticCurveTo(0.5, 0.96, 0.38, 0.95); fin.lineTo(0.2, 0.93); fin.closePath(); const finG = new THREE.ExtrudeGeometry(fin, { depth: 0.06, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 }); finG.translate(0, 0, -0.03); finG.rotateY(Math.PI / 2); put(S, finG, sun, 0, 0.5, -3.32); const low = put(S, finG, blue, 0, 0.46, -3.36); low.scale.set(1, -0.42, 0.8);
+        put(S, slab(1.5, 0.05, 0.34, 0.02, 0.015), blue, 0, 0.45, -2.75); [-1, 1].forEach((d) => { const q = put(S, slab(0.05, 0.42, 0.44, 0.02, 0.015), sun, d * 0.76, 0.5, -2.78); q.rotation.x = 0.12; });
+        // landing skids on springy legs, belly camera, aerials and a winch
+        [-1, 1].forEach((d) => { put(S, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([P(d * 0.74, -0.92, 1.42), P(d * 0.76, -1.12, 1.18), P(d * 0.76, -1.16, 0.8), P(d * 0.76, -1.16, -0.9)]), 30, 0.052, 10, false), steel); [0.62, -0.45].forEach((z) => { put(S, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([P(0, -0.62, z), P(d * 0.42, -0.68, z), P(d * 0.7, -0.92, z), P(d * 0.76, -1.14, z)]), 16, 0.042, 8, false), dark); put(S, CY(0.075, 0.075, 0.12, 12), sun, d * 0.76, -1.16, z).rotation.x = Math.PI / 2; }); put(S, slab(0.2, 0.02, 0.6, 0.008, 0.005, false), dark, d * 0.88, -1.0, 0.1); });
+        put(S, new THREE.SphereGeometry(0.15, 18, 12), dark, -0.36, -0.68, 0.5); put(S, new THREE.SphereGeometry(0.07, 12, 8), pane, -0.36, -0.7, 0.62); put(S, CY(0.012, 0.012, 0.5, 6), white, 0, 1.0, -1.35).rotation.x = -0.5; put(S, CY(0.01, 0.01, 0.42, 6), white, 0.12, -0.78, -0.75).rotation.x = 0.4; put(S, CY(0.075, 0.075, 0.24, 16), sun, 0.66, 0.76, 0.12).rotation.x = Math.PI / 2; put(S, CY(0.028, 0.028, 0.34, 10), steel, 0.66, 0.76, 0.12).rotation.x = Math.PI / 2;
+        bake(S);
+        // rotors: real blades inside a soft blur
+        const blurOf = (n, tip) => printTexture(256, 256, (x) => { x.clearRect(0, 0, 256, 256); x.translate(128, 128); for (let i = 0; i < n; i++) for (let k = 0; k < 26; k++) { const a = i / n * TAU - k * 0.026; x.strokeStyle = `rgba(214,226,255,${0.34 * (1 - k / 26)})`; x.lineWidth = 5; x.beginPath(); x.moveTo(Math.cos(a) * 14, Math.sin(a) * 14); x.lineTo(Math.cos(a) * 124, Math.sin(a) * 124); x.stroke(); } x.strokeStyle = tip; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 122, 0, 7); x.stroke(); }), blurM = (t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, fog: false });
+        const rotor = kit.rotor = new THREE.Group(); rotor.position.set(0, 1.5, -0.2); const RB = new THREE.Group(); rotor.add(RB); put(RB, CY(0.16, 0.19, 0.13, 20), steel); put(RB, new THREE.SphereGeometry(0.11, 16, 10), sun, 0, 0.08, 0); for (let i = 0; i < 4; i++) { const b = new THREE.Group(); b.rotation.y = i * Math.PI / 2; RB.add(b); put(b, slab(0.5, 0.05, 0.09, 0.02, 0.01, false), steel, 0.33, 0, 0); const q = put(b, slab(2.0, 0.025, 0.21, 0.01, 0.006, false), dark, 1.5, 0.01, 0); q.rotation.x = 0.12; const e = put(b, slab(0.24, 0.03, 0.215, 0.01, 0.006, false), sun, 2.5, 0.01, 0); e.rotation.x = 0.12; } bake(RB); const disc = put(rotor, new THREE.CircleGeometry(2.66, 56), blurM(blurOf(4, 'rgba(255,205,60,.55)')), 0, 0.015, 0); disc.rotation.x = -Math.PI / 2; H.add(rotor);
+        const tailR = new THREE.Group(); tailR.position.set(0.17, 0.98, -3.55); const TB = new THREE.Group(); tailR.add(TB); put(TB, CY(0.06, 0.06, 0.12, 14), steel).rotation.z = Math.PI / 2; for (let i = 0; i < 3; i++) { const b = new THREE.Group(); b.rotation.x = i * TAU / 3; TB.add(b); put(b, slab(0.022, 0.42, 0.085, 0.008, 0.005, false), white, 0.03, 0.25, 0); } bake(TB); const td = put(tailR, new THREE.CircleGeometry(0.48, 32), blurM(blurOf(3, 'rgba(255,90,110,.6)')), 0.035, 0, 0); td.rotation.y = Math.PI / 2; H.add(tailR);
+        // the searchlight hangs under the nose on a swivel
+        const lamp = new THREE.Group(); lamp.position.set(0.1, -0.78, 0.98); H.add(lamp); put(H, CY(0.05, 0.05, 0.22, 12), steel, 0.1, -0.62, 0.98); const LB = new THREE.Group(); lamp.add(LB); put(LB, new THREE.LatheGeometry([[0.0, -0.2], [0.12, -0.18], [0.17, -0.05], [0.215, 0.16], [0.235, 0.2]].map((q) => new THREE.Vector2(...q)), 28).rotateX(Math.PI / 2), dark); put(LB, new THREE.TorusGeometry(0.225, 0.028, 10, 32), steel, 0, 0, 0.2); bake(LB); const lens = new THREE.MeshBasicMaterial({ color: '#fff8d6', fog: false }); put(lamp, new THREE.CircleGeometry(0.205, 28), lens, 0, 0, 0.19); const flare = halo('#fff0b0', 1.7); flare.position.z = 0.3; lamp.add(flare);
+        // navigation lights and the blue flashers
+        const light = (c, x, y, z, r, size) => { const m = new THREE.MeshBasicMaterial({ color: c, fog: false }), b = put(H, new THREE.SphereGeometry(r, 12, 9), m, x, y, z), g = halo(c, size); g.position.set(x, y, z); H.add(g); return { b, g, size }; };
+        light('#ff4460', -0.82, 0.55, -2.78, 0.045, 0.45); light('#3dff8f', 0.82, 0.55, -2.78, 0.045, 0.45); const flash = [light('#4d9bff', -0.3, 1.13, 0.22, 0.09, 1.7), light('#4d9bff', 0.3, 1.13, 0.22, 0.09, 1.7), light('#ffffff', 0, 1.52, -3.8, 0.05, 0.9), light('#ff4460', 0, -0.76, -0.2, 0.06, 0.9)];
+        H.userData = { gone: 9, lamp, lens, flare, tailR, skull, flash }; H.visible = false; H.traverse((o) => { if (o.isMesh) o.castShadow = false; }); return H;
+      }
+      // it hovers where you can see it: the open sky to the left of the roofs, sized to suit the screen
+      const hoverAt = new THREE.Vector3(); function hoverHeli(dt, spot) {
+        const h = kit.heli, tall = camera.aspect < 0.85, low = window.innerHeight < 500, D = 15.5, wide = 2 * D * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect, sc = Math.min(1.05, wide * (tall ? 0.42 : 0.24) / 5.4);
+        hoverAt.set((tall ? -0.52 : low ? -0.6 : -0.56) + Math.sin(clock * 0.45) * 0.05, (tall ? 0.38 : low ? 0.12 : 0.3) + Math.sin(clock * 1.5) * 0.018, 0.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(D).add(camera.position);
+        const fresh = !h.userData.shown || h.position.distanceTo(hoverAt) > 60; if (fresh) { h.position.copy(hoverAt); v3.set(-1, 0, -0.35).multiplyScalar(9); h.position.add(v3); } else h.position.lerp(hoverAt, Math.min(1, dt * 2.6)); h.scale.setScalar(sc);
+        const dx = hoverAt.x - h.position.x, turnTo = Math.atan2(spot.x - h.position.x, spot.z - h.position.z) - 0.35 + Math.sin(clock * 0.6) * 0.12; h.rotation.set(0.1, fresh ? turnTo : h.rotation.y + Math.atan2(Math.sin(turnTo - h.rotation.y), Math.cos(turnTo - h.rotation.y)) * Math.min(1, dt * 3), Math.max(-0.3, Math.min(0.3, -dx * 0.06)) + Math.sin(clock * 1.3) * 0.04);
+      }
+      function heliExit(dt, show) {                                                         // peels away when there is nothing left to light up
+        const h = kit.heli, u = h.userData; if (show) { u.shown = h.visible && u.gone === 0; u.gone = 0; h.visible = true; return; } if (!h.visible) return; u.gone += dt; const t = u.gone; if (t > 1.7) { h.visible = false; return; }
+        v3.set(-1, 0.55, -0.25).applyQuaternion(camera.quaternion).multiplyScalar(dt * (1.5 + t * 15)); h.position.add(v3); h.rotation.z += (0.42 - h.rotation.z) * Math.min(1, dt * 3); h.rotation.x += (0.25 - h.rotation.x) * Math.min(1, dt * 3); h.rotation.y -= dt * 1.1; kit.rotor.rotation.y += dt * 21; u.tailR.rotation.x += dt * 33;
+      }
+      const lampAt = new THREE.Vector3(), lampTo = new THREE.Vector3();
+      function flyHeli(dt, x, y, z, seen) {                                                 // spin everything, keep the lamp and the pilot's eyes on the spot; returns where the beam starts
+        const h = kit.heli, u = h.userData; kit.rotor.rotation.y += dt * 21; u.tailR.rotation.x += dt * 33; h.updateMatrixWorld(true); u.lamp.lookAt(lampTo.set(x, y, z)); u.lamp.getWorldPosition(lampAt); u.lamp.getWorldDirection(lampTo); lampAt.addScaledVector(lampTo, 0.24);
+        u.skull.rotation.set(0.28 + Math.sin(clock * 1.7) * 0.06, Math.sin(clock * 0.9) * 0.35, seen ? Math.sin(clock * 22) * 0.12 : 0); u.lens.color.set(seen ? '#ff9a9a' : '#fff8d6'); u.flare.material.color.set(seen ? '#ff5b6e' : '#fff0b0');
+        const t = clock * (seen ? 2.6 : 1.35); u.flash.forEach((f, i) => { const p = (t + [0, 0.5, 0.25, 0.75][i]) % 1, k = p < 0.09 || (p > 0.15 && p < 0.24) ? 1 : 0.06; f.g.scale.setScalar(f.size * (0.35 + 0.65 * k)); f.g.material.opacity = k * 0.9; f.b.scale.setScalar(k > 0.5 ? 1.15 : 0.85); });
+        kit.coneM.map.offset.x += dt * 0.04; return lampAt;
+      }
       // ---- shared pieces, made once ----
       let kit = null;
       function getKit() {
@@ -8049,7 +8145,7 @@
           lip: ['#eef0fb', '#fbbf24', '#cbe9ff', '#ffb4c8'].map((c) => mat(c, { roughness: 0.35 })), dark: mat('#23264f'), steel: mat('#a3adc4', { metalness: 0.5, roughness: 0.3 }), gold: mat('#fcc93a', { metalness: 0.45, roughness: 0.2, emissive: '#7a4a04', emissiveIntensity: 0.5 }),
           ringG: new THREE.CylinderGeometry(1.06, 1.0, 0.4, 40, 1, true), top: new THREE.CircleGeometry(1.0, 48), rim: new THREE.TorusGeometry(1.03, 0.055, 10, 48),
           marble: ['#ef4444', '#38bdf8', '#22c55e', '#f97316', '#a855f7'].map((c) => mat(c, { roughness: 0.08, emissive: c, emissiveIntensity: 0.25 })), marbleG: new THREE.SphereGeometry(0.105, 12, 10),
-          spotM: new THREE.MeshBasicMaterial({ color: '#fff6c9', transparent: true, opacity: 0.55, depthWrite: false, fog: false }), coneM: new THREE.MeshBasicMaterial({ color: '#fff6c9', transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, fog: false }), geos: []
+          spotM: new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, fog: false, map: printTexture(256, 256, (x) => { x.clearRect(0, 0, 256, 256); const g = x.createRadialGradient(128, 128, 0, 128, 128, 126); g.addColorStop(0, 'rgba(255,246,190,.95)'); g.addColorStop(0.6, 'rgba(255,222,90,.85)'); g.addColorStop(1, 'rgba(255,190,40,.85)'); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 126, 0, 7); x.fill(); x.strokeStyle = '#ff8a00'; x.lineWidth = 11; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.stroke(); }) }), coneM: new THREE.MeshBasicMaterial({ color: '#fff6c9', opacity: 0.4, transparent: true, map: (() => { const t = printTexture(256, 128, (x) => { x.clearRect(0, 0, 256, 128); for (let i = 0; i < 256; i++) { const k = 0.62 + 0.2 * Math.sin(i / 256 * TAU * 3) + 0.16 * Math.sin(i / 256 * TAU * 8 + 1), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, `rgba(255,255,255,${k})`); g.addColorStop(0.35, `rgba(255,255,255,${k * 0.5})`); g.addColorStop(1, `rgba(255,255,255,${k * 0.2})`); x.fillStyle = g; x.fillRect(i, 0, 1, 128); } }); t.wrapS = THREE.RepeatWrapping; return t; })(), depthWrite: false, side: THREE.DoubleSide, fog: false }), geos: []
         };
         // the skyline: low roofs under the chase, tall towers either side, repeating as you go
         const city = new THREE.Group(), box = new THREE.BoxGeometry(1, 1, 1), uv = box.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i) * 1.7);
@@ -8062,9 +8158,8 @@
         // the getaway van, back doors open
         const V = kit.van = makeVan(), win = mat('#8fd3ff', { roughness: 0.05, emissive: '#38bdf8', emissiveIntensity: 0.3 }); kit.bay = makeBay();
         // police helicopter with its searchlight
-        const H = kit.heli = new THREE.Group(), hb = mat('#24408f', { roughness: 0.35 }), hw = mat('#f8fafc'); const pod = put(H, new THREE.SphereGeometry(0.75, 24, 16), hb); pod.scale.set(0.9, 0.9, 1.3); const nose = put(H, new THREE.SphereGeometry(0.62, 20, 14), win, 0, 0.06, 0.5); nose.scale.set(0.9, 0.85, 1); const tail = put(H, new THREE.CylinderGeometry(0.1, 0.24, 1.9, 12), hb, 0, 0.12, -1.7); tail.rotation.x = -Math.PI / 2; put(H, new THREE.BoxGeometry(0.08, 0.7, 0.4), hw, 0, 0.4, -2.55); put(H, new THREE.BoxGeometry(1.42, 0.16, 1.2), hw, 0, -0.12, 0); [-1, 1].forEach((d) => { const s = put(H, new THREE.CylinderGeometry(0.05, 0.05, 1.9, 8), kit.steel, d * 0.55, -0.92, 0); s.rotation.x = Math.PI / 2; });
-        kit.rotor = new THREE.Group(); kit.rotor.position.y = 0.86; put(kit.rotor, new THREE.BoxGeometry(4.2, 0.04, 0.2), kit.dark); put(kit.rotor, new THREE.BoxGeometry(0.2, 0.04, 4.2), kit.dark); H.add(kit.rotor); H.visible = false;
-        kit.cone = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 1, 1, 32, 1, true), kit.coneM); kit.cone.visible = false; kit.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 36), kit.spotM); kit.disc.rotation.x = -Math.PI / 2; kit.disc.visible = false;
+        const H = makeHeli(); kit.heli = H;
+        kit.cone = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 1, 1, 40, 1, true), kit.coneM); kit.cone.visible = false; kit.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 36), kit.spotM); kit.disc.rotation.x = -Math.PI / 2; kit.disc.visible = false;
         // the lock-up that drops on whoever loses
         cage = makeCage(); cage.visible = false;
         scene.add(city, V, H, kit.cone, kit.disc, cage); V.visible = false;
@@ -8100,7 +8195,7 @@
       function dropRoof(i) { const m = mounds[i]; if (!m) return; moundGroup.remove(m.group); moundGroup.remove(m.extras); if (m.crack) m.crack.material.dispose(); shutGate(m); delete mounds[i]; }
       const clear = () => { mounds.forEach((m, i) => { if (m.extras) dropRoof(i); }); while (moundGroup.children.length) moundGroup.remove(moundGroup.children[0]); };
       function grow() { while (made <= Math.min(van, currentMoundIndex + AHEAD)) addRoof(made++); while (dropped < currentMoundIndex - BEHIND) dropRoof(dropped++); showVan(); }
-      function showVan() { const m = mounds[van], V = getKit().van; V.visible = !!m && ending !== 'gone'; if (m && ending !== 'gone') { V.position.copy(m.vanAt); V.rotation.y = -m.h; } }
+      function showVan() { const m = mounds[van], V = getKit().van; V.visible = !!m && ending !== 'gone'; if (m && ending !== 'gone') { V.position.copy(m.vanAt); V.rotation.set(0, -m.h, 0); V.scale.setScalar(1); } }
       const gateOn = () => kit && kit.gate, laserOff = (m) => (clock + m.phase) % m.laser.cycle < m.laser.off;
 
       // ---- the other side: hops from roof to roof on a timer ----
@@ -8252,12 +8347,12 @@
         if (robber()) { bagShown += (bag - bagShown) * Math.min(1, dt * 6); const sack = player.userData.pivot && player.userData.pivot.userData.sack; if (sack) { sack.bag.scale.setScalar((1 + puffBag * 0.16) * (0.62 + 0.62 * Math.min(1, bagShown / (3200 * (1 + 0.35 * (street - 1)))))); sack.loot.visible = false; } }
         // searchlight
         let spot = null; if (robber()) for (let i = currentMoundIndex; i <= currentMoundIndex + 4 && !spot; i++) if (mounds[i] && mounds[i].kind === 'spot') spot = mounds[i];
-        const show = !!spot && !ending; k.disc.visible = k.cone.visible = show; k.heli.visible = show;
+        const show = !!spot && !ending; k.disc.visible = k.cone.visible = show; heliExit(dt, show);
         if (show) {
           const a = clock * (1.0 + 0.5 * hard()) + spot.phase, r = spot.radius * 0.6, q = spot.radius * 0.36, x = spot.x + Math.sin(a) * r, z = spot.z + Math.cos(a) * r; k.disc.position.set(x, spot.y + 0.06, z); k.disc.scale.set(q, q, 1);
-          v3.set(spot.x + 3.2, spot.y + 7.5 + Math.sin(clock * 1.6) * 0.25, spot.z - 5.5); if (!k.heli.userData.at || k.heli.position.distanceTo(v3) > 60) { k.heli.position.copy(v3); k.heli.userData.at = 1; } else k.heli.position.lerp(v3, Math.min(1, dt * 2.5)); k.heli.rotation.set(0.12, -0.5 + Math.sin(clock) * 0.1, Math.sin(clock * 1.3) * 0.06); k.rotor.rotation.y += dt * 26;
-          v1.set(k.heli.position.x, k.heli.position.y - 0.7, k.heli.position.z + 0.5); v2.set(x, spot.y + 0.05, z); k.cone.position.copy(v1).add(v2).multiplyScalar(0.5); k.cone.scale.set(q, v1.distanceTo(v2), q); k.cone.quaternion.setFromUnitVectors(v3.set(0, 1, 0), v4.copy(v1).sub(v2).normalize());
-          const inIt = spot === c && resting() && grace <= 0 && Math.hypot(player.position.x - x, player.position.z - z) < q; k.spotM.color.set(inIt ? '#ff8a8a' : '#fff6c9'); if (inIt) { lit += dt; if (lit > 0.22) { lit = -9; stats.spotted++; rush('SPOTTED! 💡'); } } else if (lit > 0) lit = 0;
+          hoverHeli(dt, spot);
+          v1.copy(flyHeli(dt, x, spot.y, z, lit < 0)); v2.set(x, spot.y + 0.05, z); k.cone.position.copy(v1).add(v2).multiplyScalar(0.5); k.cone.scale.set(q, v1.distanceTo(v2), q); k.cone.quaternion.setFromUnitVectors(v3.set(0, 1, 0), v4.copy(v1).sub(v2).normalize());
+          const inIt = spot === c && resting() && grace <= 0 && Math.hypot(player.position.x - x, player.position.z - z) < q; k.spotM.color.set(inIt ? '#ff5f5f' : '#ffffff'); k.coneM.color.set(inIt || lit < 0 ? '#ff9a9a' : '#fff6c9'); if (inIt) { lit += dt; if (lit > 0.22) { lit = -9; stats.spotted++; rush('SPOTTED! 💡'); } } else if (lit > 0) lit = 0;
         }
         if (stun > 0) { stun -= dt; player.rotation.y = jumpYaw + stun * 9; player.rotation.z = Math.sin(stun * 14) * 0.18; if (stun <= 0) { stun = 0; player.rotation.set(0, jumpYaw, 0); } }
         if (resting() && !ending) {
@@ -8300,7 +8395,7 @@
       function start() {
         const k = getKit(); on = true; run++; document.body.classList.add('heist'); document.body.classList.toggle('cop', !robber()); dailyMode = false; testGame = false; score = 0; level = 1; lives = 3; bullseyeStreak = 0; safeStreak = 0; resetRunExtras(); runXp = 0; runStats = { bull: 0, inner: 0, mid: 0, out: 0 }; runAchIds = new Set(); runAchPts = 0;
         if (oneUpToken) { scene.remove(oneUpToken); oneUpToken = null; } if (oneUpOrbitRing) { scene.remove(oneUpOrbitRing); oneUpOrbitRing = null; } aimToken = null; landBounce = null; nudge = null;
-        clearRoad(); clearPockets(); kit.van.scale.setScalar(1); clear(); mounds = []; currentMoundIndex = 0; made = 0; dropped = 0; clock = 0; street = 1; from = 0; bag = bagShown = 0; banked = 0; risk = 0; arrests = 0; standT = 0; grace = 1; stun = 0; lit = 0; ending = ''; siren = 0; turn = Math.random() < 0.5 ? 1 : -1; hudKey = ''; bestAtStart = saved[side]; cage.visible = false;
+        clearRoad(); clearPockets(); kit.heli.userData.gone = 9; kit.heli.visible = false; kit.van.scale.setScalar(1); clear(); mounds = []; currentMoundIndex = 0; made = 0; dropped = 0; clock = 0; street = 1; from = 0; bag = bagShown = 0; banked = 0; risk = 0; arrests = 0; standT = 0; grace = 1; stun = 0; lit = 0; ending = ''; siren = 0; turn = Math.random() < 0.5 ? 1 : -1; hudKey = ''; bestAtStart = saved[side]; cage.visible = false;
         myRank = rankOf(side); ready = has(5); risen = null; stats = { bull: 0, inner: 0, mid: 0, out: 0, roofs: 0, far: 0, falls: 0, slips: 0, spotted: 0, specials: 0, grab: 0, vans: 0, seen: {} }; startedAt = performance.now() - pausedTotal; van = robber() ? 12 : 18;
         if (jetpackMesh) { player.remove(jetpackMesh); jetpackMesh = null; } if (prevPowerTick) prevPowerTick.classList.add('hidden'); if (typeof saturn !== 'undefined') saturn.visible = false;
         wear(side); updateLivesUI(); grow(); player.position.set(0, 0, 0); player.scale.set(1, 1, 1); player.rotation.set(0, 0, 0); setPlayerPowerGlow(0); makeFoe(robber() ? -4 : has(4) ? 2 : 3); if (robber()) foe.g.visible = false; aim(); view(); camera.position.copy(camPosTarget).add(new THREE.Vector3(0, 8, 0)); camCurrentLook.copy(camLookTarget); gameState = State.IDLE;
@@ -8325,7 +8420,7 @@
       }
       function leave() {
         if (!on) return; bank(); on = false; landBounce = null; nudge = null; document.body.classList.remove('heist', 'cop'); ['htOver', 'htVan', 'htPick', 'htPromo', 'htLadder'].forEach((id) => $(id).classList.add('hidden')); $('htDanger').classList.remove('on'); $('spCard').classList.remove('show');
-        clearRoad(); clearPockets(); loose.splice(0).forEach((q) => scene.remove(q.p)); if (kit) [kit.city, kit.van, kit.heli, kit.cone, kit.disc, cage].forEach((q) => { q.visible = false; }); if (foe) { scene.remove(foe.g); freeModel(foe.g); foe = null; } if (typeof saturn !== 'undefined') saturn.visible = true;
+        clearRoad(); clearPockets(); loose.splice(0).forEach((q) => scene.remove(q.p)); if (kit) [kit.city, kit.van, kit.heli, kit.cone, kit.disc, cage].forEach((q) => { q.visible = false; }); if (kit) kit.heli.userData.gone = 9; if (foe) { scene.remove(foe.g); freeModel(foe.g); foe = null; } if (typeof saturn !== 'undefined') saturn.visible = true;
         clear(); mounds = []; currentMoundIndex = 0; level = 1; dirLight.position.set(12, 22, 10); dirLight.target.position.set(0, 0, 0); buildLevel(1); setPlayerCharacter(fixSelected(oldChar)); buttonText();
       }
       function pick(s) { side = s; saved.side = s; keep(); document.querySelectorAll('#htPick [data-side]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.side === s))); $('htHow').innerHTML = (s === 'robber' ? ['Land on roofs to fill your bag. A bullseye takes the lot', "The cop never stops. Don't stand about", 'A full bag is heavy, so hold a little longer', 'At the van: bank it, or risk it for more'] : ['He keeps running. Land on him before he reaches the van', 'Every bullseye makes him stumble', 'Watch out for what he drops', 'Three bullseyes in a row and he freezes']).map((t) => `<li>${t}</li>`).join(''); }
