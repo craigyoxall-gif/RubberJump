@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- opened from a phone's home screen, it runs with no address bar -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Rubber Jump</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -100,20 +103,6 @@
       border: 4px solid #0f172a;
     }
   </style>
-  <style>
-    /* Phones: the stats bar gets a full-width row of its own so big numbers never wrap */
-    @media (max-width: 639px) {
-      #hudTop { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; align-items: start; }
-      #hudLeft { display: contents; }
-      #hudStats { grid-column: 1 / -1; justify-content: space-between; gap: 8px; }
-      #hudStats > div:first-child { flex: 1 1 0; }
-      #hudStats > div:not(:first-child) { flex: none; }
-      #hudName { max-width: 100%; }
-      #hudLeft > :not(#hudStats) { grid-column: 1; justify-self: start; }
-      #hudRight { grid-column: 2; grid-row: 2 / span 3; }
-    }
-    @media (max-width: 350px) { #hudStats { gap: 5px; padding-left: 7px; padding-right: 7px; } #hudScore, #hudXp { font-size: 13px; } }
-  </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -166,9 +155,9 @@
 
   <!-- In-Game HUD (Automatically responsive for mobile & laptop) -->
   <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20 p-2 sm:p-4 flex flex-col justify-between">
-    <div id="hudTop" class="flex items-start justify-between gap-1.5 sm:gap-2">
-      <div id="hudLeft" class="flex flex-col gap-1.5 sm:gap-2 min-w-0">
-        <div class="bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-lg border-2 border-white flex flex-nowrap items-center gap-x-2.5 sm:gap-4 whitespace-nowrap" id="hudStats">
+    <div class="flex items-start justify-between gap-1.5 sm:gap-2">
+      <div class="flex flex-col gap-1.5 sm:gap-2 min-w-0">
+        <div class="bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-lg border-2 border-white flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:gap-4">
           <div class="min-w-0">
             <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Player</div>
             <div id="hudName" class="text-xs sm:text-lg font-bold text-slate-800 leading-tight truncate max-w-[78px] sm:max-w-none">Player</div>
@@ -205,7 +194,7 @@
       </div>
 
       <!-- Top-Right Best Box (Fixed Size + Fade Cycle) + Sound Toggle -->
-      <div id="hudRight" class="flex items-start gap-1.5 sm:gap-2">
+      <div class="flex items-start gap-1.5 sm:gap-2">
         <div class="bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5 shadow-lg border-2 border-white text-center w-[86px] sm:w-[104px] h-[44px] sm:h-[52px] flex flex-col items-center justify-center overflow-hidden">
           <div id="hudBestLabel" class="text-[9px] sm:text-[10px] uppercase tracking-wider text-amber-600 font-bold leading-none transition-opacity duration-300">Best</div>
           <div id="hudBest" class="text-sm sm:text-lg font-bold text-amber-500 leading-tight mt-0.5 transition-opacity duration-300 truncate max-w-full">0</div>
@@ -346,55 +335,6 @@
     #carouselMastery .cc-meter.done b { color:#a7f3d0; }
   </style>
 
-  <style>
-    #streakMeter { position:fixed; left:50%; bottom:46px; transform:translateX(-50%); display:flex; align-items:center; gap:7px; padding:6px 12px; border-radius:99px; background:rgba(15,23,42,.72); border:2px solid rgba(255,255,255,.7); pointer-events:none; }
-    #streakMeter i { width:13px; height:13px; border-radius:50%; background:rgba(255,255,255,.18); transition:transform .2s, background .2s; }
-    #streakMeter i.on { background:radial-gradient(circle at 35% 35%,#fff7c2,#facc15 55%,#f97316); box-shadow:0 0 10px #facc15; transform:scale(1.2); }
-    #streakMeter b { font-size:15px; filter:grayscale(1); opacity:.55; }
-    #streakMeter.full b { filter:none; opacity:1; }
-    #hazardChip, #targetChip { position:fixed; left:50%; transform:translateX(-50%); white-space:nowrap; padding:5px 12px; border-radius:99px; font-size:12px; font-weight:700; pointer-events:none; box-shadow:0 4px 12px rgba(0,0,0,.18); }
-    #hazardChip { bottom:84px; background:#fff; color:#1e293b; }
-    #targetChip { bottom:118px; background:#1e1b4b; color:#fde68a; }
-    #tutorialCard { position:fixed; left:50%; top:25%; transform:translateX(-50%); width:min(300px, calc(100vw - 40px)); box-sizing:border-box; padding:12px 16px; border-radius:20px; background:#fff; border:3px solid #38bdf8; text-align:center; font-size:14px; font-weight:700; color:#1e293b; pointer-events:none; box-shadow:0 10px 24px rgba(0,0,0,.2); }
-    #streakMeter.hidden, #hazardChip.hidden, #targetChip.hidden, #tutorialCard.hidden, #settingsPanel.hidden, #missionsOverlay.hidden, #sideButtons.hidden { display:none; }
-    #settingsPanel { position:fixed; right:58px; top:62px; z-index:46; width:220px; padding:10px; border-radius:18px; background:#fff; border:3px solid #bae6fd; box-shadow:0 12px 28px rgba(0,0,0,.22); pointer-events:auto; }
-    #settingsPanel button { display:flex; justify-content:space-between; width:100%; padding:9px 10px; border-radius:12px; font-weight:700; font-size:13px; color:#1e293b; }
-    #settingsPanel button:hover { background:#f1f5f9; }
-    #settingsPanel button:disabled { opacity:.45; }
-    #sideButtons { position:fixed; right:10px; top:38%; z-index:31; display:flex; flex-direction:column; gap:10px; }
-    #sideButtons button { width:58px; padding:7px 0 5px; border-radius:18px; background:rgba(255,255,255,.95); border-bottom:4px solid #cbd5e1; font-size:22px; line-height:1.1; font-weight:700; color:#1e293b; box-shadow:0 8px 18px rgba(30,41,59,.2); position:relative; }
-    #sideButtons span { display:block; font-size:10px; }
-    #missionsOverlay { position:fixed; inset:0; z-index:45; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,.6); }
-    #missionsOverlay > div { width:100%; max-width:380px; box-sizing:border-box; padding:18px; border-radius:24px; background:#fff; border:4px solid #fcd34d; max-height:90vh; overflow-y:auto; }
-    #missionsOverlay h2 { font-size:22px; font-weight:700; color:#b45309; }
-    #missionsOverlay .m { margin-top:10px; padding:10px 12px; border-radius:16px; background:#f8fafc; border:2px solid #e2e8f0; font-weight:700; font-size:13px; color:#1e293b; }
-    #missionsOverlay .m.done { background:#ecfdf5; border-color:#6ee7b7; }
-    #missionsOverlay .bar { height:8px; margin-top:6px; border-radius:9px; background:#e2e8f0; overflow:hidden; }
-    #missionsOverlay .bar div { height:100%; background:linear-gradient(90deg,#facc15,#f97316); }
-    #missionsOverlay small { display:flex; justify-content:space-between; margin-top:4px; color:#64748b; }
-    #missionsClose { width:100%; margin-top:14px; padding:11px 0; border-radius:16px; background:#e2e8f0; font-weight:700; border-bottom:4px solid #94a3b8; }
-  </style>
-  <div id="streakMeter" class="hidden" style="z-index:21" aria-label="Bullseye streak"><i></i><i></i><i></i><i></i><i></i><b>🚀</b></div>
-  <div id="hazardChip" class="hidden" style="z-index:21"></div>
-  <div id="targetChip" class="hidden" style="z-index:21"></div>
-  <div id="tutorialCard" class="hidden" style="z-index:22"></div>
-  <div id="settingsPanel" class="hidden" role="dialog" aria-label="Sound settings">
-    <button type="button" data-set="music"><span>🎵 Music</span><span></span></button>
-    <button type="button" data-set="effects"><span>🔔 Sound effects</span><span></span></button>
-    <button type="button" data-set="vibrate"><span>📳 Vibration</span><span></span></button>
-  </div>
-  <div id="sideButtons" class="hidden">
-    <button type="button" id="dailyBtn" class="game-btn">📅<span>Daily</span></button>
-    <button type="button" id="missionsBtn" class="game-btn">🎯<span>Missions</span></button>
-  </div>
-  <div id="missionsOverlay" class="hidden" role="dialog" aria-modal="true">
-    <div>
-      <h2>🎯 Today's Missions</h2>
-      <div id="missionsList"></div>
-      <button id="missionsClose" type="button" class="game-btn">Close</button>
-    </div>
-  </div>
-
   <!-- End game confirmation -->
   <style>
     #quitOverlay { position:fixed; inset:0; z-index:55; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,.6); }
@@ -443,6 +383,22 @@
 
       <div id="storeGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-2 flex-1"></div>
 
+      <div class="mt-3 pt-3 border-t-2 border-slate-100 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-bold text-indigo-700">
+            <span>🎟️ Promo Code:</span>
+            <span id="cheatFeedback" class="text-[11px] font-bold"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="cheatCodeInput" type="text" maxlength="16" placeholder="Enter code..." autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"
+                   class="w-36 h-9 px-3 rounded-xl border-2 border-slate-200 focus:border-purple-400 focus:outline-none text-xs font-bold tracking-wider text-slate-800 bg-slate-50" />
+            <button id="cheatCodeBtn" type="button"
+                    class="game-btn w-20 h-9 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl border-b-2 border-purple-800">
+              Redeem
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -518,7 +474,7 @@
     <div class="rays"></div>
     <canvas id="ultCanvas"></canvas>
     <div class="col">
-      <div data-step="1" class="lead">You conquered the whole collection</div>
+      <div data-step="1" class="lead">You collected absolutely everything</div>
       <div data-step="2" class="name">THE FIRST DROP</div>
       <div id="ultStage"></div>
       <div data-step="3" class="now">✨ New character: now yours to select ✨</div>
@@ -815,8 +771,6 @@
     let levelAchIds = new Set();
     let levelAchPts = 0;
     let bullseyeStreak = 0;
-    let runAssisted = false, dailyMode = false;
-    let courseRnd = () => Math.random(); // layout randomness, seeded for the daily course
     let safeStreak = 0;
     let levelLivesLost = 0;
     let pendingAchPops = [];
@@ -869,8 +823,8 @@
       { id: 'bot_lemon',     charId: 'bottle',   name: 'Lemon Lime',     desc: 'Zesty green energy drink',    color: '#84cc16', cost: 30, icon: '🍋' },
       { id: 'tyre_tractor',  charId: 'tyre',     name: 'Tractor Tyre',   desc: 'Chunky mud lugs & yellow rim',color: '#eab308', cost: 45, icon: '🚜' },
       { id: 'tyre_bicycle',  charId: 'tyre',     name: 'Bicycle Tyre',   desc: 'Slim wheel & chrome spokes',  color: '#94a3b8', cost: 35, icon: '🚲' },
-      { id: 'tyre_michelin', charId: 'tyre',     name: 'Rally Pro',      desc: 'White RALLY sidewall text',color: '#2563eb', cost: 40, icon: '🛞' },
-      { id: 'tyre_kumho',    charId: 'tyre',     name: 'Street Apex',    desc: 'White APEX sidewall text',   color: '#ef4444', cost: 40, icon: '🏁' },
+      { id: 'tyre_michelin', charId: 'tyre',     name: 'Michelin Pro',   desc: 'White MICHELIN sidewall text',color: '#2563eb', cost: 40, icon: '🛞' },
+      { id: 'tyre_kumho',    charId: 'tyre',     name: 'Kumho Ecsta',    desc: 'White KUMHO sidewall text',   color: '#ef4444', cost: 40, icon: '🏁' },
       { id: 'chick_gold',    charId: 'chicken',  name: 'Golden Rooster', desc: '24k squawking legend',        color: '#f59e0b', cost: 40, icon: '👑' },
       { id: 'chick_party',   charId: 'chicken',  name: 'Party Chicken',  desc: 'Hot-pink disco squawker',     color: '#ec4899', cost: 30, icon: '🎉' }
     ];
@@ -926,7 +880,6 @@
       }
     } catch (e) {}
 
-    const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     function getCharSkinIconHtml(charId, skinId) {
       const ch = CHARACTERS.find(c => c.id === charId);
       const sk = skinId ? SKINS.find(s => s.id === skinId) : null;
@@ -940,7 +893,7 @@
     }
 
     function updateBestMeta(newScore) {
-      if (runAssisted || newScore <= bestScore) return;
+      if (newScore <= bestScore) return;
       bestScore = newScore;
       bestMeta = {
         score: newScore,
@@ -968,7 +921,7 @@
           hudBestEl.innerHTML = String(bestScore);
         } else if (mode === 1) {
           labelEl.textContent = 'Holder';
-          hudBestEl.innerHTML = `<span class="text-xs sm:text-sm truncate max-w-[74px] inline-block align-bottom">${escapeHtml(bestMeta.name || '---')}</span>`;
+          hudBestEl.innerHTML = `<span class="text-xs sm:text-sm truncate max-w-[74px] inline-block align-bottom">${bestMeta.name || '---'}</span>`;
         } else if (mode === 2) {
           labelEl.textContent = 'When';
           if (bestMeta.ts) {
@@ -1091,23 +1044,14 @@
       const el = document.createElement('div');
       el.className = achs.length ? 'score-pop-combo' : 'score-pop';
       el.style.left = '50%';
-      el.style.top = '39%';
+      el.style.top = '34%';
       el.style.color = color;
-      el.style.fontSize = achs.length ? 'min(1.65rem, 6vw)' : 'min(2rem, 5.6vw)';
+      el.style.fontSize = achs.length ? '1.65rem' : '2rem';
       let html = label ? `<div>${label}</div>` : '';
       if (achs.length) {
         html += achs.map(a => `<div class="text-sm sm:text-base text-yellow-200 mt-1">${a.icon} ${a.name} (+${a.pts})</div>`).join('');
       }
       el.innerHTML = html;
-      el.style.width = 'max-content';
-      el.style.maxWidth = '94vw';
-      el.style.textAlign = 'center';
-      // stack under any message still on screen so they never overlap
-      const live = [...document.querySelectorAll('.score-pop, .score-pop-combo')].pop();
-      if (live) {
-        const under = live.offsetTop + live.offsetHeight + 8;
-        if (under < window.innerHeight * 0.74) el.style.top = Math.max(under, window.innerHeight * 0.39) + 'px';
-      }
       document.body.appendChild(el);
       setTimeout(() => el.remove(), achs.length ? 2250 : 1100);
     }
@@ -1243,7 +1187,7 @@
           uid: currentUser.uid,
           name: playerName || currentUser.displayName || 'PLAYER',
           charId: selectedCharId,
-          bestScore: Math.max(prev.bestScore || 0, bestScore, runAssisted ? 0 : score),
+          bestScore: Math.max(prev.bestScore || 0, bestScore, score),
           highestLevel: Math.max(prev.highestLevel || 1, level),
           totalBullseyes: (prev.totalBullseyes || 0) + runStats.bull,
           totalInner: (prev.totalInner || 0) + runStats.inner,
@@ -1278,14 +1222,14 @@
         const saved = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]');
         if (Array.isArray(saved)) board = saved.map(e => ({ ...e, isCurrent: false }));
       } catch (e) {}
-      if (!runAssisted && !dailyMode) board.push(entry);
+      board.push(entry);
       board.sort((a, b) => b.score - a.score);
       board = board.slice(0, 20);
       try {
         localStorage.setItem(BOARD_KEY, JSON.stringify(board.map(({ isCurrent, ...rest }) => rest)));
       } catch (e) {}
 
-      if (fbDb && currentUser && !runAssisted && !dailyMode) {
+      if (fbDb && currentUser) {
         try {
           await fbDb.collection('leaderboard').add({
             uid: currentUser.uid,
@@ -1310,19 +1254,17 @@
         } catch (e) {}
       }
 
-      if (dailyMode) board = await dailyBoard(entry);
-      showBoardTitle();
       if (!leaderboardList) return;
       leaderboardList.innerHTML = board.map((row, idx) => `
         <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-bold ${row.isCurrent ? 'leader-current text-slate-900' : 'bg-white border border-slate-100 text-slate-700'}">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-5 text-slate-400">#${idx + 1}</span>
             ${getCharSkinIconHtml(row.charId, row.skinId)}
-            <span class="truncate max-w-[110px]">${escapeHtml(row.name)}</span>
+            <span class="truncate max-w-[110px]">${row.name}</span>
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <span class="text-[10px] text-sky-600">Lvl ${Number(row.level) || 1}</span>
-            <span class="text-rose-500 text-sm">${Number(row.score) || 0}</span>
+            <span class="text-[10px] text-sky-600">Lvl ${row.level || 1}</span>
+            <span class="text-rose-500 text-sm">${row.score}</span>
           </div>
         </div>
       `).join('');
@@ -1524,6 +1466,13 @@
       }
     };
 
+    if (soundToggle) {
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        soundToggle.blur();
+      });
+    }
 
     // =========================================================================
     // 3. THREE.JS SCENE, CAMERA, RENDERER, LIGHTING & SPACE VISUALS
@@ -1638,10 +1587,10 @@
       const r1 = lerpNum(184, 5, t),   g1 = lerpNum(228, 7, t),   b1 = lerpNum(255, 22, t);
       const r2 = lerpNum(230, 18, t),  g2 = lerpNum(246, 22, t),  b2 = lerpNum(255, 58, t);
       const r3 = lerpNum(243, 42, t),  g3 = lerpNum(239, 28, t),  b3 = lerpNum(230, 74, t);
-      const fogBase = new THREE.Color(lerpNum(223, 10, t) / 255, lerpNum(243, 14, t) / 255, lerpNum(255, 38, t) / 255);
-      const [top, mid, low] = tintSky([[r1, g1, b1], [r2, g2, b2], [r3, g3, b3]], fogBase, dt);
-      document.body.style.background = `linear-gradient(180deg, rgb(${top.map((v) => v | 0)}) 0%, rgb(${mid.map((v) => v | 0)}) 55%, rgb(${low.map((v) => v | 0)}) 100%)`;
-      scene.fog.color.copy(fogBase);
+      document.body.style.background = `linear-gradient(180deg, rgb(${r1|0},${g1|0},${b1|0}) 0%, rgb(${r2|0},${g2|0},${b2|0}) 55%, rgb(${r3|0},${g3|0},${b3|0}) 100%)`;
+
+      const fr = lerpNum(223, 10, t), fg = lerpNum(243, 14, t), fb = lerpNum(255, 38, t);
+      scene.fog.color.setRGB(fr / 255, fg / 255, fb / 255);
 
       camera.updateMatrixWorld();
       camera.matrixWorld.extractBasis(camRight, camUp, camFwd);
@@ -2198,7 +2147,6 @@
       const faces = [];
 
       function addCartoonFace({ y, z, spacing = 0.16, eyeScale = 1, smileRadius = 0.1, cheekColor = '#ff7b89', withWhites = true, withSmile = true }) {
-        if (['eraser', 'block', 'dual', 'ball', 'football', 'bball', 'tennis', 'plunger', 'bottle'].includes(typeId)) return; // objects stay faceless
         const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 });
         const pupilMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.2 });
         const cheekMat = new THREE.MeshStandardMaterial({ color: cheekColor, roughness: 0.7 });
@@ -2349,7 +2297,7 @@
           hoop(hubR, 0.028, rimMat, faceZ + 0.04);
 
           if (theme === 'michelin' || theme === 'kumho') {   // sidewall lettering
-            const brand = new THREE.MeshBasicMaterial({ map: createTyreBrandTexture(theme === 'michelin' ? 'RALLY' : 'APEX'), transparent: true, side: THREE.DoubleSide, depthWrite: false });
+            const brand = new THREE.MeshBasicMaterial({ map: createTyreBrandTexture(theme.toUpperCase()), transparent: true, side: THREE.DoubleSide, depthWrite: false });
             [front + 0.012, -(front + 0.012)].forEach((z) => add(new THREE.PlaneGeometry(R * 2.55, R * 2.55), brand, 0, cy, z));
           }
 
@@ -2437,10 +2385,11 @@
           tube([[0, 2.13, 0], [0.3, 2.14, 0.22], [0.43, 2.02, 0.28], [0.45, 1.82, 0.28]], 0.018, gold);
           add(new THREE.ConeGeometry(0.06, 0.15, 12), gold, 0.45, 1.75, 0.28);
           }
-          if (theme === 'retro') {                           // neon headphones
+          if (theme === 'retro') {                           // headphones and neon shades
             const neon = shiny('#f0abfc', '#d946ef', 0.8), lime = shiny('#a3e635', '#65a30d', 0.7);
             add(new THREE.TorusGeometry(0.45, 0.04, 10, 40, Math.PI), neon, 0, 1.55, 0);
             [-1, 1].forEach((d) => { cyl(0.15, 0.15, 0.12, neon, d * 0.45, 1.52, 0).rotation.z = Math.PI / 2; cyl(0.08, 0.08, 0.14, lime, d * 0.46, 1.52, 0).rotation.z = Math.PI / 2; });
+            [-1, 1].forEach((d) => add(new THREE.TorusGeometry(0.125, 0.022, 8, 4), lime, d * 0.17, 1.42, 0.31).rotation.z = Math.PI / 4);
             [[-0.72, 1.9], [0.7, 1.95], [-0.8, 0.5]].forEach(([x, y]) => { ball(0.07, lime, x, y, 0.1); add(new THREE.BoxGeometry(0.025, 0.24, 0.025), lime, x + 0.06, y + 0.12, 0.1); });
           }
           if (theme === 'choc') {                            // melting chocolate, cream and a cherry
@@ -2471,6 +2420,7 @@
           const cape = add(new THREE.CylinderGeometry(0.42, 0.82, 1.2, 32, 6, true, Math.PI * 0.6, Math.PI * 0.8), shiny(...({ fire: ['#dc2626', '#7f1d1d'], goldsilver: ['#be123c', '#4c0519'], galaxy: ['#4c1d95', '#2e1065'], magma: ['#7f1d1d', '#450a0a'] }[theme] || ['#a21caf', '#581c87']), 0.4, { side: THREE.DoubleSide }), 0, 0.92, 0.12);
           cape.scale.z = 0.8;
           [-1, 1].forEach((d) => ball(0.065, trim, d * 0.36, 1.56, -0.12));
+          add(new THREE.BoxGeometry(0.76, 0.24, 0.47), std('#111827', { roughness: 0.3 }), 0, 1.55, -0.004);  // hero mask
           if (theme === 'fire') {                            // ice crown above, flames below
             [[0, 2.04, 0.36, 0], [-0.19, 1.98, 0.26, 0.4], [0.19, 1.98, 0.26, -0.4]].forEach(([x, y, h, rz]) => { const c = gem(0.08, ice, x, y, 0); c.scale.y = h / 0.16; c.rotation.z = rz; });
             [[-0.55, 0.3, 0.55, 0.45], [0.55, 0.3, 0.55, -0.45], [-0.74, 0.2, 0.36, 0.8], [0.74, 0.2, 0.36, -0.8]].forEach(([x, y, h, rz]) => { cone(h * 0.24, h, orange, x, y, -0.1, rz); cone(h * 0.13, h * 0.6, lava, x, y - 0.03, 0.02, rz); });
@@ -2495,10 +2445,11 @@
           [-1, 1].forEach((d) => tube([[0, 1.3, -0.32], [d * 0.22, 1.42, -0.55], [d * 0.34, 1.2, -0.75]], 0.04, band));
           star(0.1, gold, 0, 1.22, 0.47).rotation.x = -0.65;
           }
-          if (theme === 'beach') {                           // striped beach ball and a swim ring
+          if (theme === 'beach') {                           // striped beach ball, shades and a swim ring
             const stripes = [red, yellow, shiny('#2563eb', '#1e3a8a', 0.35), shiny('#22c55e', '#15803d', 0.35)];
-            [2.25, 3.55, 5.0, 0.1].forEach((start, i) => add(new THREE.SphereGeometry(0.607, 16, 32, start, 0.8), stripes[i], 0, 0.76, 0));   // white front panel
+            [2.25, 3.55, 5.0, 0.1].forEach((start, i) => add(new THREE.SphereGeometry(0.607, 16, 32, start, 0.8), stripes[i], 0, 0.76, 0));   // front stays white for the face
             for (let i = 0; i < 16; i++) { const r = add(new THREE.TorusGeometry(0.72, 0.1, 10, 8, Math.PI / 8 + 0.03), i % 2 ? white : red, 0, 0.4, 0); r.rotation.set(Math.PI / 2, 0, i * Math.PI / 8); }
+            [-1, 1].forEach((d) => { cyl(0.11, 0.11, 0.04, std('#0f172a', { roughness: 0.05, metalness: 0.5 }), d * 0.14, 1.26, 0.45).rotation.x = 0.85; add(new THREE.TorusGeometry(0.115, 0.02, 8, 24), orange, d * 0.14, 1.275, 0.465).rotation.x = -0.72; });
             ball(0.17, yellow, -0.86, 1.62, 0);
             for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; cone(0.04, 0.13, yellow, -0.86 + Math.cos(a) * 0.27, 1.62 + Math.sin(a) * 0.27, 0, a - Math.PI / 2); }
           }
@@ -3010,64 +2961,14 @@
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.14, 20), plasticMat); neck.position.y = 1.56; pivot.add(neck);
         const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.2, 20), new THREE.MeshStandardMaterial({ color: capCol })); cap.position.y = 1.68; pivot.add(cap);
         addCartoonFace({ y: 0.96, z: 0.38, spacing: 0.13, eyeScale: 0.86, smileRadius: 0.085, cheekColor: '#7dd3fc' });
-      } else if (typeId === 'chicken') {                  // the squeaky, screaming dog-toy chicken
-        const gold = skinId === 'chick_gold', party = skinId === 'chick_party';
-        const rubber = new THREE.MeshStandardMaterial({ color: gold ? '#f59e0b' : party ? '#ec4899' : '#ffd21f', roughness: gold ? 0.2 : 0.3, metalness: gold ? 0.45 : 0, emissive: gold ? '#7a4a04' : '#000000', emissiveIntensity: 0.35 });
-        const mat = (color, roughness = 0.35) => { const m = new THREE.MeshStandardMaterial({ color, roughness }); return m; };
-        const red = mat('#e11d2e', 0.28), orange = mat('#ff8a14'), dark = mat('#4a0a12', 0.8), white = mat('#ffffff', 0.15), black = mat('#111111', 0.1);
-        const add = (geo, m, x, y, z, keep = true) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.userData.keepMaterial = keep; pivot.add(o); return o; };
-        const ball = (r, m, x, y, z, keep) => add(new THREE.SphereGeometry(r, 20, 16), m, x, y, z, keep);
-
-        // one smooth moulded piece: saggy pot belly into a long stretched neck
-        const profile = [[0.001, 0.3], [0.2, 0.33], [0.34, 0.45], [0.4, 0.63], [0.37, 0.82], [0.27, 0.99], [0.17, 1.14], [0.125, 1.3], [0.115, 1.48], [0.13, 1.62]].map(([r, y]) => new THREE.Vector2(r, y));
-        add(new THREE.LatheGeometry(profile, 36), rubber, 0, 0, 0, false);
-        ball(0.215, rubber, 0, 1.71, 0.01, false).scale.set(1, 1.05, 0.95);
-
-        // bulging goggle eyes
-        [-1, 1].forEach((d) => { ball(0.092, white, d * 0.112, 1.83, 0.15); ball(0.033, black, d * 0.118, 1.835, 0.236); });
-
-        // beak gaping wide in a full squawk
-        ball(0.1, dark, 0, 1.64, 0.17).scale.set(1, 1.15, 0.6);
-        const beak = (len, r, y, z, tilt) => { const c = add(new THREE.ConeGeometry(r, len, 20), orange, 0, y, z); c.rotation.x = tilt; c.scale.z = 0.5; return c; };
-        beak(0.32, 0.13, 1.755, 0.32, Math.PI / 2 - 0.22);
-        beak(0.25, 0.105, 1.525, 0.28, Math.PI / 2 + 0.42);
-        ball(0.045, mat('#f43f5e'), 0, 1.6, 0.22).scale.set(0.9, 0.45, 1.6);   // tongue
-
-        // red comb and dangling wattles
-        [[0.075, 1.945, 0.1], [0.095, 1.985, 0], [0.075, 1.945, -0.11]].forEach(([r, y, z]) => ball(r, red, 0, y, z).scale.set(0.55, 1.15, 1));
-        [-1, 1].forEach((d) => ball(0.052, red, d * 0.045, 1.45, 0.15).scale.set(0.85, 1.7, 0.8));
-
-        // little flat wings pressed to its sides, with feather ridges
-        [-1, 1].forEach((d) => {
-          const wing = ball(0.2, rubber, d * 0.37, 0.72, 0.02, false); wing.scale.set(0.32, 1.25, 0.75); wing.rotation.z = d * 0.22;
-          [-0.07, 0, 0.07].forEach((z, i) => ball(0.045, rubber, d * (0.43 - i * 0.004), 0.5 + Math.abs(z) * 0.6, z, false).scale.set(0.6, 1.9, 0.7));
-        });
-
-        // plucked-skin pimples
-        [[-0.16, 0.78], [0.1, 0.86], [0.18, 0.66], [-0.08, 0.57], [0.04, 0.72], [-0.22, 0.63], [0.13, 0.49], [-0.1, 0.92]].forEach(([x, y]) => {
-          const r = y > 0.82 ? 0.33 : y > 0.55 ? 0.385 : 0.355;
-          ball(0.022, rubber, x, y, Math.sqrt(Math.max(0, r * r - x * x)), false);
-        });
-
-        // skinny legs and three-toed feet
-        [-1, 1].forEach((d) => {
-          add(new THREE.CylinderGeometry(0.038, 0.045, 0.34, 10), orange, d * 0.15, 0.22, 0.04);
-          [-0.6, 0, 0.6].forEach((a) => {
-            const toe = add(new THREE.CylinderGeometry(0.028, 0.045, 0.24, 8), orange, d * 0.15 + Math.sin(a) * 0.11, 0.045, 0.04 + Math.cos(a) * 0.11);
-            toe.rotation.order = 'YXZ'; toe.rotation.set(Math.PI / 2, a, 0);
-          });
-          ball(0.055, orange, d * 0.15, 0.055, 0.04);
-        });
-
-        if (party) {
-          add(new THREE.ConeGeometry(0.12, 0.3, 24), mat('#38bdf8'), 0.13, 2.04, -0.02).rotation.z = -0.45;
-          ball(0.045, mat('#fde047'), 0.2, 2.18, -0.02);
-        }
-        if (gold) {
-          const crown = mat('#fde047', 0.15); crown.metalness = 0.2; crown.emissive.set('#a16207');
-          add(new THREE.CylinderGeometry(0.11, 0.1, 0.07, 20, 1, true), crown, 0.13, 2.01, -0.01).rotation.z = -0.4;
-          [-0.08, 0, 0.08].forEach((x) => add(new THREE.ConeGeometry(0.035, 0.11, 8), crown, 0.15 + x * 0.92, 2.09 - x * 0.39, -0.01).rotation.z = -0.4);
-        }
+      } else if (typeId === 'chicken') {
+        const bodyCol = skinId === 'chick_gold' ? '#f59e0b' : skinId === 'chick_party' ? '#ec4899' : '#fde047';
+        const chickMat = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.42 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 20), chickMat); body.scale.set(0.95, 1.15, 0.92); body.position.y = 0.56; pivot.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 20), chickMat); head.position.set(0, 1.48, 0.06); pivot.add(head);
+        const comb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), new THREE.MeshStandardMaterial({ color: '#ef4444' })); comb.position.set(0, 1.82, 0.04); pivot.add(comb);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 14), new THREE.MeshStandardMaterial({ color: '#f97316' })); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.44, 0.42); pivot.add(beak);
+        addCartoonFace({ y: 1.56, z: 0.31, spacing: 0.12, eyeScale: 0.85, cheekColor: '#fb923c', withSmile: false });
       }
 
       if (skinId && skinId.endsWith('_galaxy') && !['ninja', 'duck', 'eraser', 'block', 'dual', 'ball', 'stamp'].includes(typeId) && !sculptedSkins.includes(skinId)) {
@@ -3344,25 +3245,6 @@
           const pts = [[0.99, -0.38], [0.93, -0.66], [0.82, -0.86], [0.73, -1.12]].map(([r, y], j) => { const [x, z] = at(a + (j % 2 ? 0.09 : -0.05), radius * r); return new THREE.Vector3(x, y, z); });
           add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 12, 0.028, 5, false), lava);
         }
-      } else if (type === 'candy') {                     // sprinkles and gumdrops
-        const tints = ['#fde047', '#38bdf8', '#a3e635', '#ffffff', '#a78bfa'].map((c) => std(c, { roughness: 0.35 }));
-        for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, [x, z] = at(a, radius * 1.07); add(new THREE.BoxGeometry(0.05, 0.14, 0.05), tints[i % 5], x, -0.14 - (i % 3) * 0.05, z).rotation.set(0, a, (i % 4) * 0.7); }
-        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.4, [x, z] = at(a, radius * 0.86); add(new THREE.SphereGeometry(0.15, 14, 12), tints[i % 5], x, -0.62, z); }
-      } else if (type === 'lava') {                      // molten drips
-        const molten = std('#fb923c', { emissive: '#f97316', emissiveIntensity: 1 });
-        for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, [x, z] = at(a, radius * 1.02), len = 0.2 + (i % 3) * 0.2; add(new THREE.CylinderGeometry(0.035, 0.05, len, 8), molten, x, -0.25 - len / 2, z); add(new THREE.SphereGeometry(0.07, 8, 8), molten, x, -0.25 - len, z); }
-      } else if (type === 'crumble') {                   // cracks and loose stones
-        const crack = std('#4a3626'), loose = std('#a98a68', { flatShading: true });
-        for (let i = 0; i < 9; i++) {
-          const a = i / 9 * Math.PI * 2;
-          const pts = [[1.08, -0.02], [1.09, -0.2], [1.06, -0.36]].map(([r, y], j) => { const [x, z] = at(a + (j % 2 ? 0.1 : 0), radius * r); return new THREE.Vector3(x, y, z); });
-          add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 8, 0.03, 5, false), crack);
-          const [x, z] = at(a + 0.3, radius * (1.1 + (i % 3) * 0.08));
-          add(new THREE.DodecahedronGeometry(0.07 + (i % 3) * 0.03), loose, x, -0.55 - (i % 4) * 0.22, z);
-        }
-      } else if (type === 'bouncy') {                    // springy rings
-        const spring = std('#fde047', { roughness: 0.25, metalness: 0.3 });
-        [[-0.5, 0.98], [-0.78, 0.82], [-1.06, 0.68]].forEach(([y, r]) => { add(new THREE.TorusGeometry(radius * r, 0.07, 8, 48), spring, 0, y, 0).rotation.x = Math.PI / 2; });
       } else {                                           // mini: glowing crystals underneath
         const crystal = std('#c084fc', { emissive: '#7e22ce', emissiveIntensity: 0.7, roughness: 0.15, flatShading: true });
         [[0, 0, -2.1, 0.2], [1.2, 0.45, -1.5, 0.13], [3.6, 0.62, -1.05, 0.12], [5.2, 0.35, -1.75, 0.11]].forEach(([a, r, y, size]) => {
@@ -3407,7 +3289,7 @@
       const g = new THREE.Group();
       g.position.set(x, y, z);
       const radius = isMini ? MINI_MOUND_RADIUS : MOUND_RADIUS;
-      const depth = MOUND_DEPTHS[Math.floor(courseRnd() * MOUND_DEPTHS.length)];
+      const depth = MOUND_DEPTHS[Math.floor(Math.random() * MOUND_DEPTHS.length)];
       const island = buildMoundMesh(hasSpikes ? 'spike' : isRotating ? 'spin' : isMini ? 'mini' : 'grass', radius, depth);
       island.rotation.y = (index * 1.7) % (Math.PI * 2); // so neighbours don't look identical
       g.add(island);
@@ -3431,7 +3313,7 @@
       }
 
       moundGroup.add(g);
-      return { group: g, depth, x, y, z, index, radius, isMini, isRotating, hasSpikes, spikeGroup, spikesUp: false, spikePhase: courseRnd() * Math.PI * 2, rotPhase: courseRnd() * Math.PI * 2 };
+      return { group: g, depth, x, y, z, index, radius, isMini, isRotating, hasSpikes, spikeGroup, spikesUp: false, spikePhase: Math.random() * Math.PI * 2, rotPhase: Math.random() * Math.PI * 2 };
     }
 
     // Countdown shown beneath the next mound only
@@ -3482,7 +3364,7 @@
       oneUpToken = token;
     }
 
-    function buildCourse(lvl) {
+    function buildLevel(lvl) {
       while (moundGroup.children.length > 0) moundGroup.remove(moundGroup.children[0]);
       mounds = [];
       let x = 0, z = 0, y = 0;
@@ -3490,29 +3372,29 @@
 
       const rotCount = lvl >= 2 ? Math.min(8, (lvl - 1) * 2) : 0;
       const rotIndices = new Set();
-      while (rotIndices.size < rotCount) rotIndices.add(2 + Math.floor(courseRnd() * (MOUNDS_PER_LEVEL - 3)));
+      while (rotIndices.size < rotCount) rotIndices.add(2 + Math.floor(Math.random() * (MOUNDS_PER_LEVEL - 3)));
 
       const miniIndices = new Set();
       if (lvl >= 8) {
-        const miniCount = courseRnd() < 0.5 ? 1 : 2;
-        while (miniIndices.size < miniCount) miniIndices.add(2 + Math.floor(courseRnd() * (MOUNDS_PER_LEVEL - 3)));
+        const miniCount = Math.random() < 0.5 ? 1 : 2;
+        while (miniIndices.size < miniCount) miniIndices.add(2 + Math.floor(Math.random() * (MOUNDS_PER_LEVEL - 3)));
       }
 
       const spikeIndices = new Set();
       if (lvl >= 6) {
         const spikeCount = Math.min(5, lvl - 5);
         while (spikeIndices.size < spikeCount) {
-          const idx = 2 + Math.floor(courseRnd() * (MOUNDS_PER_LEVEL - 3));
+          const idx = 2 + Math.floor(Math.random() * (MOUNDS_PER_LEVEL - 3));
           if (!miniIndices.has(idx)) spikeIndices.add(idx);
         }
       }
 
       const baseDist = 4.6 + Math.min(2.2, (lvl - 1) * 0.42);
       for (let i = 1; i <= MOUNDS_PER_LEVEL; i++) {
-        const dirRight = courseRnd() < 0.5;
-        const dist = baseDist + courseRnd() * 2.6;
+        const dirRight = Math.random() < 0.5;
+        const dist = baseDist + Math.random() * 2.6;
         if (dirRight) x += dist; else z -= dist;
-        if (lvl >= 3) y += 0.35 + courseRnd() * 0.55;
+        if (lvl >= 3) y += 0.35 + Math.random() * 0.55;
         mounds.push(createMound(x, z, i, rotIndices.has(i), y, spikeIndices.has(i), miniIndices.has(i)));
       }
       if (mounds.length > 7) {
@@ -3847,12 +3729,29 @@
       card.innerHTML = `
         <div class="myst-stage"><div class="myst-glow"></div><div class="myst-mark">?</div></div>
         <div class="myst-title">? ? ?</div>
-        <div class="myst-sub">Every reward, every Galaxy and any 3 Magma skins</div>
+        <div class="myst-sub">Collect absolutely everything to reveal it</div>
         <div class="myst-bar"><div style="width:${pct}%"></div></div>
         <div class="myst-count"><span>${p.done} / ${p.total} unlocks</span><span>${Math.floor(pct)}%</span></div>`;
       return card;
     }
 
+    const cheatCodeInput = document.getElementById('cheatCodeInput');
+    const cheatCodeBtn = document.getElementById('cheatCodeBtn');
+    const cheatFeedback = document.getElementById('cheatFeedback');
+    function redeemCheatCode() {
+      const code = (cheatCodeInput.value || '').trim(); // case-sensitive
+      if (code === 'BlastOffNow24') {
+        unlimitedLivesBtn.classList.remove('hidden');
+        unlimitedLivesBtn.classList.add('inline-flex');
+        document.getElementById('alwaysBullBtn').classList.remove('hidden');
+        document.getElementById('alwaysBullBtn').classList.add('inline-flex');
+        document.getElementById('testXpBtn').classList.remove('hidden');
+        document.getElementById('testRevealBtn').classList.remove('hidden');
+        cheatFeedback.textContent = '∞ Lives, Always Bullseye and test XP unlocked!';
+        cheatCodeInput.value = '';
+      } else cheatFeedback.textContent = 'Invalid code!';
+    }
+    if (cheatCodeBtn) cheatCodeBtn.addEventListener('click', redeemCheatCode);
     if (storeBackBtn) storeBackBtn.addEventListener('click', () => { storeSkinCharId = null; renderStore(); });
     if (openStoreBtn) openStoreBtn.addEventListener('click', () => { storeSkinCharId = null; renderStore(); storeOverlay.classList.remove('hidden'); });
     if (closeStoreBtn) closeStoreBtn.addEventListener('click', () => { disposeStorePreviews(); storeOverlay.classList.add('hidden'); });
@@ -3893,11 +3792,10 @@
     const trackFor = (id) => track.find(r => r.id === id);
     // A reward from the XP track, or a Galaxy / Magma mastery skin
     // Everything that has to be collected before the ultimate reward appears
-    const MAGMAS_NEEDED = 3;
     function ultimateProgress() {
       const others = CHARACTERS.filter((ch) => ch.id !== 'drop');
-      const have = (key) => others.filter((ch) => unlockedSkinIds.has(`${ch.id}_${key}`)).length;
-      return { done: track.filter(isOwned).length + have('galaxy') + Math.min(MAGMAS_NEEDED, have('magma')), total: track.length + others.length + MAGMAS_NEEDED };
+      const skills = others.flatMap((ch) => MASTERY.map((m) => `${ch.id}_${m.key}`));
+      return { done: track.filter(isOwned).length + skills.filter((id) => unlockedSkinIds.has(id)).length, total: track.length + skills.length };
     }
     const rewardFor = (id) => {
       if (id === 'drop') return { id, charId: 'drop', skinId: null, name: 'The First Drop', ultimate: true };
@@ -4282,15 +4180,14 @@
 
     if (carouselPrev) carouselPrev.addEventListener('click', () => { carouselIndex = (carouselIndex - 1 + carouselItems.length) % carouselItems.length; carouselTargetRot += (Math.PI * 2) / carouselItems.length; updateCarouselUI(); });
     if (carouselNext) carouselNext.addEventListener('click', () => { carouselIndex = (carouselIndex + 1) % carouselItems.length; carouselTargetRot -= (Math.PI * 2) / carouselItems.length; updateCarouselUI(); });
-    if (readyUpBtn) readyUpBtn.addEventListener('click', () => { dailyMode = false; startFromCarousel(); });
-    function startFromCarousel() {
+    if (readyUpBtn) readyUpBtn.addEventListener('click', () => {
       const chosen = carouselItems[carouselIndex]?.char || getActiveCharacters()[0];
       stopDemo();
       setPlayerCharacter(chosen.id);
       carouselRoot.visible = false; carouselOverlay.classList.add('hidden');
       moundGroup.visible = true; player.visible = true; hud.classList.remove('hidden');
       startNewGame();
-    }
+    });
 
     // Virtual Keyboard
     const kbRows = [['A','B','C','D','E','F','G','H','I','J'], ['K','L','M','N','O','P','Q','R','S','T'], ['U','V','W','X','Y','Z','SPACE','DEL','CLR']];
@@ -4404,7 +4301,6 @@
 
     function startNewGame() {
       score = 0; lives = 3; bullseyeStreak = 0; safeStreak = 0;
-      resetRunExtras();
       runStats = { bull: 0, inner: 0, mid: 0, out: 0 };
       runAchIds = new Set(); runAchPts = 0;
       runXp = 0;
@@ -4432,7 +4328,7 @@
         prevPowerTick.classList.remove('hidden');
       }
       const cur = mounds[currentMoundIndex];
-      const dist = jumpDistance(charge);
+      const dist = 1.4 + charge * 9.5;
       jumpStart.copy(player.position);
       jumpEnd.set(cur.x + Math.sin(jumpYaw) * dist, cur.y, cur.z + Math.cos(jumpYaw) * dist);
       const next = mounds[currentMoundIndex + 1];
@@ -4589,7 +4485,6 @@
         checkScoreAchievements();
         sfx.playLand(tier);
         landingFx(player.position, tier);
-        onLanded(landedMound, tier);
         startBounce(landedMound, 1);
         showScorePop(label, color, pendingAchPops.splice(0));
 
@@ -4658,406 +4553,6 @@
     canvas.addEventListener('pointerdown', () => { if (gameState === State.IDLE) beginCharge(); });
     window.addEventListener('pointerup', () => { if (gameState === State.CHARGING) releaseCharge(); });
     window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
-
-    // =========================================================================
-    // EXTRAS: worlds, hazards, power-ups, streak, settings, daily, missions
-    // =========================================================================
-    const store = {
-      get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; } },
-      set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
-    };
-    const inPlay = () => [State.IDLE, State.CHARGING, State.JUMPING, State.JETPACK, State.FALLING].includes(gameState);
-    const byId = (id) => document.getElementById(id);
-
-    // ---- Settings: music, sound effects and vibration ----
-    const SETTINGS_KEY = 'rubber_jump_settings_v1';
-    const settings = { music: true, effects: true, vibrate: true, ...store.get(SETTINGS_KEY, {}) };
-    soundEnabled = settings.effects;
-    const canVibrate = typeof navigator.vibrate === 'function';
-    const buzz = (pattern) => { if (canVibrate && settings.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} } };
-    function renderSettings() {
-      document.querySelectorAll('#settingsPanel button').forEach((b) => {
-        const off = b.dataset.set === 'vibrate' && !canVibrate;
-        b.disabled = off;
-        b.lastElementChild.textContent = off ? 'Not on this device' : settings[b.dataset.set] ? 'ON' : 'OFF';
-      });
-      if (soundToggle) soundToggle.textContent = settings.music || settings.effects ? '🔊' : '🔇';
-    }
-    document.querySelectorAll('#settingsPanel button').forEach((b) => b.addEventListener('click', () => {
-      const key = b.dataset.set;
-      settings[key] = !settings[key];
-      soundEnabled = settings.effects;
-      store.set(SETTINGS_KEY, settings);
-      if (key === 'vibrate') buzz(40);
-      renderSettings();
-    }));
-    if (soundToggle) soundToggle.addEventListener('click', () => { byId('settingsPanel').classList.toggle('hidden'); soundToggle.blur(); });
-    renderSettings();
-
-    // ---- Background music: a light loop whose key changes with each world ----
-    let musicGain = null, musicBeat = 0, musicNext = 0;
-    const MUSIC_KEYS = [0, 4, -3, -7];
-    setInterval(() => {
-      if (!audioCtx || gameState === State.LOADING) return;
-      if (!musicGain) { musicGain = audioCtx.createGain(); musicGain.connect(audioCtx.destination); }
-      musicGain.gain.value = settings.music ? 0.05 : 0;
-      if (!settings.music || audioCtx.state !== 'running') return;
-      const now = audioCtx.currentTime, root = 261.63 * Math.pow(2, MUSIC_KEYS[inPlay() ? worldIndex(level) : 0] / 12);
-      if (musicNext < now) musicNext = now + 0.05;
-      const note = (semi, at, len, type, vol) => {
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type; o.frequency.value = root * Math.pow(2, semi / 12);
-        g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + len);
-        o.connect(g); g.connect(musicGain); o.start(at); o.stop(at + len + 0.02);
-      };
-      const tune = [0, 7, 12, 7, 9, 12, 16, 12, 5, 9, 12, 9, 7, 11, 14, 11], bass = [0, -3, -7, -5];
-      while (musicNext < now + 0.35) {
-        const i = musicBeat % 16;
-        if (i % 4 === 0) note(bass[i / 4] - 12, musicNext, 0.9, 'sine', 1);
-        if (musicBeat % 32 < 24 || i % 2 === 0) note(tune[i], musicNext, 0.24, 'triangle', 0.55);
-        musicBeat++; musicNext += 0.26;
-      }
-    }, 100);
-
-    // ---- Worlds: every three levels is a new place ----
-    const WORLDS = [
-      { name: 'Meadow Isles', mound: null, sky: null },
-      { name: 'Candy Clouds', mound: 'candy', sky: ['#ffc4e1', '#ffe1f1', '#fff3d6'] },
-      { name: 'Lava Peaks', mound: 'lava', sky: ['#5b2338', '#c2553a', '#f6a65a'] },
-      { name: 'Star Reach', mound: 'space', sky: null }
-    ];
-    function worldIndex(lvl) { return Math.floor((lvl - 1) / 3) % WORLDS.length; }
-    Object.assign(MOUND_STYLES, {
-      candy: { lip: '#ff7ac3', lipDark: '#d6338c', soil: ['#f4d29c', '#a86a3d', '#7b4425', '#f4d29c'], trim: '#ffffff' },
-      lava: { lip: '#4b4250', lipDark: '#1f1a24', soil: ['#5a3a3a', '#3d272b', '#2a1b22', '#180f16'], trim: '#fb923c' },
-      space: { lip: '#8b5cf6', lipDark: '#4c1d95', soil: ['#4c4a8f', '#37336f', '#272353', '#181539'], trim: '#67e8f9' },
-      crumble: { lip: '#d6b483', lipDark: '#8a6a45', soil: ['#cdb089', '#a98a68', '#84694f', '#5f4a39'], trim: '#6b4f34' },
-      bouncy: { lip: '#2dd4bf', lipDark: '#0f766e', soil: ['#5eead4', '#2dd4bf', '#14b8a6', '#0f766e'], trim: '#fde047' }
-    });
-    const skyMix = new THREE.Color(), skyNow = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
-    let skyAmount = 0, skyStarted = false;
-    function tintSky(colors, fog, dt) {          // blend the current world's sky over the altitude sky
-      const world = [State.LOADING, State.NAME, State.CAROUSEL].includes(gameState) ? null : WORLDS[worldIndex(level)].sky;
-      const ease = Math.min(1, dt * 1.5);
-      skyAmount += ((world ? 0.85 : 0) - skyAmount) * ease;
-      if (world) skyNow.forEach((c, i) => { if (!skyStarted) c.set(world[i]); else c.lerp(skyMix.set(world[i]), ease); });
-      if (world) skyStarted = true;
-      if (skyAmount < 0.005) return colors;
-      fog.lerp(skyNow[1], skyAmount);
-      return colors.map((rgb, i) => [skyNow[i].r, skyNow[i].g, skyNow[i].b].map((v, k) => lerpNum(rgb[k], v * 255, skyAmount)));
-    }
-
-    // ---- Daily challenge: the same course for everyone on the same day ----
-    let runDay = '';
-    const today = () => new Date().toLocaleDateString('en-CA');
-    function seeded(text) {
-      let a = 2166136261;
-      for (const ch of text) a = Math.imul(a ^ ch.charCodeAt(0), 16777619);
-      return () => {
-        a = (a + 0x6d2b79f5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-    function buildLevel(lvl) {
-      // Seed only the layout: effects and three.js also use Math.random, and would upset the sequence
-      if (dailyMode) courseRnd = seeded(`${runDay}:${lvl}`);
-      try { buildCourse(lvl); decorateCourse(lvl); } finally { courseRnd = () => Math.random(); }
-    }
-    async function dailyBoard(entry) {
-      const KEY = 'rubber_jump_daily_v1';
-      const saved = store.get(KEY, {});
-      let rows = saved.day === runDay ? saved.rows : [];
-      const mine = { name: entry.name, score: entry.score, level: entry.level, charId: entry.charId, skinId: entry.skinId || null, ts: entry.ts };
-      if (!runAssisted) rows.push(mine);
-      rows.sort((a, b) => b.score - a.score);
-      rows = rows.slice(0, 20);
-      store.set(KEY, { day: runDay, rows });
-      if (fbDb && currentUser && !runAssisted) {
-        try {
-          await fbDb.collection('daily_leaderboard').add({ ...mine, day: runDay, uid: currentUser.uid });
-          const snap = await fbDb.collection('daily_leaderboard').where('day', '==', runDay).limit(300).get();
-          const cloud = [];
-          snap.forEach((doc) => cloud.push(doc.data()));
-          if (cloud.length) rows = cloud.sort((a, b) => b.score - a.score).slice(0, 20);
-        } catch (e) {}
-      }
-      return rows.map((row) => ({ ...row, isCurrent: row.ts === entry.ts && row.name === entry.name }));
-    }
-    function showBoardTitle() {
-      const title = byId('leaderboardList').previousElementSibling.firstElementChild;
-      title.textContent = dailyMode ? `📅 Daily Challenge · ${runDay}` : '🏆 Top 20 Leaderboard';
-    }
-
-    // ---- Hazards and the aim power-up ----
-    let aimToken = null, aimJumps = 0, crumbleTime = 0;
-    const aimRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.075, 10, 48), new THREE.MeshBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.95, depthTest: false }));
-    aimRing.rotation.x = Math.PI / 2; aimRing.renderOrder = 20; aimRing.visible = false; scene.add(aimRing);
-
-    function decorateCourse(lvl) {
-      const world = WORLDS[worldIndex(lvl)];
-      const swap = (m, type) => {
-        m.group.remove(m.group.children[0]);
-        const island = buildMoundMesh(type, m.radius, m.depth);
-        island.rotation.y = (m.index * 1.7) % (Math.PI * 2);
-        m.group.add(island);
-        m.island = island;
-      };
-      const plain = mounds.filter((m) => m.index > 1 && m.index < MOUNDS_PER_LEVEL && !m.isRotating && !m.hasSpikes && !m.isMini);
-      const take = () => plain.splice(Math.floor(courseRnd() * plain.length), 1)[0];
-      for (let i = 0; i < (lvl >= 2 ? 2 : 0) && plain.length; i++) { const m = take(); m.bouncy = true; swap(m, 'bouncy'); }
-      for (let i = 0; i < (lvl >= 4 ? 3 : 0) && plain.length; i++) { const m = take(); m.crumble = true; swap(m, 'crumble'); }
-      if (world.mound) mounds.forEach((m) => { if (!m.bouncy && !m.crumble && !m.isRotating && !m.hasSpikes && !m.isMini) swap(m, world.mound); });
-      if (lvl >= 3) mounds.forEach((m) => {
-        if (m.index > 0 && m.index < MOUNDS_PER_LEVEL && !m.bouncy && courseRnd() < 0.3) {
-          m.wind = (courseRnd() < 0.5 ? -1 : 1) * Math.round((0.4 + courseRnd() * 0.5) * 10) / 10;
-        }
-      });
-      aimToken = null;
-      if (mounds.length > 13) {                 // the aim power-up floats between mounds 12 and 13
-        const a = mounds[12], b = mounds[13];
-        aimToken = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: '#22d3ee', emissive: '#0891b2', emissiveIntensity: 0.8, roughness: 0.2 });
-        aimToken.add(new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 10, 32), mat), new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 10, 24), mat), new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), mat));
-        aimToken.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + ONE_UP_HEIGHT, (a.z + b.z) / 2);
-        moundGroup.add(aimToken);
-      }
-    }
-
-    // How far a jump of this charge will travel from the current mound
-    function jumpDistance(power) {
-      const cur = mounds[currentMoundIndex] || {};
-      return Math.max(0.8, (1.4 + power * 9.5) * (cur.bouncy ? 1.3 : 1) + (cur.wind || 0));
-    }
-
-    function crumbleAway() {
-      const m = mounds[currentMoundIndex];
-      if (gameState === State.CHARGING) {
-        sfx.stopCharge(); charge = 0; player.scale.set(1, 1, 1); setPlayerPowerGlow(0);
-        if (powerFill) powerFill.style.height = '0%';
-        if (powerPct) powerPct.textContent = '0%';
-      }
-      crumbleTime = 0;
-      levelLivesLost++;
-      if (!unlimitedLives) lives -= 1;
-      bullseyeStreak = 0; safeStreak = 0;
-      updateLivesUI(); sfx.playFall(); buzz([60, 40, 120]);
-      showScorePop('CRUMBLED! 🪨', '#d6b483');
-      spawnParticles(player.position.clone(), '#a98a68', 26, 5);
-      m.falling = true;
-      fallVel.set(0, 1.5, 0);
-      gameState = State.FALLING;
-    }
-
-    function resetRunExtras() {
-      runAssisted = false; aimJumps = 0; crumbleTime = 0; beaten = false;
-      if (dailyMode) runDay = today();
-    }
-
-    // ---- Daily missions ----
-    const MISSION_KEY = 'rubber_jump_missions_v1';
-    const MISSION_POOL = [
-      { id: 'bull', text: 'Land 10 bullseyes', goal: 10 },
-      { id: 'safe', text: 'Make 30 safe landings', goal: 30 },
-      { id: 'level', text: 'Clear 2 levels', goal: 2 },
-      { id: 'jetpack', text: 'Earn the jetpack', goal: 1 },
-      { id: 'oneup', text: 'Catch a 1UP token', goal: 1 },
-      { id: 'aim', text: 'Catch the aim power-up', goal: 1 },
-      { id: 'score', text: 'Score 400 in one game', goal: 400 },
-      { id: 'as', text: 'Land 6 bullseyes as', goal: 6 }
-    ];
-    const MISSION_XP = 500;
-    let missions = null;
-    function todaysMissions() {
-      if (missions && missions.day === today()) return missions;
-      missions = store.get(MISSION_KEY, null);
-      if (!missions || missions.day !== today()) {
-        const rnd = seeded(`missions:${today()}`), pool = [...MISSION_POOL];
-        const owned = getActiveCharacters().filter((c) => c.id !== 'drop');
-        const list = [0, 1, 2].map(() => {
-          const m = { ...pool.splice(Math.floor(rnd() * pool.length), 1)[0], have: 0, done: false };
-          if (m.id === 'as') { const c = owned[Math.floor(rnd() * owned.length)]; m.char = c.id; m.text = `Land 6 bullseyes as ${c.name}`; }
-          return m;
-        });
-        missions = { day: today(), list };
-        store.set(MISSION_KEY, missions);
-      }
-      return missions;
-    }
-    function missionProgress(id, amount = 1, absolute = false) {
-      const state = todaysMissions();
-      let changed = false;
-      state.list.forEach((m) => {
-        if (m.done || m.id !== id || (m.char && m.char !== selectedCharId)) return;
-        const next = Math.min(m.goal, absolute ? Math.max(m.have, amount) : m.have + amount);
-        if (next === m.have) return;
-        m.have = next; changed = true;
-        if (m.have >= m.goal) {
-          m.done = true;
-          addXp(MISSION_XP);
-          showScorePop(`🎯 Mission done! +${MISSION_XP} XP`, '#fbbf24');
-        }
-      });
-      if (changed) store.set(MISSION_KEY, state);
-    }
-    function onLanded(mound, tier) {
-      missionProgress('safe');
-      if (tier === 'bull') { missionProgress('bull'); missionProgress('as'); }
-      buzz(tier === 'bull' ? [30, 30, 30] : 18);
-      if (aimJumps > 0) aimJumps--;
-      crumbleTime = 0;
-      mounds.forEach((m) => { if (m.crumble && m.index < currentMoundIndex) m.falling = true; });
-      tutorialLandings++;
-    }
-    byId('missionsBtn').addEventListener('click', () => {
-      byId('missionsList').innerHTML = todaysMissions().list.map((m) => `
-        <div class="m ${m.done ? 'done' : ''}">${m.done ? '✅ ' : ''}${escapeHtml(m.text)}
-          <div class="bar"><div style="width:${m.have / m.goal * 100}%"></div></div>
-          <small><span>${m.have} / ${m.goal}</span><span>+${MISSION_XP} XP</span></small>
-        </div>`).join('');
-      byId('missionsOverlay').classList.remove('hidden');
-    });
-    byId('missionsClose').addEventListener('click', () => byId('missionsOverlay').classList.add('hidden'));
-    byId('dailyBtn').addEventListener('click', () => {
-      dailyMode = true;
-      startFromCarousel();
-      showScorePop('📅 DAILY CHALLENGE', '#38bdf8');
-    });
-
-    // ---- Beat my score ----
-    const params = new URLSearchParams(location.search);
-    const rival = {
-      score: Math.min(1000000, parseInt(params.get('beat'), 10) || 0),
-      name: (params.get('by') || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 10) || 'A FRIEND',
-      day: /^\d{4}-\d\d-\d\d$/.test(params.get('day') || '') ? params.get('day') : ''
-    };
-    let beaten = false;
-    const challengeBtn = document.createElement('button');
-    challengeBtn.id = 'challengeBtn'; challengeBtn.type = 'button';
-    challengeBtn.className = 'game-btn w-full mb-2 bg-sky-500 text-white font-bold text-base py-2.5 rounded-2xl shadow border-b-4 border-sky-700';
-    const playAgainRow = byId('playAgainBtn').parentElement;
-    playAgainRow.parentElement.insertBefore(challengeBtn, playAgainRow);
-    challengeBtn.addEventListener('click', async () => {
-      const url = new URL(location.href);
-      url.search = new URLSearchParams({ beat: score, by: playerName, ...(dailyMode ? { day: runDay } : {}) }).toString();
-      url.hash = '';
-      const text = `I scored ${score} on Rubber Jump${dailyMode ? " in today's Daily Challenge" : ''}. Beat that!`;
-      try {
-        if (navigator.share) await navigator.share({ title: 'Rubber Jump', text, url: url.href });
-        else { await navigator.clipboard.writeText(`${text} ${url.href}`); challengeBtn.textContent = '✅ Link copied: paste it to a friend'; }
-      } catch (e) {
-        if (e && e.name !== 'AbortError') window.prompt('Copy this link and send it to a friend', url.href);
-      }
-    });
-
-    // ---- First game tutorial ----
-    const TUTORIAL_KEY = 'rubber_jump_tutorial_done';
-    let tutorialDone = !!store.get(TUTORIAL_KEY, false), tutorialLandings = 0;
-    function tutorialText() {
-      if (tutorialDone || !inPlay()) return '';
-      if (gameState === State.CHARGING) return '💪 Watch the power meter fill, then let go to jump!';
-      if (tutorialLandings === 0) return '👆 Press and HOLD the screen (or Space) to charge your jump';
-      if (tutorialLandings === 1) return '📏 The black line on the meter is your last jump. Use it to aim the next one';
-      if (tutorialLandings === 2) return '🎯 Hit the centre 5 times in a row for a JETPACK!';
-      tutorialDone = true; store.set(TUTORIAL_KEY, true);
-      return '';
-    }
-
-    // ---- Once per frame ----
-    let lastState = null, lastStreak = 0, lastOneUp = false;
-    function setText(el, text) {
-      el.classList.toggle('hidden', !text);
-      if (text && el.textContent !== text) el.textContent = text;
-    }
-    function extrasTick(dt, time) {
-      const playing = inPlay();
-      if (playing && (unlimitedLives || alwaysBull)) runAssisted = true;
-      byId('sideButtons').classList.toggle('hidden', gameState !== State.CAROUSEL);
-      if (!playing) byId('settingsPanel').classList.add('hidden');
-
-      // streak meter: five lights, with a rising note for each one
-      const streak = gameState === State.JETPACK ? 5 : bullseyeStreak;
-      const meter = byId('streakMeter');
-      meter.classList.toggle('hidden', !playing);
-      if (streak !== lastStreak) {
-        meter.querySelectorAll('i').forEach((dot, i) => dot.classList.toggle('on', i < streak));
-        meter.classList.toggle('full', streak >= 5);
-        if (streak > lastStreak && streak < 5 && soundEnabled) {
-          ensureAudio();
-          const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'square'; o.frequency.setValueAtTime(440 * Math.pow(2, streak * 3 / 12), t);
-          g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-          o.connect(g); g.connect(audioCtx.destination); o.start(t + 0.12); o.stop(t + 0.4);
-        }
-        lastStreak = streak;
-      }
-
-      if (gameState !== lastState) {
-        if (gameState === State.FALLING) buzz([60, 40, 120]);
-        if (gameState === State.JETPACK) { missionProgress('jetpack'); buzz([80, 60, 80, 60, 200]); }
-        if (gameState === State.LEVEL_COMPLETE) missionProgress('level');
-        if (gameState === State.IDLE && [State.LEVEL_COMPLETE, State.CAROUSEL, State.GAME_OVER].includes(lastState) && level % 3 === 1) {
-          if (level > 1) showScorePop(`🗺️ ${WORLDS[worldIndex(level)].name}`, '#ffffff');
-        }
-        if (gameState === State.GAME_OVER) { challengeBtn.textContent = '📨 Challenge a friend'; challengeBtn.classList.toggle('hidden', runAssisted || score <= 0); }
-        lastState = gameState;
-      }
-
-      const caught = !!(oneUpToken && oneUpToken.userData.collected);
-      if (caught && !lastOneUp) missionProgress('oneup');
-      lastOneUp = caught;
-      if (playing && score > 0) missionProgress('score', score, true);
-
-      if (aimToken && aimToken.visible) {
-        aimToken.rotation.y += dt * 2;
-        if (gameState === State.JUMPING && player.position.clone().add(new THREE.Vector3(0, 0.9, 0)).distanceTo(aimToken.position) < 1.85) {
-          aimToken.visible = false; aimJumps = 4;       // this jump plus the next three
-          sfx.play1Up(); missionProgress('aim');
-          showScorePop('🎯 AIM GUIDE! 3 jumps', '#22d3ee');
-        }
-      }
-      aimRing.visible = aimJumps > 0 && gameState === State.CHARGING;
-      if (aimRing.visible) {
-        const cur = mounds[currentMoundIndex], next = mounds[currentMoundIndex + 1] || cur, d = jumpDistance(charge);
-        aimRing.position.set(cur.x + Math.sin(jumpYaw) * d, next.y + 0.25, cur.z + Math.cos(jumpYaw) * d);
-      }
-
-      const here = playing ? mounds[currentMoundIndex] : null;
-      const resting = gameState === State.IDLE || gameState === State.CHARGING;
-      if (here && here.crumble && resting && !here.falling) {
-        crumbleTime += dt;
-        here.group.position.x = here.x + Math.sin(time * 45) * 0.012 * crumbleTime;
-        if (crumbleTime > 5) crumbleAway();
-      }
-      mounds.forEach((m) => { if (m.falling) m.group.position.y -= dt * 9; });
-      if (gameState === State.IDLE && here && here.falling) {       // it comes back after you respawn
-        here.falling = false; here.group.position.set(here.x, here.y, here.z); crumbleTime = 0;
-      }
-
-      const notes = [];
-      if (here && resting) {
-        if (here.crumble) notes.push(`🪨 Crumbling! Jump within ${Math.max(0, Math.ceil(5 - crumbleTime))}s`);
-        if (here.bouncy) notes.push('🟢 Bouncy: you will jump further');
-        if (here.wind) notes.push(here.wind > 0 ? `💨 Tailwind: further by ${here.wind}` : `💨 Headwind: shorter by ${-here.wind}`);
-      }
-      if (playing && aimJumps > 0) notes.push(`🎯 Aim × ${Math.min(3, aimJumps)}`);
-      setText(byId('hazardChip'), notes.join('  ·  '));
-
-      if (rival.score && playing && !beaten && score > rival.score && !runAssisted) {
-        beaten = true;
-        showScorePop(`🏆 You beat ${rival.name}!`, '#4ade80');
-      }
-      const showRival = rival.score && !beaten && (playing || gameState === State.CAROUSEL);
-      setText(byId('targetChip'), showRival && playing ? `🏁 Beat ${rival.name}: ${rival.score}` : '');
-      setText(byId('tutorialCard'), tutorialText());
-      if (rival.score && gameState === State.CAROUSEL && !rival.announced) {
-        rival.announced = true;
-        showScorePop(`🏁 ${rival.name} scored ${rival.score}. Beat it!${rival.day === today() ? ' Tap 📅 Daily' : ''}`, '#38bdf8');
-      }
-    }
-
-    ['unlimitedLivesBtn', 'alwaysBullBtn', 'testXpBtn', 'testRevealBtn'].forEach((id) => document.getElementById(id)?.remove());
 
     // =========================================================================
     // LOADING SCREEN: "Rubbers Assemble" 3D sequence
@@ -5571,7 +5066,6 @@
       }
 
       updateBounce(dt);
-      extrasTick(dt, t);
       const flying = gameState === State.JUMPING;
       if (flying && selectedCharId === 'drop') dropTrail(player.position, dt);
       updateFx(dt);
@@ -5593,6 +5087,27 @@
     setPlayerCharacter(selectedCharId);
     buildLevel(1);
     requestAnimationFrame(animate);
+  </script>
+  <script>
+  /* Full screen on phones and tablets: the first tap hides the browser's address bar.
+     If a player swipes out of full screen, it is left alone until they start another game. */
+  (() => {
+    const page = document.documentElement;
+    if (!document.fullscreenEnabled || !page.requestFullscreen) return;   // iPhones do not offer this to web pages
+    const startsAGame = '#loadStartBtn, #readyUpBtn, #playAgainBtn, #nextLevelBtn';
+    let wanted = true;
+    document.addEventListener('click', (e) => {
+      const touch = e.pointerType ? e.pointerType === 'touch' : matchMedia('(pointer: coarse)').matches;
+      if (!touch || document.fullscreenElement || !e.target.closest) return;
+      // Google opens a window of its own and needs this tap to itself. Go full screen on the tap after it.
+      if (e.target.closest('#googleSignInBtn')) { wanted = true; return; }
+      if (e.target.closest('input, textarea')) return;
+      if (!wanted && !e.target.closest(startsAGame)) return;
+      page.requestFullscreen({ navigationUI: 'hide' }).then(() => { wanted = false; }, () => {});
+    }, true);
+    // some phones settle on the new size a moment late
+    document.addEventListener('fullscreenchange', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 250));
+  })();
   </script>
 </body>
 </html>
