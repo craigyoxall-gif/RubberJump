@@ -1527,7 +1527,7 @@
     // ---- the world ----
     const boardId = (mode, day) => mode === 'daily' ? `daily-${day}` : mode;
     const worldRef = (mode, day) => mode === 'classic' ? fbDb.collection('leaderboard') : fbDb.collection('boards').doc(boardId(mode, day)).collection('scores');
-    const worldAsks = {};
+    const worldAsks = {}; let worldShut = false;             // true when the database rules turned us away
     function keepTop(id, rows, at) {
       const all = readJson(TOPS_KEY, {});
       Object.keys(all).forEach((k) => { if (k.startsWith('daily-') && k !== id && id.startsWith('daily-')) delete all[k]; });
@@ -1541,7 +1541,7 @@
         const snap = await within(ask, 8000), rows = [];
         snap.forEach((doc) => { const d = doc.data(); rows.push({ uid: d.uid || '', name: d.name, score: d.score, level: d.level || 1, charId: d.charId, skinId: d.skinId || null, ts: d.ts || 0 }); });
         if (!(snap.metadata && snap.metadata.fromCache)) { keepTop(id, rows, Date.now()); return { rows }; }
-      } catch (e) { console.warn('World scores not loaded:', e.code || e); }
+      } catch (e) { worldShut = e.code === 'permission-denied'; console.warn('World scores not loaded:', e.code || e); }
       return kept ? { rows: listOf(kept.rows), old: true } : null;
     }
     async function postWorld(mode, entry, day) {             // sends the score if it belongs, and returns the world top 10
@@ -1610,9 +1610,12 @@
         if (w === 'local') list = localTop(m, day);
         else {
           note('Loading scores…');
-          const got = await worldTop(m, day);
+          let got = await worldTop(m, day);
+          if (got && !got.old && m !== 'classic') {          // catch up a score that could not be sent when it was made
+            const own = localTop(m, day).find((x) => x.name === playerName && x.ts); if (own) got = await postWorld(m, own, day);
+          }
           if (mine !== ticket) return;                       // another button was pressed while this was loading
-          if (!got) { note("Couldn't load the world scores. Check your connection and try again."); return; }
+          if (!got) { note(worldShut ? "World scores aren't switched on for this mode yet." : "Couldn't load the world scores. Check your connection and try again."); return; }
           if (got.old) sub.textContent = 'No connection, so these are the last scores seen';
           const me = (currentUser || guestUser || {}).uid;
           list = got.rows.map((r) => ({ ...r, isCurrent: !!me && r.uid === me }));
