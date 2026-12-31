@@ -247,11 +247,19 @@
     <button type="button" id="dailyBtn" class="game-btn">📅<span>Daily</span></button>
     <button type="button" id="missionsBtn" class="game-btn">🎯<span>Missions</span></button>
   </div>
-  <div id="missionsOverlay" class="hidden" role="dialog" aria-modal="true">
+  <div id="missionsOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="skTitle">
     <div class="end sheet">
-      <div class="end-head"><div class="t"><h2>Today's missions</h2><p>New ones every day, in Classic and Daily</p></div><button id="missionsClose" type="button" class="sh-x" style="margin:0;padding:0;border:0;background:rgba(255,255,255,.14)" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div class="end-body"><div id="missionsList"></div></div>
+      <div class="end-head"><div class="t"><h2 id="skTitle">Today's challenges</h2><p id="skRule"></p></div><button id="missionsClose" type="button" class="sh-x" style="margin:0;padding:0;border:0;background:rgba(255,255,255,.14)" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="end-body">
+        <div id="skTop"><canvas id="skStage" aria-label="A mystery character under a cover"></canvas>
+          <div id="skSide"><div class="sk-big"><span id="skFlame"></span><b id="skNum">0</b></div><strong id="skWord"></strong><p id="skTip" role="status"></p></div>
+          <div id="skWon" hidden><b>The Drip is yours!</b><button id="skPlay" type="button">Play as The Drip</button></div>
+          <div id="skDays" aria-hidden="true"></div></div>
+        <div class="sk-row"><b id="skName"></b><span id="skCount"></span><span id="skLeft"></span></div>
+        <div id="missionsList"></div>
+      </div>
     </div>
+  </div>
   </div>
 
   <!-- End game confirmation -->
@@ -521,6 +529,7 @@
         <span id="mnFace"></span>
         <span class="mn-who"><div><span id="carouselPlayerName"></span><span class="mn-xp"><span id="carouselXp">0</span> XP</span></div><div class="mn-bar"><div id="mnXpFill" style="width:0"></div></div><div id="mnNext"></div></span>
       </button>
+      <button id="mnStreak" type="button"></button>
       <button id="mnGear" type="button" aria-label="Sound settings"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500l5 4v-13l-5 4zM16 9a4.200 4.200 0 0 1 0 6M18.600 6.300a8 8 0 0 1 0 11.400"/></svg></button>
     </header>
     <section id="mnStage">
@@ -550,7 +559,7 @@
     <nav id="mnNav" aria-label="Menu">
       <button id="openStoreBtn" type="button"><svg viewBox="0 0 24 24"><path d="M8.500 3.500 3 6.500l2 4.500 2-.900V20.500h10V10.100l2 .900 2-4.500-5.500-3c-.600 1.700-1.900 2.600-3.500 2.600s-2.900-.900-3.500-2.600z"/></svg>Locker</button>
       <button id="openPackBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button>
-      <button id="mnMissions" type="button"><svg viewBox="0 0 24 24"><rect x="4.500" y="4.500" width="15" height="16.500" rx="3"/><path d="M9 3h6v3.500H9zM8.500 13.200l2.300 2.300 4.700-4.800"/></svg>Missions<span id="mnMissionDot" class="mn-dot"></span></button>
+      <button id="mnMissions" type="button"><svg viewBox="0 0 24 24"><rect x="4.500" y="4.500" width="15" height="16.500" rx="3"/><path d="M9 3h6v3.500H9zM8.500 13.200l2.300 2.300 4.700-4.800"/></svg>Challenges<span id="mnMissionDot" class="mn-dot"></span></button>
       <button id="openBoardBtn" type="button"><svg viewBox="0 0 24 24"><path d="M7.500 4h9v6a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.200c0 3.300 1.300 5 3.700 5.400M16.500 5.500h3.300c0 3.300-1.300 5-3.700 5.400M12 14.500V18M8 20.500h8"/></svg>Ranks</button>
     </nav>
     <div id="mnHidden"><button id="readyUpBtn" type="button"></button><button id="spiralBtn" type="button"><small id="spiralBtnSub"></small></button><button id="heistBtn" type="button"><small id="heistBtnSub"></small></button></div>
@@ -607,16 +616,16 @@
 
   <!-- Ultimate reward: full screen reveal -->
   <style>
-    #mysteryCard { border-radius:1rem; padding:.75rem; display:flex; flex-direction:column; align-items:center; gap:.5rem; text-align:center;
+    :is(#mysteryCard, #coveredCard) { border-radius:1rem; padding:.75rem; display:flex; flex-direction:column; align-items:center; gap:.5rem; text-align:center;
       background:linear-gradient(160deg,#1e1b4b,#0b0a1f); border:2px solid #a78bfa; box-shadow:0 0 18px rgba(167,139,250,.55); }
-    #mysteryCard .myst-stage { position:relative; width:100%; height:110px; display:flex; align-items:center; justify-content:center; }
-    #mysteryCard .myst-glow { position:absolute; width:96px; height:96px; border-radius:50%; background:radial-gradient(circle,#000 42%,rgba(167,139,250,.85) 52%,transparent 72%); animation:mystPulse 2.4s ease-in-out infinite; }
-    #mysteryCard .myst-mark { position:relative; font-size:3rem; font-weight:700; color:#c4b5fd; text-shadow:0 0 14px #a78bfa; }
-    #mysteryCard .myst-title { color:#fde68a; font-weight:700; letter-spacing:.3em; }
-    #mysteryCard .myst-sub { color:#c7d2fe; font-size:11px; font-weight:600; }
-    #mysteryCard .myst-bar { width:100%; height:10px; border-radius:99px; background:#000; overflow:hidden; margin-top:auto; }
-    #mysteryCard .myst-bar div { height:100%; background:linear-gradient(90deg,#8b5cf6,#ec4899,#facc15); }
-    #mysteryCard .myst-count { width:100%; display:flex; justify-content:space-between; color:#e0e7ff; font-size:11px; font-weight:700; }
+    :is(#mysteryCard, #coveredCard) .myst-stage { position:relative; width:100%; height:110px; display:flex; align-items:center; justify-content:center; }
+    :is(#mysteryCard, #coveredCard) .myst-glow { position:absolute; width:96px; height:96px; border-radius:50%; background:radial-gradient(circle,#000 42%,rgba(167,139,250,.85) 52%,transparent 72%); animation:mystPulse 2.4s ease-in-out infinite; }
+    :is(#mysteryCard, #coveredCard) .myst-mark { position:relative; font-size:3rem; font-weight:700; color:#c4b5fd; text-shadow:0 0 14px #a78bfa; }
+    :is(#mysteryCard, #coveredCard) .myst-title { color:#fde68a; font-weight:700; letter-spacing:.3em; }
+    :is(#mysteryCard, #coveredCard) .myst-sub { color:#c7d2fe; font-size:11px; font-weight:600; }
+    :is(#mysteryCard, #coveredCard) .myst-bar { width:100%; height:10px; border-radius:99px; background:#000; overflow:hidden; margin-top:auto; }
+    :is(#mysteryCard, #coveredCard) .myst-bar div { height:100%; background:linear-gradient(90deg,#8b5cf6,#ec4899,#facc15); }
+    :is(#mysteryCard, #coveredCard) .myst-count { width:100%; display:flex; justify-content:space-between; color:#e0e7ff; font-size:11px; font-weight:700; }
     @keyframes mystPulse { 50% { transform:scale(1.14); opacity:.75; } }
 
     #ultimateOverlay { position:fixed; inset:0; z-index:70; overflow:hidden; background:radial-gradient(circle at 50% 45%,#2b2170 0%,#0d0a2a 55%,#03030c 100%); color:#fff; text-align:center; }
@@ -840,7 +849,7 @@
     .lk { display:flex; flex-direction:column; align-items:stretch; gap:7px; padding:8px 10px 11px; border-radius:18px; background:#f4f5fb; border:2px solid transparent; text-align:center; color:#1b1f3b; transition:border-color .15s; } button.lk:hover { border-color:#cfcaf8; } .lk.on { background:#eeecff; border-color:#5b4be1; } .lk-pic { height:96px; } .lk-pic img { width:100%; height:100%; object-fit:contain; } .lk.lock .lk-pic { filter:saturate(.35); opacity:.6; }
     .lk b { font-size:14.5px; line-height:1.15; } .lk small { display:block; font-size:12px; font-weight:500; color:#6b7291; line-height:1.25; margin-top:2px; } .lk .bg-slate-800 { background:#dfe2ef !important; height:6px !important; } .lk .text-slate-600 { color:#6b7291 !important; font-size:11px !important; font-weight:600; } .lk .meters { display:grid; gap:5px; } .lk-tag { margin-top:auto; font-size:12.5px; font-weight:700; color:#5b4be1; } .lk.lock .lk-tag { color:#6b7291; }
     .lk-btn { margin-top:auto; min-height:38px; border-radius:12px; font-size:13.5px; font-weight:700; background:#10b981; color:#fff; box-shadow:0 3px 0 #047857; } .lk-btn:disabled { background:#e6e8f2; color:#6b7291; box-shadow:none; } .lk.on .lk-btn:disabled { background:#5b4be1; color:#fff; }
-    #mysteryCard { border:0 !important; border-radius:18px !important; background:#1b1f3b !important; box-shadow:none !important; }
+    :is(#mysteryCard, #coveredCard) { border:0 !important; border-radius:18px !important; background:#1b1f3b !important; box-shadow:none !important; }
     /* xp progress */
     #trackTotal { display:block; font-size:32px; font-weight:800; line-height:1.05; color:#fff; font-variant-numeric:tabular-nums; } #trackScroll { overflow-x:auto; margin:0 -14px; padding:4px 14px 8px; }
     .tk { width:124px; height:160px; box-sizing:border-box; padding:8px 7px; border-radius:18px; display:flex; flex-direction:column; align-items:center; text-align:center; background:#f4f5fb; border:2px solid transparent; } .tk img { width:100%; height:88px; object-fit:contain; } .tk b { font-size:12px; font-weight:700; line-height:1.15; color:#1b1f3b; } .tk span { margin-top:auto; font-size:11.5px; font-weight:700; color:#6b7291; } .tk.own span { color:#059669; } .tk.no img { filter:saturate(.35); opacity:.6; } .tk.big { background:#fff7e0; } .tk.next { background:#eeecff; border-color:#5b4be1; } .tk.next span { color:#5b4be1; } .tk-dot { width:22px; height:22px; margin-top:9px; box-sizing:border-box; border-radius:50%; border:4px solid #fff; background:#c3c8dc; box-shadow:0 0 0 1px #dfe2ef; position:relative; } .tk-dot.hit { background:#fbbf24; } .tk-xp { margin-top:4px; font-size:12px; font-weight:700; color:#6b7291; }
@@ -859,6 +868,20 @@
     #whoNote { grid-column:1 / -1; margin:0; padding:9px 12px; border-radius:14px; background:#eeecff; color:#3b2fb0; font-size:13.5px; font-weight:600; line-height:1.35; text-align:center; } #whoNote[hidden] { display:none; }
     .kb #rcRoom, .kb #nameOverlay { top:var(--kt) !important; bottom:auto !important; height:var(--kh); padding:8px 12px !important; } .kb :is(#rcRoom, #nameOverlay) .end { max-height:calc(var(--kh) - 16px); animation:none; } .kb :is(#rcRoom, #nameOverlay) .end-body { overflow-y:auto; } .kb #virtualKeyboard { display:none; }
     .kb-low :is(#rcRoom, #nameOverlay) .end-head, .kb-low :is(#rcMake, .rc-or, #rcFlags, #googleSignInBtn, #userChip, #whoNote) { display:none !important; } .kb-low #nameOverlay .end-body { display:block; } .kb-low #nameOverlay .nm-row { width:100%; }
+    /* daily challenges and the streak */
+    #missionsOverlay > .end { max-height:calc(100dvh - 24px) !important; display:flex !important; flex-direction:column; } #missionsOverlay .end-body { overflow-y:auto; padding:0 0 14px !important; display:block !important; } #missionsOverlay .end-head p { color:#aab0d0; }
+    #skTop { position:relative; background:radial-gradient(circle at 70% 42%, #5a3fc0 0%, #2f2a78 42%, #1b1f3b 78%); color:#fff; overflow:hidden; } #skStage { position:absolute; left:0; top:0; width:100%; height:200px; display:block; } #skSide { position:relative; width:46%; min-height:184px; box-sizing:border-box; padding:10px 0 4px 18px; display:flex; flex-direction:column; justify-content:center; pointer-events:none; }
+    .sk-big { display:flex; align-items:center; gap:4px; margin-left:-7px; } .sk-big b { font-size:66px; font-weight:800; line-height:.95; letter-spacing:-.03em; font-variant-numeric:tabular-nums; } #skFlame svg { width:58px; height:58px; display:block; } #skWord { font-size:16px; font-weight:800; } #skTip { margin-top:6px !important; font-size:13px !important; font-weight:600; line-height:1.32; color:#c9cdf0 !important; } #skTip b { color:#fff; }
+    .fl.on { filter:drop-shadow(0 0 10px rgba(255,130,40,.55)); } .fl.lit { animation:flick 1.5s ease-in-out infinite; transform-origin:50% 95%; } .fl.lit .fc { animation:flick .9s ease-in-out infinite reverse; transform-origin:50% 90%; } @keyframes flick { 0%,100% { transform:scale(1,1) skewX(0); } 30% { transform:scale(.96,1.06) skewX(-2deg); } 65% { transform:scale(1.03,.97) skewX(2deg); } }
+    #skDays { position:relative; display:grid; grid-template-columns:repeat(7,1fr); gap:7px 6px; padding:8px 16px 16px; } #skDays[hidden] { display:none; } #skDays span { position:relative; height:34px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.10); color:#aeb4dc; font-size:13.5px; font-weight:800; } #skDays svg { width:18px; height:18px; stroke-width:3.4; } #skDays .cl { width:26px; height:26px; } #skDays .on { background:linear-gradient(180deg,#ffb52e,#ff6a1f); color:#fff; box-shadow:0 2px 0 #b93a06; } #skDays .next { background:rgba(255,255,255,.18); color:#fff; box-shadow:inset 0 0 0 2px #ffb52e; } #skDays .fin:not(.on) { background:rgba(252,211,77,.20); box-shadow:inset 0 0 0 2px rgba(252,211,77,.65); } #skDays .stamp { animation:stamp .6s .35s cubic-bezier(.2,1.6,.4,1) both; } @keyframes stamp { from { transform:scale(2.6) rotate(-18deg); opacity:0; } to { transform:none; opacity:1; } }
+    #skWon { position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:rgba(16,19,42,.72); animation:endIn .35s ease-out; } #skWon[hidden] { display:none; } #skWon b { font-size:16px; font-weight:800; } #skPlay { min-height:44px; padding:0 16px; border-radius:14px; background:#10b981; color:#fff; font-size:14.5px; font-weight:800; box-shadow:0 3px 0 #047857; }
+    .sk-row { display:flex; align-items:baseline; gap:8px; padding:11px 18px 8px; font-size:13px; font-weight:700; color:#6b7291; } .sk-row b { font-size:16px; font-weight:800; color:#1b1f3b; } .sk-row #skCount { flex:1; } #missionsList { padding:0 12px; display:grid !important; grid-template-columns:1fr !important; gap:7px !important; } #missionsList .ms { padding:8px 12px; gap:11px; align-items:center; flex-direction:row; } #missionsList .ms b { display:block; font-size:14.5px; line-height:1.25; } #missionsList .ms small { display:flex; align-items:center; gap:9px; margin-top:3px; } #missionsList .ms em { flex:none; min-width:58px; font-style:normal; font-weight:700; } #missionsList .ms .xb-bar { flex:1; margin:0; } #missionsList .ms small > span { flex:none; min-width:58px; text-align:right; } .m-d em { color:#0369a1; } .m-c em { color:#047857; } .m-s em { color:#7c3aed; } .m-a em { color:#b45309; }
+    button.ms { width:100%; text-align:left; border:0; color:inherit; font:inherit; cursor:pointer; } button.ms:active { transform:scale(.985); } .ms.m-d > i { background:#e0f2fe; color:#0369a1; } .ms.m-c > i { background:#dcfce7; color:#047857; } .ms.m-s > i { background:#f3e8ff; color:#7c3aed; } .ms.m-a > i { background:#fef3c7; color:#b45309; } .ms.done > i { background:#10b981 !important; color:#fff !important; }
+    #mnTop { position:relative; } #mnStreak { position:absolute; left:12px; top:calc(100% + 8px); display:flex; align-items:center; gap:7px; min-height:44px; padding:3px 12px 3px 7px; border-radius:99px; background:rgba(27,31,59,.82); color:#fff; text-align:left; } #mnStreak .fl { width:30px; height:30px; } #mnStreak .cl { width:27px; height:27px; margin-left:3px; } #mnStreak b { display:block; font-size:17px; font-weight:800; line-height:1; } #mnStreak i { font-style:normal; font-size:12px; font-weight:700; color:#c7cbe6; } #mnStreak small { display:block; margin-top:2px; font-size:10.5px; font-weight:600; color:#c7cbe6; }
+    @media (min-width:900px) and (min-height:501px) { #mnStreak { left:24px; } }
+    @media (max-height:700px) and (orientation:portrait) { #skSide { min-height:150px; } #skStage { height:166px; } .sk-big b { font-size:54px; } #skFlame svg { width:48px; height:48px; } #skDays span { height:29px; } #skDays { padding-bottom:12px; gap:5px; } #missionsList .ms { padding:6px 11px; } #missionsList { gap:6px !important; } }
+    @media (orientation:landscape) and (max-height:500px) { #missionsOverlay > .end { max-width:780px !important; } #missionsOverlay .end-body { display:grid !important; grid-template-columns:330px minmax(0,1fr); grid-template-rows:auto 1fr; padding:0 !important; } #skTop { grid-row:1 / 3; } #skSide { min-height:150px; } #skStage { height:168px; } .sk-big b { font-size:48px; } #skFlame svg { width:44px; height:44px; } #skDays span { height:27px; } #skDays { gap:5px; padding:6px 12px 10px; } #missionsList { padding-bottom:12px; } .sk-row { padding:10px 14px 6px; } #missionsList .ms { padding:5px 12px; } #missionsList { gap:5px !important; } #mnStreak { position:static; margin-right:auto; min-height:40px; } #mnStreak .cl, #mnStreak small, #mnStreak i { display:none; } }
+    .myst-tarp { position:relative; z-index:1; } .myst-tarp svg { width:92px; height:92px; } #coveredCard .myst-glow { width:116px; height:116px; background:radial-gradient(circle,rgba(167,139,250,.75) 0%,rgba(124,58,237,.28) 45%,transparent 70%); } #coveredCard { width:100%; font:inherit; cursor:pointer; }
     /* are you sure? and sound */
     #localOverlay > div { border:0 !important; border-radius:28px !important; padding:22px 18px 18px !important; } #localOverlay h2 { color:#1b1f3b !important; font-weight:800 !important; } #localOverlay p { color:#6b7291 !important; font-size:14.5px !important; } #localOverlay button { border:0 !important; min-height:50px; } #localYes { background:#f0f1f8 !important; color:#1b1f3b !important; } #localNo { background:#10b981 !important; box-shadow:0 4px 0 #047857; }
     #settingsPanel { right:12px !important; top:66px !important; padding:8px !important; border:0 !important; border-radius:20px !important; box-shadow:0 16px 36px rgba(16,19,42,.34) !important; width:232px !important; } #settingsPanel button { align-items:center; padding:10px 12px !important; font-size:14px !important; color:#1b1f3b !important; border-radius:14px !important; } #settingsPanel button > span:last-child { color:#6b7291; font-weight:700; font-size:12.5px; } #settingsPanel button[data-on="1"] > span:last-child { padding:2px 10px; border-radius:99px; background:#e9faf3; color:#047857; }
@@ -1002,7 +1025,7 @@
     // ---- Whose progress is this? Every Google account, and the guest, has their own on this device. Swaps happen here, before anything is read ----
     const whose = (() => {
       const OWNER = 'rubber_jump_owner_v1', NEXT = 'rubber_jump_owner_next', GUEST = 'guest', shelf = (id) => `rubber_jump_profile:${id}`;
-      const KEYS = ['char', 'best', 'best_meta', 'achievements', 'xp', 'char_xp', 'pending_reveals', 'unlocked_chars', 'unlocked_skins', 'equipped_skins', 'swaps', 'pack1_seen', 'spiral_best', 'missions', 'heist', 'versus'].map((k) => `rubber_jump_${k}_v1`);
+      const KEYS = ['char', 'best', 'best_meta', 'achievements', 'xp', 'char_xp', 'pending_reveals', 'unlocked_chars', 'unlocked_skins', 'equipped_skins', 'swaps', 'pack1_seen', 'spiral_best', 'missions', 'heist', 'versus', 'streak'].map((k) => `rubber_jump_${k}_v1`);
       const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { return false; } }, drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
       const to = get(NEXT), was = get(OWNER);
       if (to) {
@@ -1049,7 +1072,7 @@
       { key: 'trail',  name: 'Power Trail',    icon: '⚡', need: 50000,  fill: 'linear-gradient(90deg,#7c3aed,#e879f9,#fbbf24)', gear: true },
       { key: 'splash', name: 'Hero Landing',   icon: '💥', need: 100000, fill: 'linear-gradient(90deg,#f97316,#fde047,#7dd3fc,#a855f7)', gear: true }
     ];
-    const masteryFor = (charId) => charId === 'drop' ? DROP_GEAR : MASTERY;
+    const masteryFor = (charId) => charId === 'drop' ? DROP_GEAR : charId === 'drip' ? [] : MASTERY;
     const dropHas = (key) => heroPass || (charXp.drop || 0) >= DROP_GEAR.find((g) => g.key === key).need;
     const CHAR_XP_KEY = 'rubber_jump_char_xp_v1';
     let charXp = {};
@@ -1062,6 +1085,7 @@
     const stageOpen = (charId, m) => masteryFor(charId).slice(0, masteryFor(charId).indexOf(m)).every((p) => skinOwned(`${charId}_${p.key}`));
     const openStages = (charId) => masteryFor(charId).filter((m) => stageOpen(charId, m));
     function masteryMeter(charId, m, compact = false) {
+      if (!m) return '';
       const done = skinOwned(`${charId}_${m.key}`);
       // each stage starts from empty once the one before it is earned
       const list = masteryFor(charId), at = list.indexOf(m), from = at > 0 ? list[at - 1].need : 0;
@@ -1099,9 +1123,10 @@
       equippedSkins = JSON.parse(localStorage.getItem(EQUIPPED_SKINS_KEY) || '{}') || {};
     } catch (e) { equippedSkins = {}; }
 
-    let heroPass = false;
-    { const t = new URLSearchParams(location.search).get('max') || ''; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); heroPass = 4294967296 * (2097151 & b) + (a >>> 0) === 8723938074338120 && !unlockedCharIds.has('drop'); if (heroPass) unlockedCharIds.add('drop'); }
-    const earnedChars = () => [...unlockedCharIds].filter((id) => !(heroPass && id === 'drop')), publicChar = () => heroPass && selectedCharId === 'drop' ? 'duck' : selectedCharId;       // scoreboards don't give him away
+    let heroPass = false, passOk = false;
+    { const t = new URLSearchParams(location.search).get('max') || ''; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); passOk = 4294967296 * (2097151 & b) + (a >>> 0) === 8723938074338120; heroPass = passOk && !unlockedCharIds.has('drop'); if (heroPass) unlockedCharIds.add('drop'); }
+    let dripPass = passOk && !unlockedCharIds.has('drip'); if (dripPass) unlockedCharIds.add('drip');
+    const earnedChars = () => [...unlockedCharIds].filter((id) => !(heroPass && id === 'drop') && !(dripPass && id === 'drip')), publicChar = () => (heroPass && selectedCharId === 'drop') || (dripPass && selectedCharId === 'drip') ? 'duck' : selectedCharId;       // scoreboards don't give him away
     function saveUnlockedChars() {
       const list = earnedChars();
       try { localStorage.setItem(UNLOCKED_KEY, JSON.stringify(list)); } catch (e) {}
@@ -1161,6 +1186,7 @@
     let pendingAchPops = [];
 
     // TEMPORARY: the ultimate character has been free at times while being playtested
+    const oneOff = (id) => id === 'drop' || id === 'drip';                    // the two special unlocks: no skins, no swaps, not part of the XP trail
     const CHARACTERS = [
       { id: 'duck',     name: 'Rubber Duck',    desc: 'Squeaky classic bouncer',      color: '#facc15', cost: 0,   inStore: false, icon: '🦆' },
       { id: 'eraser',   name: 'Classic Eraser', desc: 'Tapered coral-pink rubber',    color: '#f27873', cost: 0,   inStore: false, icon: '🩹' },
@@ -1177,6 +1203,7 @@
       { id: 'tyre',     name: 'Rubber Tyre',    desc: 'Rolling tread warrior',        color: '#334155', cost: 100, inStore: true,  icon: '🛞' },
       { id: 'chicken',  name: 'Rubber Chicken', desc: 'Squawky goofy legend',         color: '#fde047', cost: 100, inStore: true,  icon: '🐔' },
       // The ultimate reward: only for collecting every other unlock
+      { id: 'drip',     name: 'The Drip', desc: 'Earned with a 14-day streak', color: '#35c8ff', cost: 0,  inStore: true,  icon: '💧' },
       { id: 'drop',     name: 'Max Flex', desc: 'Changes form every 10 seconds', color: '#a855f7', cost: 0,   inStore: true,  icon: '💪' }
     ];
 
@@ -1214,7 +1241,7 @@
       { id: 'chick_party',   charId: 'chicken',  name: 'Party Chicken',  desc: 'Hot-pink disco squawker',     color: '#ec4899', cost: 30, icon: '🎉' }
     ];
 
-    CHARACTERS.filter((ch) => ch.id !== 'drop').forEach((ch) => {
+    CHARACTERS.filter((ch) => !oneOff(ch.id)).forEach((ch) => {
       SKINS.push({
         id: `${ch.id}_galaxy`, charId: ch.id, name: 'Galaxy', desc: 'Cosmic nebula',
         color: '#6d28d9', cost: 0, codeOnly: true, isGalaxy: true, icon: '🌌'
@@ -1271,7 +1298,7 @@
       let o = raw; try { if (typeof raw === 'string') o = JSON.parse(raw); } catch (e) { o = null; }
       const map = {}, used = new Set();
       if (o && o.map && typeof o.map === 'object') Object.entries(o.map).forEach(([slot, id]) => {
-        if (slot === 'drop' || !CHARACTERS.some((c) => c.id === slot) || !isPackOne(id) || used.has(id)) return;
+        if (oneOff(slot) || !CHARACTERS.some((c) => c.id === slot) || !isPackOne(id) || used.has(id)) return;
         used.add(id); map[slot] = id;
       });
       return { at: o && typeof o.at === 'number' ? o.at : 0, map };
@@ -1343,7 +1370,7 @@
     let gameState = State.LOADING;
     let playerName = 'PLAYER';
     let selectedCharId = localStorage.getItem(CHAR_KEY) || 'duck';
-    if (heroPass) selectedCharId = 'drop'; else if (selectedCharId === 'drop' && !unlockedCharIds.has('drop')) selectedCharId = 'duck';
+    if (heroPass && selectedCharId !== 'drip') selectedCharId = 'drop'; else if (oneOff(selectedCharId) && !unlockedCharIds.has(selectedCharId)) selectedCharId = 'duck';
     selectedCharId = fixSelected(selectedCharId);
 
     let score = 0;
@@ -1621,9 +1648,9 @@
             localStorage.setItem(BEST_KEY, String(bestScore));
             renderBestWidget();
           }
-          mergeSwaps(data); flags.merge(data);
+          mergeSwaps(data); flags.merge(data); daily5.merge(data);
           if (!inPlay()) selectedCharId = fixSelected(selectedCharId);
-          if (data.charId && findChar(data.charId) && !inPlay() && !heroPass && (data.charId !== 'drop' || unlockedCharIds.has('drop'))) {
+          if (data.charId && findChar(data.charId) && !inPlay() && !heroPass && (!oneOff(data.charId) || unlockedCharIds.has(data.charId) || (data.unlockedCharIds || []).includes(data.charId))) {
             selectedCharId = fixSelected(data.charId);
             localStorage.setItem(CHAR_KEY, selectedCharId);
           }
@@ -1635,7 +1662,7 @@
             try { localStorage.setItem(ACH_KEY, JSON.stringify([...allTimeAchIds])); } catch (e) {}
           }
           if (Array.isArray(data.unlockedCharIds)) {
-            if (data.unlockedCharIds.includes('drop')) heroPass = false;
+            if (data.unlockedCharIds.includes('drop')) heroPass = false; if (data.unlockedCharIds.includes('drip')) dripPass = false;
             data.unlockedCharIds.forEach(id => unlockedCharIds.add(id));
             saveUnlockedChars();
           }
@@ -2348,7 +2375,7 @@
       color, emissive: new THREE.Color(color).multiplyScalar(0.22), specular: '#ffffff', shininess: 140, transparent: true, opacity, depthWrite: false
     });
     const HERO_TINTS = [['#7c3aed', '#a855f7', '#fbbf24', '#ec4899', '#fde68a'], ['#ff7a1a', '#fbbf24', '#ef4444', '#fff27a', '#7f1d1d'], ['#7dd3fc', '#e0f7ff', '#38bdf8', '#ffffff', '#0ea5e9'], ['#fde047', '#ffffff', '#fbbf24', '#7df9ff', '#facc15'], ['#e2e8f0', '#ffffff', '#93c5fd', '#64748b', '#cbd5e1'], ['#e879f9', '#22d3ee', '#a78bfa', '#ffffff', '#ec4899']];
-    const heroTints = () => { const f = player.userData.faces; return HERO_TINTS[(f && f.state && f.state.form) || 0]; };
+    const heroTints = () => { if (demo ? demo.item.char.id === 'drip' : selectedCharId === 'drip') return ['#35c8ff', '#ff5fb0', '#a96bff', '#ffffff', '#ffb627']; const f = player.userData.faces; return HERO_TINTS[(f && f.state && f.state.form) || 0]; };
     const WATER_TINTS = HERO_TINTS[0];
 
     // One flying droplet: tail trails behind the direction of travel, then gravity takes it
@@ -2466,7 +2493,7 @@
     }
     function landingFx(pos, tier = 'mid', charId = selectedCharId) {
       if (charId === 'drop') heroSlam(pos, tier);
-      (LANDING_EFFECTS[charId === 'drop' && dropHas('splash') ? 'splat' : landingEffectId] || LANDING_EFFECTS.classic)(pos, tier);
+      (LANDING_EFFECTS[charId === 'drip' || (charId === 'drop' && dropHas('splash')) ? 'splat' : landingEffectId] || LANDING_EFFECTS.classic)(pos, tier);
     }
 
     // Springy bounce for the mound and character after touchdown (in game)
@@ -3002,6 +3029,74 @@
       faces.setForm = (i) => { st.form = i % HERO_FORMS.length; st.next = -1; st.change = 0; st.clock = 0; shared.fa.value = st.form; shared.fb.value = -1; look(st.form); Object.assign(size, P0, HERO_FORMS[st.form].shape); dress(st.form, 1); faces.tint = HERO_FORMS[st.form].tint; faces.form = HERO_FORMS[st.form].n; };
       faces.state = st; look(0); dress(0, 1); step(0);
       return { pivot, faces };
+    }
+
+    // ---- The First Drop: liquid rainbow rubber with a crown of golden droplets ----
+    const DROP_STOPS = ['#ffb627', '#ff5fb0', '#a96bff', '#35c8ff', '#6ff0c8', '#ffb627'].map((c) => new THREE.Color(c));
+    const dropColour = (t) => {
+      t = (((t % 1) + 1) % 1) * (DROP_STOPS.length - 1);
+      const i = Math.min(Math.floor(t), DROP_STOPS.length - 2);
+      return DROP_STOPS[i].clone().lerp(DROP_STOPS[i + 1], t - i);
+    };
+
+    function buildFirstDrop(pivot) {
+      const paint = (geo, fn) => {
+        const p = geo.attributes.position, c = [];
+        for (let i = 0; i < p.count; i++) { const q = fn(p.getX(i), p.getY(i), p.getZ(i)); c.push(q.r, q.g, q.b); }
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+        return geo;
+      };
+      const teardrop = (rad, h, curl) => {
+        const pts = [];
+        for (let i = 0; i <= 48; i++) {
+          const a = Math.PI - (i / 48) * Math.PI;
+          pts.push(new THREE.Vector2(Math.max(0.001, rad * Math.sin(a) * Math.pow(Math.sin(a / 2), 1.5)), h / 2 * Math.cos(a)));
+        }
+        const geo = new THREE.LatheGeometry(pts, 48), p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) { const t = Math.max(0, p.getY(i) / (h / 2) - 0.25) / 0.75; p.setX(i, p.getX(i) + curl * t * t * t); }
+        geo.computeVertexNormals();
+        return geo;
+      };
+      const wet = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 110, specular: '#ffffff', emissive: '#2a1048' });
+      const gold = new THREE.MeshPhongMaterial({ color: '#ffc22e', shininess: 90, specular: '#fff6c8', emissive: '#7a4a00' });
+      const add = (geo, mat, x, y, z, parent = pivot) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+
+      const body = add(paint(teardrop(0.7, 1.6, 0.24), (x, y, z) => dropColour(y * 0.47 + Math.atan2(x, z) * 0.16 + Math.sin(x * 4.5 + y * 3.5) * 0.09 + 0.33)), wet, 0, 0.82, 0);
+
+      const crown = new THREE.Group(); pivot.add(crown);
+      [[-0.45, 1.66, 0.09], [-0.25, 1.85, 0.11], [0, 1.95, 0.14], [0.28, 1.89, 0.11], [0.5, 1.72, 0.09]].forEach(([x, y, r]) => {
+        add(teardrop(r * 0.95, r * 2.2, 0), gold, x, y, 0.08, crown).rotation.z = -x * 0.7;
+      });
+
+      const ribbon = (rad, y0, y1, turn, phase, thick, hue) => {
+        const pts = [];
+        for (let i = 0; i <= 40; i++) {
+          const t = i / 40, a = phase + t * turn, r = rad * (1 - 0.18 * t);
+          pts.push(new THREE.Vector3(Math.sin(a) * r, y0 + (y1 - y0) * t, Math.cos(a) * r));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts), geo = new THREE.TubeGeometry(curve, 80, thick, 8, false);
+        const p = geo.attributes.position, uv = geo.attributes.uv;
+        for (let i = 0; i < p.count; i++) {              // taper both ends
+          const t = uv.getX(i), c = curve.getPointAt(t), k = Math.pow(Math.sin(Math.PI * Math.min(0.98, t * 0.9 + 0.06)), 0.8);
+          p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, c.y + (p.getY(i) - c.y) * k, c.z + (p.getZ(i) - c.z) * k);
+        }
+        geo.computeVertexNormals();
+        return add(paint(geo, (x, y) => dropColour(hue + y * 0.7)), wet, 0, 0, 0);
+      };
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0.4, map: printTexture(128, 128, (x) => {
+        const g = x.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, 'rgba(255,240,255,1)'); g.addColorStop(0.5, 'rgba(214,170,255,0.5)'); g.addColorStop(1, 'rgba(170,140,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      }) }));
+      halo.scale.set(2.1, 2.3, 1); halo.position.set(0, 0.85, -0.05); halo.renderOrder = -1; pivot.add(halo);
+      const ribbons = [ribbon(0.92, 0.18, 1.5, 4.3, 1.25, 0.036, 0.05), ribbon(0.84, 0.14, 0.42, 5.6, -0.6, 0.024, 0.5)];
+
+      ribbons[0].userData.poke = halo.userData.poke = true;
+      body.onBeforeRender = () => {                       // gentle life: bobbing crown, turning ribbons
+        const t = performance.now() * 0.001;
+        crown.position.y = Math.sin(t * 2.2) * 0.04;
+        ribbons[0].rotation.y = Math.sin(t * 0.9) * 0.35;
+        ribbons[1].rotation.y = -t * 0.8;
+        const k = 0.5 + Math.sin(t * 1.8) * 0.5; wet.emissive.setRGB(0.2 + k * 0.12, 0.07 + k * 0.05, 0.32 + k * 0.16); halo.material.opacity = 0.3 + k * 0.25;
+      };
     }
 
     // ==== Characters with moving parts and changing expressions ====
@@ -4110,7 +4205,10 @@
         return { pivot, height, faces };
       }
 
-      if ((!skinId && ['duck', 'eraser', 'block', 'dual', 'ball', 'stamp', 'tyre', 'football', 'bball', 'bottle'].includes(typeId)) || sculptedSkins.includes(skinId)) {
+      if (typeId === 'drip') {
+        buildFirstDrop(pivot);
+        addCartoonFace({ y: 0.6, z: 0.5, spacing: 0.17, eyeScale: 1.15, smileRadius: 0.095, cheekColor: '#ff7ab6' });
+      } else if ((!skinId && ['duck', 'eraser', 'block', 'dual', 'ball', 'stamp', 'tyre', 'football', 'bball', 'bottle'].includes(typeId)) || sculptedSkins.includes(skinId)) {
         // Sculpted looks for the six free starters and their skins
         const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, ...o });
         const shiny = (color, emissive, k = 0.3, o = {}) => std(color, { emissive, emissiveIntensity: k, roughness: 0.2, ...o });
@@ -5127,14 +5225,14 @@
       }
 
       if (!faces.rig && movers.length) {
-        const soft = new THREE.Group(), give = { ball: 1.7, drop: 1.4, football: 0.9, bball: 1, duck: 0.9, bottle: 0.8, eraser: 0.8, block: 0.65, dual: 0.6, stamp: 0.6 }[typeId] || 0.6;
+        const soft = new THREE.Group(), give = { ball: 1.7, drip: 1.4, football: 0.9, bball: 1, duck: 0.9, bottle: 0.8, eraser: 0.8, block: 0.65, dual: 0.6, stamp: 0.6 }[typeId] || 0.6;
         while (pivot.children.length) soft.add(pivot.children[0]);
         pivot.add(soft);
         rigDriver(faces, (dt, mood, st) => {
           for (const m of movers) m(dt, mood, st);
           const q = st.wob * give; soft.scale.set(1 - q * 0.5, 1 + q, 1 - q * 0.5);
           soft.position.y = mood === 'cheer' ? Math.abs(Math.sin(st.t * 11)) * 0.08 : 0;
-          soft.rotation.z = typeId === 'drop' ? Math.sin(st.t * 2.4) * 0.03 : 0;
+          soft.rotation.z = typeId === 'drip' ? Math.sin(st.t * 2.4) * 0.03 : 0;
         });
       }
 
@@ -5968,6 +6066,7 @@
         storeBackBar.classList.add('hidden');
         CHARACTERS.forEach((slot) => {
           const ch = findChar(wornIn(slot.id)), owned = slotUnlocked(slot.id), skins = SKINS.filter((s) => s.charId === ch.id), got = skins.filter((s) => skinOwned(s.id)).length;
+          if (ch.id === 'drip' && !owned) { storeGrid.appendChild(coveredCard()); return; }
           if (ch.id === 'drop' && !owned) { storeGrid.appendChild(mysteryCard()); return; }
           const card = document.createElement(skins.length ? 'button' : 'div');
           card.className = `lk ${owned ? '' : 'lock'}`; if (skins.length) { card.type = 'button'; card.onclick = () => { storeSkinCharId = ch.id; renderStore(); }; }
@@ -5993,6 +6092,12 @@
     }
 
     // Shadow card: there is clearly something to earn, but not what it is
+    function coveredCard() {
+      const n = Math.min(14, daily5.streak()), card = document.createElement('button'); card.type = 'button'; card.className = 'myst'; card.id = 'coveredCard';
+      card.innerHTML = `<div class="myst-stage"><div class="myst-glow"></div><div class="myst-tarp">${daily5.cloth}</div></div><div class="myst-title">? ? ?</div><div class="myst-sub">Finish all five challenges, 14 days in a row</div><div class="myst-bar"><div style="width:${n / 14 * 100}%"></div></div><div class="myst-count"><span>Day ${n} of 14</span></div>`;
+      card.onclick = () => { closeStoreBtn.click(); daily5.open(); }; return card;
+    }
+
     function mysteryCard() {
       const p = ultimateProgress(), pct = p.done / p.total * 100;
       const card = document.createElement('div');
@@ -6048,7 +6153,7 @@
     // Everything that has to be collected before the ultimate reward appears
     const MAGMAS_NEEDED = 3;
     function ultimateProgress() {
-      const others = CHARACTERS.filter((ch) => ch.id !== 'drop');
+      const others = CHARACTERS.filter((ch) => !oneOff(ch.id));
       const have = (key) => others.filter((ch) => unlockedSkinIds.has(`${ch.id}_${key}`)).length;
       return { done: track.filter(isOwned).length + have('galaxy') + Math.min(MAGMAS_NEEDED, have('magma')), total: track.length + others.length + MAGMAS_NEEDED };
     }
@@ -6415,7 +6520,7 @@
     // =========================================================================
     // Put a newcomer in an original's place (or bring the original back with packId null)
     function applySwap(slot, packId) {
-      if (slot === 'drop' || !CHARACTERS.some((c) => c.id === slot) || (packId && !isPackOne(packId))) return;
+      if (oneOff(slot) || !CHARACTERS.some((c) => c.id === slot) || (packId && !isPackOne(packId))) return;
       const playing = slotOf(selectedCharId), was = wornIn(slot), look = getEquippedSkinId(was);
       const map = { ...swapState.map };
       if (packId) Object.keys(map).forEach((k) => { if (map[k] === packId) delete map[k]; });
@@ -6532,7 +6637,7 @@
       function choose() {
         view = 'choose'; root.dataset.view = view; const c = hero();
         title.textContent = `Who makes way for ${c.name}?`; sub.textContent = 'Their skins and progress carry over, and you can swap back any time';
-        body.innerHTML = `<div class="pk-grid">${CHARACTERS.filter((q) => q.id !== 'drop').map((q) => { const w = findChar(wornIn(q.id)); return `<button type="button" data-slot="${q.id}" class="${slotUnlocked(q.id) ? '' : 'locked'}">${img(w.id, getEquippedSkinId(w.id))}<b>${w.name}</b>${carryLine(q.id)}</button>`; }).join('')}</div>
+        body.innerHTML = `<div class="pk-grid">${CHARACTERS.filter((q) => !oneOff(q.id)).map((q) => { const w = findChar(wornIn(q.id)); return `<button type="button" data-slot="${q.id}" class="${slotUnlocked(q.id) ? '' : 'locked'}">${img(w.id, getEquippedSkinId(w.id))}<b>${w.name}</b>${carryLine(q.id)}</button>`; }).join('')}</div>
           <div class="pk-btns"><button type="button" class="game-btn pk-grey" data-do="explore">Back</button></div>`;
         body.scrollTop = 0;
       }
@@ -7280,69 +7385,172 @@
       if (dailyMode) runDay = today();
     }
 
-    // ---- Daily missions ----
-    const MISSION_KEY = 'rubber_jump_missions_v1';
-    const MISSION_POOL = [
-      { id: 'bull', text: 'Land 10 bullseyes', goal: 10 },
-      { id: 'safe', text: 'Make 30 safe landings', goal: 30 },
-      { id: 'level', text: 'Clear 2 levels', goal: 2 },
-      { id: 'jetpack', text: 'Earn the jetpack', goal: 1 },
-      { id: 'oneup', text: 'Catch a 1UP token', goal: 1 },
-      { id: 'aim', text: 'Catch the aim power-up', goal: 1 },
-      { id: 'score', text: 'Score 400 in one game', goal: 400 },
-      { id: 'as', text: 'Land 6 bullseyes as', goal: 6 }
+    // ---- Today's challenges: five a day, always at least one each in Daily, Classic and Spiral. A fortnight of sets, then round again ----
+    // [mode, what, how many, starter character]   modes: d Daily, c Classic, s Spiral, a any of the three
+    const CHALLENGE_DAYS = [
+      ['Warm-up', ['d', 'land', 20], ['c', 'level', 2], ['s', 'land', 30], ['a', 'bull', 12], ['c', 'clean', 10]],
+      ['Bullseye day', ['d', 'bull', 5], ['c', 'bull', 10], ['s', 'bull', 6], ['a', 'row', 2], ['a', 'inner', 30]],
+      ['Head for heights', ['d', 'level', 1], ['c', 'land', 30], ['s', 'reach', 20], ['s', 'gold', 3], ['a', 'bull', 12]],
+      ['Steady feet', ['d', 'clean', 10], ['c', 'clean', 15], ['s', 'clean', 10], ['a', 'land', 80], ['c', 'inner', 12]],
+      ['Points mean prizes', ['d', 'score', 250], ['c', 'score', 400], ['s', 'land', 35], ['a', 'bull', 14], ['s', 'inner', 12]],
+      ['Swap shop', ['d', 'bull', 4, 'duck'], ['c', 'bull', 6, 'stamp'], ['s', 'land', 20, 'ball'], ['a', 'inner', 30], ['a', 'land', 80]],
+      ['Long haul', ['d', 'level', 2], ['c', 'level', 2], ['s', 'land', 45], ['a', 'land', 110], ['a', 'row', 2]],
+      ['Danger zone', ['d', 'land', 30], ['c', 'clean', 12], ['s', 'hazard', 10], ['s', 'reach', 25], ['a', 'bull', 12]],
+      ['Sharp shooter', ['d', 'inner', 12], ['c', 'inner', 20], ['s', 'bull', 8], ['a', 'bull', 18], ['a', 'row', 3]],
+      ['Pencil case', ['d', 'land', 20, 'eraser'], ['c', 'bull', 6, 'block'], ['s', 'land', 20, 'dual'], ['c', 'level', 2], ['a', 'inner', 30]],
+      ['Going for gold', ['d', 'bull', 6], ['c', 'score', 450], ['s', 'gold', 4], ['s', 'land', 40], ['a', 'clean', 15]],
+      ['On a roll', ['d', 'row', 2], ['c', 'row', 2], ['s', 'clean', 12], ['a', 'land', 90], ['a', 'bull', 15]],
+      ['Tower and mounds', ['d', 'score', 300], ['c', 'land', 40], ['s', 'reach', 25], ['s', 'hazard', 12], ['a', 'inner', 35]],
+      ['The big finish', ['d', 'level', 2], ['c', 'bull', 12], ['s', 'reach', 30], ['a', 'row', 3], ['a', 'land', 100]]
     ];
-    const MISSION_XP = 500;
-    let missions = null;
-    function todaysMissions() {
-      if (missions && missions.day === today()) return missions;
-      missions = store.get(MISSION_KEY, null);
-      if (!missions || missions.day !== today()) {
-        const rnd = seeded(`missions:${today()}`), pool = [...MISSION_POOL];
-        const owned = getActiveCharacters().filter((c) => c.id !== 'drop');
-        const list = [0, 1, 2].map(() => {
-          const m = { ...pool.splice(Math.floor(rnd() * pool.length), 1)[0], have: 0, done: false };
-          if (m.id === 'as') { const c = owned[Math.floor(rnd() * owned.length)]; m.char = slotOf(c.id); m.text = `Land 6 bullseyes as ${c.name}`; }
-          return m;
-        });
-        missions = { day: today(), list };
-        store.set(MISSION_KEY, missions);
+    const CHALLENGE_WORDS = {
+      land: (n) => `Make ${n} safe landings`, bull: (n) => `Hit ${n} bullseyes`, inner: (n) => `Land ${n} inners or better`, level: (n) => n === 1 ? 'Clear a level' : `Clear ${n} levels`, row: (n) => `Hit ${n} bullseyes in a row`,
+      clean: (n) => `Land ${n} in a row without falling`, score: (n) => `Score ${n} in one game`, reach: (n) => `Climb to step ${n} in one go`, gold: (n) => `Land on ${n} golden steps`, hazard: (n) => `Land on ${n} hazard steps`
+    }, CHALLENGE_BEST = ['row', 'clean', 'score', 'reach'];                                       // these keep your best try; the rest add up
+    // ---- What's under the cover? A little stage of its own: the cloth lifts a touch more with every day of the streak ----
+    const tarp = (() => {
+      let g = null; const smooth = (q) => { const x = Math.max(0, Math.min(1, q)); return x * x * (3 - 2 * x); };
+      const RU = 56, RV = 34, PROF = [[0, 2.14], [0.2, 2.11], [0.42, 1.98], [0.56, 1.76], [0.65, 1.45], [0.73, 1.08], [0.82, 0.68], [0.92, 0.30], [1.03, 0.05], [1.2, 0.025]];
+      const prof = (v) => { const x = v * (PROF.length - 1), i = Math.min(PROF.length - 2, Math.floor(x)), f = x - i; return [PROF[i][0] + (PROF[i + 1][0] - PROF[i][0]) * f, PROF[i][1] + (PROF[i + 1][1] - PROF[i][1]) * f]; };
+      function clothMap() { return printTexture(1024, 512, (x) => {
+        const q = x.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, '#9b5cff'); q.addColorStop(1, '#6d28d9'); x.fillStyle = q; x.fillRect(0, 0, 1024, 512);
+        x.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 0; i < 16; i++) for (let j = 0; j < 7; j++) { const a = i * 64 + (j % 2) * 32 + 16, b = 90 + j * 58; x.beginPath(); for (let k = 0; k < 10; k++) { const t = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 3.6 : 8; x.lineTo(a + Math.cos(t) * r, b + Math.sin(t) * r); } x.fill(); }
+        x.fillStyle = '#fbbf24'; x.fillRect(0, 484, 1024, 28); x.fillStyle = '#fde68a'; x.fillRect(0, 478, 1024, 5);
+        x.font = '800 230px Fredoka, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 16; x.strokeStyle = '#4c1d95'; x.save(); x.translate(256, 272); x.strokeText('?', 0, 0); x.fillStyle = '#fcd34d'; x.fillText('?', 0, 0); x.restore();
+      }); }
+      function build() {
+        const cv = byId('skStage'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 40); sc.add(new THREE.HemisphereLight('#ffffff', '#5b4be1', 0.75)); const key = new THREE.DirectionalLight('#fff3d6', 0.95); key.position.set(3, 7, 6); sc.add(key); const rim = new THREE.DirectionalLight('#7dd3fc', 0.5); rim.position.set(-5, 3, -4); sc.add(rim);
+        const put = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; sc.add(m); return m; };
+        put(new THREE.CylinderGeometry(1.34, 1.46, 0.26, 56), new THREE.MeshStandardMaterial({ color: '#2b3163', roughness: 0.35 }), -0.13); const band = put(new THREE.TorusGeometry(1.35, 0.045, 10, 64), new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#b45309', emissiveIntensity: 0.5, roughness: 0.25 }), 0); band.rotation.x = Math.PI / 2;
+        const glowMap = printTexture(128, 128, (x) => { const q = x.createRadialGradient(64, 64, 4, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.4, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); });
+        const sprite = (c, o) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending })); sc.add(s); return s; };
+        const back = sprite('#a78bfa', 0.55); back.position.set(0, 1.2, -1.3); back.scale.set(5, 4.6, 1);
+        const pool = put(new THREE.CircleGeometry(1.28, 48), new THREE.MeshBasicMaterial({ map: glowMap, color: '#ffe08a', transparent: true, opacity: 0, depthWrite: false }), 0.012); pool.rotation.x = -Math.PI / 2;
+        const geo = new THREE.PlaneGeometry(1, 1, RU, RV), mat = new THREE.MeshPhongMaterial({ map: clothMap(), side: THREE.DoubleSide, shininess: 46, specular: '#8d6bd6', transparent: true }), cloth = new THREE.Mesh(geo, mat); cloth.frustumCulled = false; sc.add(cloth);
+        const star = createRubberCharacter('drip'), poke = []; sc.add(star.pivot); star.pivot.traverse((o) => { if (o.userData.poke) poke.push(o); });
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: '#fcd34d', roughness: 0.5 })); sc.add(cord);
+        const motes = Array.from({ length: 16 }, (_, i) => { const s = sprite(['#fde68a', '#f5b8ff', '#7dd3fc'][i % 3], 0.8); s.userData = { a: i * 2.4, y: (i * 0.37) % 1, r: 1.25 + (i * 0.53) % 0.7 }; s.scale.setScalar(0.07 + (i % 3) * 0.03); return s; });
+        const rays = new THREE.Group(); for (let i = 0; i < 12; i++) { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(-0.28, 4); s.lineTo(0.28, 4); const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: ['#fde68a', '#f9a8d4', '#7dd3fc'][i % 3], transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.rotation.z = i / 12 * Math.PI * 2; rays.add(m); } rays.position.set(0, 1, -1); sc.add(rays);
+        const bits = Array.from({ length: 46 }, (_, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13), new THREE.MeshBasicMaterial({ color: ['#fbbf24', '#ff5fb0', '#a96bff', '#35c8ff', '#6ff0c8'][i % 5], side: THREE.DoubleSide, transparent: true })); m.visible = false; const a = i * 2.399, u = 1.1 + (i * 0.61) % 1.7; m.userData = { x: Math.cos(a) * u, z: Math.sin(a) * u * 0.6, up: 3 + (i * 0.37) % 2.6 }; sc.add(m); return m; });
+        return { poke, r, sc, cam, cloth, geo, mat, star, back, pool, cord, motes, rays, bits, t: 0, off: -1, frame: 0, last: 0, said: false };
       }
-      return missions;
-    }
-    function missionProgress(id, amount = 1, absolute = false) {
-      if (spiral.on || heist.on) return;
-      const state = todaysMissions();
-      let changed = false;
-      state.list.forEach((m) => {
-        if (m.done || m.id !== id || (m.char && m.char !== slotOf(selectedCharId))) return;
-        const next = Math.min(m.goal, absolute ? Math.max(m.have, amount) : m.have + amount);
-        if (next === m.have) return;
-        m.have = next; changed = true;
-        if (m.have >= m.goal) {
-          m.done = true;
-          addXp(MISSION_XP);
-          showScorePop(`🎯 Mission done! +${MISSION_XP} XP`, '#fbbf24');
-        }
+      // the cloth: draped over whatever is there, falling in folds, with one corner on a cord
+      function drape(t, lift, fly) {
+        const p = g.geo.attributes.position, stir = Math.pow(Math.max(0, Math.sin(t * 0.9)), 14); let n = 0;                // every few seconds something moves under there
+        for (let j = 0; j <= RV; j++) { const v = j / RV, [r0, y0] = prof(v), low = smooth((v - 0.28) / 0.6); for (let i = 0; i <= RU; i++, n++) {
+          const a = i / RU * Math.PI * 2 - Math.PI / 2, s = Math.sin(a), c = Math.cos(a), f = Math.sin(a * 9 + 0.6) * 0.62 + Math.sin(a * 5 - 1.1) * 0.38; let r = r0 * (1 + low * 0.10 * f) + low * 0.02 * Math.sin(t * 1.7 + a * 3), y = y0;
+          const x0 = r * s, z0 = r * c; if (v < 0.55) [[-0.45, 1.88, 0.09], [-0.24, 2.09, 0.10], [0.02, 2.23, 0.13], [0.28, 2.13, 0.10], [0.5, 1.92, 0.09]].forEach(([bx, by, br]) => { const d = ((x0 - bx) ** 2 + (z0 - 0.06) ** 2) / (br * br * 2.6); y = Math.max(y, y + (by - y) * Math.exp(-d) * 0.8); });
+          const near = Math.pow(Math.max(0, Math.cos(a - 0.62)), 3.2), up = lift * near * smooth((v - 0.52) / 0.48); y += up; r += up * 0.42; r *= 1 + stir * 0.05 * Math.sin(t * 16 + v * 5) * (1 - v); y += stir * 0.03 * Math.sin(t * 19 + a * 2) * (1 - v);
+          let x = r * s, z = r * c; if (fly > 0) { const k = fly * fly, w = Math.sin(v * 7 - t * 13 + a) * 0.16 * Math.min(1, fly * 3); y += fly * 1.6 + k * 3.4 - (v) * fly * 0.5 + w; x = x * (1 - fly * 0.35) + k * 2.6 + w; z = z * (1 - fly * 0.35) + fly * 0.5; }
+          p.setXYZ(n, x, y, z);
+        } }
+        p.needsUpdate = true; g.geo.computeVertexNormals(); const N = g.geo.attributes.normal; for (let j = 0; j <= RV; j++) { const a = j * (RU + 1), b = a + RU, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); }
+      }
+      function draw(now) {
+        if (!g) return; g.frame = requestAnimationFrame(draw); const dt = Math.min(0.05, (now - g.last) / 1000 || 0); g.last = now; paint(dt);
+      }
+      function paint(dt) {
+        g.t += dt; const cv = g.r.domElement, w = cv.clientWidth, h = cv.clientHeight; if (w && (g.w !== w || g.h !== h)) { g.w = w; g.h = h; g.r.setSize(w, h, false); g.cam.aspect = w / h; g.cam.setViewOffset(w, h, -w * 0.2, 0, w, h); }
+        const t = g.t, open = g.open, burst = g.burst; if (burst) g.off = t - 1.5; const fly = open ? 1 : burst ? Math.max(0, Math.min(1, g.off / 1.05)) : 0, k = Math.min(1, g.days / 14), shown = open || (burst && g.off > 0);
+        const strain = burst && g.off < 0 ? smooth(t / 1.5) : 0, lift = 0.06 + k * 0.52 + 0.035 * Math.sin(t * 1.4) * (0.4 + k) + strain * 0.25; g.cloth.visible = fly < 1;
+        if (g.cloth.visible) { drape(t, g.days || burst ? lift : 0, fly); if (strain) g.cloth.rotation.z = Math.sin(t * 34) * 0.02 * strain; else g.cloth.rotation.z = 0; g.mat.opacity = 1 - smooth((fly - 0.7) / 0.3); }
+        g.cord.visible = !shown && g.days > 0; if (g.cord.visible) { const a = 0.62, y = 0.03 + lift, r = 1.2 + lift * 0.42; g.cord.position.set(Math.sin(a) * r, y, Math.cos(a) * r); g.cord.scale.y = 3.4 - y; }
+        g.star.pivot.rotation.y = shown ? Math.sin(t * 0.8) * 0.35 : 0.3; const f = g.star.faces; if (f && f.rig) { f.mood = burst && g.off > 0 && g.off < 4 ? 'cheer' : 'idle'; f.rig(dt); }
+        g.poke.forEach((o) => { o.visible = shown; });                                          // too wide to fit under the cloth
+        const hop = burst && g.off > 0 ? Math.max(0, Math.sin(Math.min(1, g.off / 0.9) * Math.PI)) * 0.55 : 0; g.star.pivot.position.y = hop;
+        g.pool.material.opacity = shown ? 0.5 : (0.25 + k * 0.75) * (g.days || burst ? 1 : 0) * (0.8 + 0.2 * Math.sin(t * 2.4)); g.back.material.opacity = 0.42 + k * 0.25 + (burst && g.off > 0 ? Math.max(0, 1 - g.off) * 0.6 : 0);
+        g.motes.forEach((s, i) => { const u = s.userData, q = (u.y + t * 0.09) % 1; s.position.set(Math.sin(u.a + t * 0.22) * u.r, 0.1 + q * 2.4, Math.cos(u.a + t * 0.22) * u.r * 0.7); s.material.opacity = Math.sin(q * Math.PI) * (0.25 + k * 0.6 + (shown ? 0.3 : 0)); });
+        g.rays.rotation.z = t * 0.12; g.rays.children.forEach((m) => { m.material.opacity = burst && g.off > 0 ? Math.min(0.32, g.off) * Math.max(0.35, 1 - g.off * 0.2) : open ? 0.10 : 0; });
+        g.bits.forEach((m, i) => { const q = burst ? g.off : -1; m.visible = q > 0 && q < 3.2; if (m.visible) { const u = m.userData, d = Math.min(1, q * 1.6); m.position.set(u.x * d, 0.9 + u.up * q - 2.1 * q * q, u.z * d + 0.5); m.rotation.set(q * (3 + i % 4), q * 4, i); m.material.opacity = Math.min(1, (3.2 - q) * 1.5); } });
+        if (burst && g.off > 0 && !g.said) { g.said = true; sfx.playSlam(0.9); sfx.playAchievement(); if (g.done) setTimeout(g.done, 1500); }
+        g.cam.position.set(0, 1.62, 6.6); g.cam.lookAt(0, 1.06, 0); g.r.render(g.sc, g.cam);
+      }
+      function close() { if (!g) return; cancelAnimationFrame(g.frame); g.sc.traverse((o) => { if (o.geometry && !o.isSprite) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); g.r.dispose(); g.r.forceContextLoss(); g = null; const cv = byId('skStage'), n = cv.cloneNode(false); cv.replaceWith(n); }
+      return { open(days, open, burst, done) { close(); try { g = build(); } catch (e) { console.warn('No room for the stage:', e); g = null; if (done && burst) done(); return; } Object.assign(g, { days, open, burst, done }); g.last = performance.now(); g.frame = requestAnimationFrame(draw); }, close, step(dt) { if (g) paint(dt); }, get on() { return !!g; } };
+    })();
+    const daily5 = (() => {
+      const KEY = 'rubber_jump_streak_v1', GOAL = 14, XP = 300, BONUS = 500, $ = byId, FIRST = Date.UTC(2026, 11, 31) / 864e5;
+      const dayNo = (d) => { const [y, m, n] = d.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, n) / 864e5); };
+      const blank = () => ({ days: 0, last: '', best: 0, won: false, lost: 0, day: '', have: [0, 0, 0, 0, 0], done: [false, false, false, false, false] });
+      const tidyUp = (o) => { const b = blank(); if (!o || typeof o !== 'object') return b; const day = (t) => /^\d{4}-\d\d-\d\d$/.test(t) ? t : ''; b.days = Math.max(0, Math.min(9999, o.days | 0)); b.last = day(o.last); b.best = Math.max(b.days, o.best | 0); b.won = o.won === true; b.lost = Math.max(0, o.lost | 0); b.day = day(o.day); [0, 1, 2, 3, 4].forEach((i) => { b.have[i] = Math.max(0, +(o.have || [])[i] || 0); b.done[i] = (o.done || [])[i] === true; }); return b; };
+      // the private link can jump to any point in the fortnight; nothing from a jump like that is saved
+      const jump = passOk && /^\d+$/.test(new URLSearchParams(location.search).get('streak') || '') ? Math.min(99, +new URLSearchParams(location.search).get('streak')) : -1, pretend = jump >= 0;
+      const before = (d) => { const t = new Date((dayNo(d) - 1) * 864e5); return t.toISOString().slice(0, 10); };
+      let S = tidyUp(store.get(KEY, null)), run = { d: [0, 0], c: [0, 0], s: [0, 0] }, party = 0;         // run: bullseyes in a row, and landings without a fall, in each mode
+      if (pretend) S = { ...blank(), days: jump, last: jump ? before(today()) : '' };
+      const alive = () => S.last === today() || S.last === before(today()), streak = () => alive() ? S.days : 0, full = () => S.last === today();
+      const setOf = (day = today()) => { const k = ((dayNo(day) - FIRST) % CHALLENGE_DAYS.length + CHALLENGE_DAYS.length) % CHALLENGE_DAYS.length, [name, ...list] = CHALLENGE_DAYS[k]; return { k, name, list: list.map(([mode, what, goal, who]) => ({ mode, what, goal, who, text: CHALLENGE_WORDS[what](goal) + (who ? ` as ${findChar(wornIn(who)).name}` : '') })) }; };
+      function save(cloud) { if (pretend) return; store.set(KEY, S); if (cloud && cloudOk()) fbDb.collection('players').doc(currentUser.uid).set({ streak: JSON.stringify(S) }, { merge: true }).catch(() => {}); }
+      function fresh() {                                                                       // a new day: clear the ticks, and let a missed day end the streak
+        if (S.day === today()) return; S.day = today(); S.have = [0, 0, 0, 0, 0]; S.done = [false, false, false, false, false]; S.lost = 0; if (S.days && !alive()) { S.lost = S.days; S.days = 0; } save(false);
+      }
+      function finish() {                                                                      // all five are done
+        if (full()) return; S.days = alive() ? S.days + 1 : 1; S.last = today(); S.best = Math.max(S.best, S.days); S.lost = 0; party = Math.max(party, 1); if (!pretend) addXp(BONUS);
+        if (S.days >= GOAL && !S.won) { S.won = true; party = 2; give(); }
+        showScorePop(party === 2 ? '🎁 14 DAYS! See what was under the cover' : `🔥 ALL FIVE DONE! Day ${S.days}`, '#fdba74'); sfx.play1Up(); buzz([40, 40, 40, 40, 160]);
+      }
+      const give = () => { if (unlockedCharIds.has('drip') && !dripPass) return; unlockedCharIds.add('drip'); if (!pretend) { dripPass = false; saveUnlockedChars(); } };
+      function bump(i, amount, best) {
+        const t = setOf().list[i]; if (S.done[i]) return; const v = Math.min(t.goal, best ? Math.max(S.have[i], amount) : S.have[i] + amount); if (v === S.have[i]) return; S.have[i] = v;
+        if (v >= t.goal) { S.done[i] = true; if (!pretend) addXp(XP); const n = S.done.filter(Boolean).length; if (n < 5) showScorePop(`✅ Challenge done! ${n} of 5`, '#86efac'); else finish(); save(true); } else save(false);
+      }
+      const now = () => heist.on || race.on || unlimitedLives || alwaysBull ? '' : spiral.on ? 's' : dailyMode ? 'd' : 'c';
+      function mark(what, amount = 1) {
+        const m = now(); if (!m) return; fresh(); if (full()) return; const best = CHALLENGE_BEST.includes(what);
+        setOf().list.forEach((t, i) => { if (t.what === what && (t.mode === 'a' || t.mode === m) && (!t.who || t.who === slotOf(selectedCharId))) bump(i, amount, best); });
+      }
+      function landed(tier, step = null) {
+        const m = now(); if (!m) return; const r = run[m]; r[0] = tier === 'bull' ? r[0] + 1 : 0; r[1]++;
+        mark('land'); if (tier === 'bull') { mark('bull'); mark('row', r[0]); } if (tier === 'bull' || tier === 'inner') mark('inner'); mark('clean', r[1]);
+        if (step) { if (step.gold) mark('gold'); if (step.kind || step.hammer) mark('hazard'); }
+      }
+      function fell() { const m = now(); if (m) run[m] = [0, 0]; }
+      function merge(data) {                                                                   // the same player on another device
+        if (pretend) return; let o = null; try { o = data.streak ? tidyUp(JSON.parse(data.streak)) : null; } catch (e) {} fresh(); if (!o) { if (S.days || S.done.some(Boolean)) save(true); return; }
+        const was = JSON.stringify(S); if (o.last > S.last || (o.last === S.last && o.days > S.days)) { S.last = o.last; S.days = o.days; if (alive()) S.lost = 0; } S.best = Math.max(S.best, o.best); S.won = S.won || o.won; if (S.won) give();
+        if (o.day === today()) { S.have = S.have.map((v, i) => Math.max(v, o.have[i])); S.done = S.done.map((v, i) => v || o.done[i]); if (S.done.every(Boolean)) finish(); }
+        if (JSON.stringify(S) !== was) save(JSON.stringify(S) !== JSON.stringify(o)); chip();
+      }
+
+      // ---- the pictures: a flame that grows, and the trail of fourteen days ----
+      const FLAME = 'M12 1.500c1.200 3.600 6.800 6.600 6.800 12.800a6.800 7.200 0 0 1-13.600 0c0-2.700 1.300-4.700 2.700-6.300.200 1.700.800 2.700 1.700 3.300C9.300 7.500 10 4 12 1.500z', CORE = 'M12.100 11.500c.700 1.700 2.900 2.900 2.900 5.700a3 3.500 0 0 1-6 0c0-1.300.600-2.200 1.200-2.900.200.700.500 1.100.900 1.300-.100-1.500.200-3 1-4.100z';
+      const flame = (n, lit) => { const k = Math.min(1, n / GOAL), a = n ? (k > 0.7 ? '#ff3d6e' : k > 0.35 ? '#ff6a1f' : '#ff9421') : '#4a5080', b = n ? '#ffd23f' : '#636aa0'; return `<svg viewBox="0 0 24 24" class="fl ${n ? 'on' : ''} ${lit ? 'lit' : ''}"><path d="${FLAME}" style="fill:${a};stroke:none"/><path class="fc" d="${CORE}" style="fill:${b};stroke:none"/></svg>`; };
+      const CLOTH = '<svg viewBox="0 0 24 24" class="cl"><path d="M12 2.500c3.200 0 4 2.300 4.300 5 .500 4.600 1.700 9 4.700 13.500-1.600.900-3-.300-4.500 0s-3 .900-4.500 0-3 .300-4.500 0-2.900.900-4.500 0c3-4.500 4.200-8.900 4.700-13.500.300-2.700 1.100-5 4.300-5z" style="fill:#7c3aed;stroke:none"/><path d="M10.200 9.200c.200-2.400 3.800-2.300 3.800.100 0 1.600-1.900 1.700-1.900 3.400M12.100 15.500v.100" style="fill:none;stroke:#fcd34d;stroke-width:1.700;stroke-linecap:round"/></svg>';
+      const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>', icon = (m) => m === 'a' ? '<svg viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/></svg>' : document.querySelector(`#carouselOverlay .mn-modes [data-mode="${{ c: 'classic', d: 'daily', s: 'spiral' }[m]}"] svg`).outerHTML;
+      function chip() { fresh(); const n = streak(), left = S.done.filter((d) => !d).length; $('mnStreak').innerHTML = `${flame(n, full())}<span><b>${n}${S.won ? '' : `<i> of ${GOAL}</i>`}</b><small>day streak</small></span>${S.won ? '' : CLOTH}`; $('mnStreak').setAttribute('aria-label', `${n} day streak. ${left ? `${left} challenges left today` : 'All done today'}`); $('mnMissionDot').textContent = full() ? '' : left || ''; }
+      function left() { const d = new Date(), m = Math.max(1, Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 6e4)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`; }
+      function draw(stamp) {
+        fresh(); const t = setOf(), n = streak(), done = full(), count = S.done.filter(Boolean).length;
+        $('skFlame').innerHTML = flame(n, done); $('skNum').textContent = n; $('skWord').textContent = 'day streak';
+        const toGo = GOAL - n; $('skTip').innerHTML = S.won ? `You earned <b>The Drip</b>. Best streak: ${S.best}` : S.lost ? `Your ${S.lost}-day streak ended. <b>Start a new one today</b>` : done ? `<b>${toGo} ${toGo === 1 ? 'day' : 'days'} to go.</b> Come back tomorrow` : n ? `<b>Do today's five</b> to reach day&nbsp;${n + 1}` : '<b>14 days in a row</b> lifts the cover';
+        $('skDays').hidden = S.won; $('skDays').innerHTML = Array.from({ length: GOAL }, (_, i) => { const on = i < n, next = !done && i === n; return `<span class="${on ? 'on' : ''} ${next ? 'next' : ''} ${stamp && i === n - 1 ? 'stamp' : ''} ${i === GOAL - 1 ? 'fin' : ''}">${on ? TICK : i === GOAL - 1 ? CLOTH : i + 1}</span>`; }).join('');
+        $('skRule').textContent = S.won ? 'Do all five to keep your streak' : 'Miss a day and your streak resets';
+        $('skName').textContent = t.name; $('skCount').textContent = done ? 'All done' : `${count} of 5`; $('skLeft').textContent = done ? `New ones in ${left()}` : `${left()} left`;
+        $('missionsList').innerHTML = t.list.map((m, i) => { const ok = S.done[i], w = { c: 'Classic', d: 'Daily', s: 'Spiral', a: 'Any mode' }[m.mode]; return `<${ok ? 'div' : 'button type="button"'} class="ms m-${m.mode} ${ok ? 'done' : ''}" data-i="${i}"><i>${ok ? TICK : icon(m.mode)}</i><div><b>${escapeHtml(m.text)}</b><small><em>${w}</em><div class="xb-bar"><div style="width:${S.have[i] / m.goal * 100}%"></div></div><span>${ok ? 'Done' : `${S.have[i]} of ${m.goal}`}</span></small></div></${ok ? 'div' : 'button'}>`; }).join('');
+      }
+      function open() { fresh(); const p = party; party = 0; $('missionsOverlay').classList.remove('hidden'); $('skWon').hidden = true; draw(p > 0); if (p === 2) $('skTip').innerHTML = '<b>14 days in a row!</b> Here it comes…'; tarp.open(streak(), S.won && p !== 2, p === 2, () => { draw(); $('skWon').hidden = false; }); if (p === 1) sfx.play1Up(); }
+      function close() { $('missionsOverlay').classList.add('hidden'); tarp.close(); chip(); }
+      $('missionsBtn').addEventListener('click', open); $('mnStreak').addEventListener('click', open); $('missionsClose').addEventListener('click', close); $('missionsOverlay').addEventListener('click', (e) => { if (e.target.id === 'missionsOverlay') close(); });
+      window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && !$('missionsOverlay').classList.contains('hidden')) close(); });
+      $('missionsList').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-i]'); if (!b) return; const i = +b.dataset.i, t = setOf().list[i];
+        if (pretend) { bump(i, t.goal, true); if (party) open(); else draw(); return; }           // on the private link a tap ticks it off
+        close(); if (t.mode !== 'a') menuUi.setMode({ c: 'classic', d: 'daily', s: 'spiral' }[t.mode]); if (t.who && slotOf(selectedCharId) !== t.who) selectCarouselChar(wornIn(t.who));
       });
-      if (changed) store.set(MISSION_KEY, state);
-    }
+      $('skPlay').addEventListener('click', () => { close(); rebuildCarouselItems(); selectCarouselChar('drip'); setPlayerCharacter('drip'); });
+      // back on the menu with something to celebrate: wait for any other pop-up to finish first
+      setInterval(() => { if (!party || gameState !== State.CAROUSEL || race.inRoom || [...document.querySelectorAll('[id$="Overlay"], .end-wrap, #packPop')].some((e) => e.id !== 'carouselOverlay' && e.id !== 'loadingOverlay' && e.getClientRects().length)) return; open(); }, 700);
+      return { cloth: CLOTH, landed, fell, mark, merge, chip, open, setOf, get state() { return S; }, streak };
+    })();
     function onLanded(mound, tier) {
-      missionProgress('safe');
-      if (tier === 'bull') { missionProgress('bull'); missionProgress('as'); }
+      daily5.landed(tier);
       buzz(tier === 'bull' ? [30, 30, 30] : 18);
       if (aimJumps > 0) aimJumps--;
       crumbleTime = 0;
       mounds.forEach((m) => { if (m.crumble && m.index < currentMoundIndex) m.falling = true; });
       tutorialLandings++;
     }
-    byId('missionsBtn').addEventListener('click', () => {
-      byId('missionsList').innerHTML = todaysMissions().list.map((m) => `
-        <div class="ms ${m.done ? 'done' : ''}"><i><svg viewBox="0 0 24 24"><path d="${m.done ? 'M5 12.500l4.500 4.500L19 7.500' : 'M12 4v16M4 12h16'}" ${m.done ? 'stroke-width="3"' : 'style="display:none"'}/>${m.done ? '' : '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/>'}</svg></i><div><b>${escapeHtml(m.char ? `Land ${m.goal} bullseyes as ${findChar(wornIn(m.char)).name}` : m.text)}</b>
-          <div class="xb-bar"><div style="width:${m.have / m.goal * 100}%"></div></div><small><span>${m.have} of ${m.goal}</span><span>${m.done ? 'Done' : `+${MISSION_XP} XP`}</span></small></div></div>`).join('');
-      byId('missionsOverlay').classList.remove('hidden');
-    });
-    byId('missionsClose').addEventListener('click', () => byId('missionsOverlay').classList.add('hidden'));
     byId('dailyBtn').addEventListener('click', () => {
       dailyMode = true;
       startFromCarousel();
@@ -7361,7 +7569,7 @@
         byId('mnFace').innerHTML = `<img src="${renderCharThumbnail(ch.id, getEquippedSkinId(ch.id))}" alt="">`;
         byId('mnXpFill').style.width = `${next ? Math.min(100, (xp - prev) / (next.xp - prev) * 100) : 100}%`;
         byId('mnNext').textContent = next ? `Next: ${dress(next).name}` : 'Every reward unlocked';
-        const left = todaysMissions().list.filter((m) => !m.done).length; byId('mnMissionDot').textContent = left || ''; modeText();
+        daily5.chip(); modeText();
       }
       tabs.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
       byId('mnPlay').addEventListener('click', () => { byId('mnPlay').blur(); if (mode === 'heist') { heist.playNow(); return; } byId({ classic: 'readyUpBtn', daily: 'dailyBtn', spiral: 'spiralBtn', heist: 'heistBtn' }[mode]).click(); });
@@ -7761,7 +7969,8 @@
       }
       function reached(i) {                                                                 // called for every new step stood on
         stats.steps = i; if (isC()) { rc.step(i); setHud(); return; } if (rc) { rc.step(i); if (i >= rc.finish) { setHud(); return; } }
-        else if (i > best) { best = i; try { localStorage.setItem(SPIRAL_BEST_KEY, String(best)); } catch (e) {} }
+        if (!rc) daily5.mark('reach', i);
+        if (!rc && i > best) { best = i; try { localStorage.setItem(SPIRAL_BEST_KEY, String(best)); } catch (e) {} }
         if (!rc && bestAtStart > 0 && i > bestAtStart && !stats.record) { stats.record = true; showScorePop('🏆 NEW BEST CLIMB!', '#fde047'); }
         if (zoneNo(i) !== zone) { zone = zoneNo(i); if (i) showScorePop(`🗺️ ${zoneAt(i).name}`, '#ffffff'); }
         if (rc && rc.tricky) {                                                          // hazards turn up early, so introduce each one just before it is met
@@ -7807,7 +8016,7 @@
         if (same) { sfx.playLand('mid'); landingFx(player.position, 'out'); startBounce(m, 0.7); showScorePop('ON THE SPOT! 🤪', '#38bdf8'); gameState = State.IDLE; aim(); return; }
         const norm = d / m.radius, foot = selectedCharId === 'plunger' ? 0.096 / m.radius : 0;
         const tier = m.isMini ? (norm <= 0.48 - foot ? 'bull' : 'inner') : norm <= 0.24 - foot ? 'bull' : norm <= 0.49 ? 'inner' : norm <= 0.74 ? 'mid' : 'out';
-        currentMoundIndex = m.index; standT = 0; grace = 0.45; crumbleTime = 0; stats[tier]++; if (m.kind) stats.hazards++; if (m.hammer) stats.hazards++;
+        currentMoundIndex = m.index; standT = 0; grace = 0.45; crumbleTime = 0; stats[tier]++; daily5.landed(tier, m); if (m.kind) stats.hazards++; if (m.hammer) stats.hazards++;
         if (tier === 'bull') { bullseyeStreak++; stats.streak = Math.max(stats.streak, bullseyeStreak); player.userData.cheer = 1.1; } else bullseyeStreak = 0;
         sfx.playLand(tier); landingFx(player.position, tier); startBounce(m, 1); buzz(tier === 'bull' ? [30, 30, 30] : 18); tutorialLandings++;
         const got = pay(PAY.land + (tier === 'bull' ? PAY.bull : tier === 'inner' ? PAY.inner : 0) + (m.kind ? PAY.hazard : 0) + (m.hammer ? PAY.hazard : 0));
@@ -9286,7 +9495,7 @@
     })();
 
     // ---- Once per frame ----
-    let lastState = null, lastStreak = 0, lastOneUp = false;
+    let lastState = null, lastScore = 0, lastStreak = 0, lastOneUp = false;
     function setText(el, text) {
       el.classList.toggle('hidden', !text);
       if (text && el.textContent !== text) el.textContent = text;
@@ -9315,9 +9524,9 @@
       }
 
       if (gameState !== lastState) {
-        if (gameState === State.FALLING) buzz([60, 40, 120]);
-        if (gameState === State.JETPACK) { missionProgress('jetpack'); buzz([80, 60, 80, 60, 200]); }
-        if (gameState === State.LEVEL_COMPLETE) missionProgress('level');
+        if (gameState === State.FALLING) { buzz([60, 40, 120]); daily5.fell(); }
+        if (gameState === State.JETPACK) { buzz([80, 60, 80, 60, 200]); }
+        if (gameState === State.LEVEL_COMPLETE) daily5.mark('level');
         if (gameState === State.IDLE && [State.LEVEL_COMPLETE, State.CAROUSEL, State.GAME_OVER].includes(lastState) && level % 3 === 1) {
           if (level > 1) showScorePop(`🗺️ ${WORLDS[worldIndex(level)].name}`, '#ffffff');
         }
@@ -9326,16 +9535,15 @@
       }
 
       const caught = !!(oneUpToken && oneUpToken.userData.collected);
-      if (caught && !lastOneUp) missionProgress('oneup');
       lastOneUp = caught;
-      if (playing && score > 0) missionProgress('score', score, true);
+      if (playing && score > 0 && !spiral.on && score !== lastScore) { lastScore = score; daily5.mark('score', score); }
 
       if (aimToken && aimToken.visible) {
         const o = aimToken.userData; o.angle += dt * 1.8; aimToken.rotation.y += dt * 2.5;
         aimToken.position.set(o.home.x + Math.cos(o.angle) * o.orbit, o.home.y, o.home.z + Math.sin(o.angle) * o.orbit);
         if (gameState === State.JUMPING && player.position.clone().add(new THREE.Vector3(0, 0.9, 0)).distanceTo(aimToken.position) < 1.85) {
           aimToken.visible = false; aimToken.userData.loop.visible = false; aimJumps = 4;       // this jump plus the next three
-          sfx.play1Up(); missionProgress('aim');
+          sfx.play1Up();
           showScorePop('🎯 AIM GUIDE! 3 jumps', '#22d3ee');
         }
       }
