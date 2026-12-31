@@ -169,6 +169,7 @@
     <div class="end-head"><div class="t"><h2>Who's jumping?</h2><p>Pick the name you want on the leaderboard</p></div></div>
     <div class="end-body">
       <div><button id="googleSignInBtn" type="button">Sign in with Google</button><div id="userChip" class="hidden"><img id="userAvatar" src="" alt=""><span id="userDisplayName">Player</span><button id="signOutBtn" type="button">Sign out</button></div></div>
+      <p id="whoNote" role="status" hidden></p>
       <p id="rcInvite" hidden></p>
       <div class="nm-row"><input id="playerNameInput" type="text" maxlength="10" placeholder="PLAYER" aria-label="Player name" aria-describedby="nameOops"><button id="nameNextBtn" type="button">Next</button></div>
       <p id="nameOops" role="alert" hidden>That name isn't allowed. Try a different one</p>
@@ -855,6 +856,9 @@
     #nameOverlay { background:rgba(16,19,42,.5); } #nameOverlay .end { max-width:560px; } .nm-row { display:flex; gap:9px; } #playerNameInput { flex:1; min-width:0; height:54px; padding:0 14px; border-radius:16px; border:2px solid #dfe2ef; background:#f4f5fb; font-size:21px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; text-align:center; color:#1b1f3b; } #playerNameInput:focus { outline:none; border-color:#5b4be1; background:#fff; } #playerNameInput::placeholder { color:#a6acc6; } #nameNextBtn { min-width:112px; border-radius:16px; background:#10b981; color:#fff; font-size:17px; font-weight:800; box-shadow:0 4px 0 #047857; } #nameNextBtn:active { transform:translateY(2px); }
     #googleSignInBtn { width:100%; min-height:48px; border-radius:16px !important; font-size:15px; font-weight:700; color:#1b1f3b; } #googleSignInBtn.hidden, #userChip.hidden { display:none; } #userChip { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:16px; background:#e9faf3; } #userAvatar { width:30px; height:30px; border-radius:50%; } #userDisplayName { flex:1; min-width:0; font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #signOutBtn { min-height:32px; padding:0 8px; font-size:13px; font-weight:700; color:#be123c; }
     #virtualKeyboard { padding:8px 6px; border-radius:18px; background:#f0f1f8; } #kbGrid { display:grid; gap:6px; } #kbGrid > div { display:flex; flex-wrap:nowrap !important; gap:5px; width:100%; } #kbGrid button { flex:1 1 0; width:auto !important; min-width:0; height:44px; padding:0 !important; border:0 !important; border-radius:11px; background:#fff; color:#1b1f3b; font-size:16px; font-weight:700; box-shadow:0 2px 0 #d3d7e6; } #kbGrid > div:last-child button:nth-child(n+7) { flex:1.55 1 0; font-size:11.5px; }
+    #whoNote { grid-column:1 / -1; margin:0; padding:9px 12px; border-radius:14px; background:#eeecff; color:#3b2fb0; font-size:13.5px; font-weight:600; line-height:1.35; text-align:center; } #whoNote[hidden] { display:none; }
+    .kb #rcRoom, .kb #nameOverlay { top:var(--kt) !important; bottom:auto !important; height:var(--kh); padding:8px 12px !important; } .kb :is(#rcRoom, #nameOverlay) .end { max-height:calc(var(--kh) - 16px); animation:none; } .kb :is(#rcRoom, #nameOverlay) .end-body { overflow-y:auto; } .kb #virtualKeyboard { display:none; }
+    .kb-low :is(#rcRoom, #nameOverlay) .end-head, .kb-low :is(#rcMake, .rc-or, #rcFlags, #googleSignInBtn, #userChip, #whoNote) { display:none !important; } .kb-low #nameOverlay .end-body { display:block; } .kb-low #nameOverlay .nm-row { width:100%; }
     /* are you sure? and sound */
     #localOverlay > div { border:0 !important; border-radius:28px !important; padding:22px 18px 18px !important; } #localOverlay h2 { color:#1b1f3b !important; font-weight:800 !important; } #localOverlay p { color:#6b7291 !important; font-size:14.5px !important; } #localOverlay button { border:0 !important; min-height:50px; } #localYes { background:#f0f1f8 !important; color:#1b1f3b !important; } #localNo { background:#10b981 !important; box-shadow:0 4px 0 #047857; }
     #settingsPanel { right:12px !important; top:66px !important; padding:8px !important; border:0 !important; border-radius:20px !important; box-shadow:0 16px 36px rgba(16,19,42,.34) !important; width:232px !important; } #settingsPanel button { align-items:center; padding:10px 12px !important; font-size:14px !important; color:#1b1f3b !important; border-radius:14px !important; } #settingsPanel button > span:last-child { color:#6b7291; font-weight:700; font-size:12.5px; } #settingsPanel button[data-on="1"] > span:last-child { padding:2px 10px; border-radius:99px; background:#e9faf3; color:#047857; }
@@ -953,6 +957,8 @@
     let fbAuth = null;
     let fbDb = null;
     let currentUser = null;   // somebody signed in with Google
+    let cloudRead = '';       // whose cloud save this device has read; nothing is written to one it hasn't
+    const cloudOk = () => !!(fbDb && currentUser && cloudRead === currentUser.uid);
     let guestUser = null;     // a nameless account, made the first time a guest finishes a game, so their score can be posted
     // ---- Names: nothing rude, however it's spelt. The word list is scrambled so it isn't sitting here in plain sight ----
     const nameCheck = (() => {
@@ -993,6 +999,26 @@
     // =========================================================================
     // 1. CONSTANTS, STATE, ACHIEVEMENTS, SKINS & STORAGE
     // =========================================================================
+    // ---- Whose progress is this? Every Google account, and the guest, has their own on this device. Swaps happen here, before anything is read ----
+    const whose = (() => {
+      const OWNER = 'rubber_jump_owner_v1', NEXT = 'rubber_jump_owner_next', GUEST = 'guest', shelf = (id) => `rubber_jump_profile:${id}`;
+      const KEYS = ['char', 'best', 'best_meta', 'achievements', 'xp', 'char_xp', 'pending_reveals', 'unlocked_chars', 'unlocked_skins', 'equipped_skins', 'swaps', 'pack1_seen', 'spiral_best', 'missions', 'heist', 'versus'].map((k) => `rubber_jump_${k}_v1`);
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { return false; } }, drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+      const to = get(NEXT), was = get(OWNER);
+      if (to) {
+        drop(NEXT);
+        const mine = {}; KEYS.forEach((k) => { const v = get(k); if (v !== null) mine[k] = v; });
+        if (to !== was && put(shelf(was || GUEST), JSON.stringify(mine))) {                       // only swap once the old progress is safely put away
+          let theirs = {}; try { theirs = JSON.parse(get(shelf(to)) || '{}') || {}; } catch (e) {}
+          KEYS.forEach((k) => { if (theirs[k] !== undefined) put(k, theirs[k]); else drop(k); }); put(OWNER, to);
+        }
+      } else if (!was && !KEYS.some((k) => get(k) !== null)) put(OWNER, GUEST);                  // a brand new device starts as a guest; older saves stay unclaimed until somebody signs in
+      let note = '', skip = false; try { note = sessionStorage.getItem('rubber_jump_note') || ''; skip = sessionStorage.getItem('rubber_jump_skip') === '1'; sessionStorage.removeItem('rubber_jump_note'); sessionStorage.removeItem('rubber_jump_skip'); } catch (e) {}
+      return {
+        GUEST, note, skip, owner: () => get(OWNER), claim(id) { put(OWNER, id); drop(shelf(GUEST)); },
+        change(id, say = '') { if (!put(NEXT, id)) return false; try { sessionStorage.setItem('rubber_jump_note', say); sessionStorage.setItem('rubber_jump_skip', '1'); } catch (e) {} location.reload(); return true; }
+      };
+    })();
     const CHAR_KEY = 'rubber_jump_char_v1';
     const BEST_KEY = 'rubber_jump_best_v1';
     const BEST_META_KEY = 'rubber_jump_best_meta_v1';
@@ -1079,20 +1105,20 @@
     function saveUnlockedChars() {
       const list = earnedChars();
       try { localStorage.setItem(UNLOCKED_KEY, JSON.stringify(list)); } catch (e) {}
-      if (fbDb && currentUser) {
+      if (cloudOk()) {
         fbDb.collection('players').doc(currentUser.uid).set({ unlockedCharIds: list }, { merge: true }).catch(() => {});
       }
     }
     function saveUnlockedSkins() {
       const list = [...unlockedSkinIds];
       try { localStorage.setItem(UNLOCKED_SKINS_KEY, JSON.stringify(list)); } catch (e) {}
-      if (fbDb && currentUser) {
+      if (cloudOk()) {
         fbDb.collection('players').doc(currentUser.uid).set({ unlockedSkinIds: list }, { merge: true }).catch(() => {});
       }
     }
     function saveEquippedSkins() {
       try { localStorage.setItem(EQUIPPED_SKINS_KEY, JSON.stringify(equippedSkins)); } catch (e) {}
-      if (fbDb && currentUser) {
+      if (cloudOk()) {
         fbDb.collection('players').doc(currentUser.uid).set({ equippedSkins }, { merge: true }).catch(() => {});
       }
     }
@@ -1274,11 +1300,11 @@
     const fixSelected = (id) => { const slot = slotOf(id); return slot && findChar(id) ? wornIn(slot) : wornIn('duck'); };
     function saveSwaps() {
       try { localStorage.setItem(SWAP_KEY, JSON.stringify(swapState)); } catch (e) {}
-      if (fbDb && currentUser) fbDb.collection('players').doc(currentUser.uid).set({ swaps: JSON.stringify(swapState) }, { merge: true }).catch(() => {});
+      if (cloudOk()) fbDb.collection('players').doc(currentUser.uid).set({ swaps: JSON.stringify(swapState) }, { merge: true }).catch(() => {});
     }
     function savePackSeen() {
       packSeen = true; try { localStorage.setItem(PACK_SEEN_KEY, '1'); } catch (e) {}
-      if (fbDb && currentUser) fbDb.collection('players').doc(currentUser.uid).set({ packOneSeen: true }, { merge: true }).catch(() => {});
+      if (cloudOk()) fbDb.collection('players').doc(currentUser.uid).set({ packOneSeen: true }, { merge: true }).catch(() => {});
     }
     // Signing in: whichever device swapped last wins
     function mergeSwaps(data) {
@@ -1586,6 +1612,8 @@
       if (!fbDb || !uid) return;
       try {
         const doc = await fbDb.collection('players').doc(uid).get();
+        if (!currentUser || currentUser.uid !== uid) return;
+        cloudRead = uid;
         if (doc.exists) {
           const data = doc.data();
           if (typeof data.bestScore === 'number' && data.bestScore > bestScore) {
@@ -1635,6 +1663,7 @@
 
     async function saveCloudProfile() {
       if (!fbDb || !currentUser) return;
+      if (!cloudOk()) { await loadCloudProfile(currentUser.uid); if (!cloudOk()) return; }
       try {
         const ref = fbDb.collection('players').doc(currentUser.uid);
         const snap = await ref.get();
@@ -1814,7 +1843,21 @@
       let shownFor;
       fbAuth.onIdTokenChanged((account) => {
         guestUser = account && account.isAnonymous ? account : null;
-        const user = account && !account.isAnonymous ? account : null;
+        const user = account && !account.isAnonymous ? account : null, own = whose.owner(), ask = ++asked;
+        if (!user && own && own !== whose.GUEST && !inPlay() && whose.change(whose.GUEST, 'out')) return;                 // signed out: over to the guest's own progress
+        if (user && own !== user.uid) {
+          if (!own) whose.claim(user.uid);                                                                                 // progress from before accounts were kept apart
+          else if (own !== whose.GUEST) { if (whose.change(user.uid)) return; }
+          else {                                                                                                          // a guest signs in: a new account keeps the guest's progress, one that has played before gets its own back
+            within(fbDb.collection('players').doc(user.uid).get(), 9000).then((doc) => { if (ask !== asked) return; if (doc.exists) { if (!whose.change(user.uid)) show(user); } else { whose.claim(user.uid); show(user); } })
+              .catch(() => { if (ask !== asked) return; const p = document.getElementById('whoNote'); p.textContent = "Couldn't reach your saved progress. Check your connection, then sign in again"; p.hidden = false; fbAuth.signOut().catch(() => {}); });
+            return;
+          }
+        }
+        show(user);
+      });
+      let asked = 0;
+      function show(user) {
         currentUser = user;
         if (shownFor === (user ? user.uid : null)) return;   // nothing new to show
         shownFor = user ? user.uid : null;
@@ -1831,8 +1874,10 @@
           if (googleSignInBtn) googleSignInBtn.classList.remove('hidden');
           if (userChip) userChip.classList.add('hidden');
         }
-      });
+      }
     }
+    if (whose.note === 'out') { const p = document.getElementById('whoNote'); p.textContent = 'Signed out. Guests have their own progress. Sign in to get yours back'; p.hidden = false; }
+    if (whose.skip) setTimeout(() => finishLoading(), 250);                                     // they've only just seen the opening
 
     if (googleSignInBtn) {
       googleSignInBtn.addEventListener('click', async () => {
@@ -6029,7 +6074,7 @@
         localStorage.setItem(CHAR_XP_KEY, JSON.stringify(charXp));
         localStorage.setItem(REVEAL_KEY, JSON.stringify(pendingReveals));
       } catch (e) {}
-      if (toCloud && fbDb && currentUser) {
+      if (toCloud && cloudOk()) {
         fbDb.collection('players').doc(currentUser.uid).set({ xp, charXp }, { merge: true }).catch(() => {});
       }
     }
@@ -7954,7 +7999,7 @@
       const ok = (id) => Number.isInteger(id) && id >= 0 && id < LIST.length, own = (id) => ok(id) && me.pts >= LIST[id].p; if (!own(me.fly)) me.fly = 0;
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {}
-        if (fbDb && currentUser) fbDb.collection('players').doc(currentUser.uid).set({ versus: JSON.stringify({ pts: me.pts, w: me.w, l: me.l, fly: me.fly }) }, { merge: true }).catch(() => {});
+        if (cloudOk()) fbDb.collection('players').doc(currentUser.uid).set({ versus: JSON.stringify({ pts: me.pts, w: me.w, l: me.l, fly: me.fly }) }, { merge: true }).catch(() => {});
       }
       function merge(data) {                                                                 // signed in on another device: keep whichever is further on
         try { const v = JSON.parse(data.versus || 'null'); if (v && v.pts > me.pts) { me.pts = v.pts | 0; me.w = v.w | 0; me.l = v.l | 0; if (own(v.fly)) me.fly = v.fly; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} } } catch (e) {}
@@ -9767,6 +9812,19 @@
       return { poll, buzz: buzzPad, get on() { return on; }, get hold() { return on || xbox ? (document.body.classList.contains('ps') ? '✕' : 'A') : 'the screen'; }, debug: { get el() { return el; }, get root() { return root; }, move, focus, buttons }  };
     })();
 
+    // ---- Phone keyboards slide over the page, so while one is up the window fits in the space above it ----
+    {
+      const vv = window.visualViewport, root = document.documentElement; let tall = {}, late = 0;
+      const box = () => { const e = document.activeElement; return e && (e.id === 'rcCode' || e.id === 'playerNameInput') ? e : null; };
+      const off = () => { if (!root.classList.contains('kb')) return; root.classList.remove('kb', 'kb-low'); window.scrollTo(0, 0); };
+      const fit = () => {
+        const w = Math.round(vv.width), e = box(); tall[w] = Math.max(tall[w] || 0, vv.height, window.innerHeight); clearTimeout(late);
+        if (!e || vv.scale > 1.05 || vv.height > tall[w] * 0.8) { late = setTimeout(off, 260); return; }      // a moment's grace, so a tap on Join isn't lost as things move back
+        root.style.setProperty('--kt', `${Math.max(0, vv.offsetTop)}px`); root.style.setProperty('--kh', `${vv.height}px`); root.classList.add('kb'); root.classList.toggle('kb-low', vv.height < 330);
+        requestAnimationFrame(() => { const b = e.closest('.end-body'); if (b) { const r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.bottom > q.bottom - 8 || r.top < q.top + 8) b.scrollTop += r.top - q.top - (q.height - r.height) / 2; } });
+      };
+      if (vv) { fit(); ['resize', 'scroll'].forEach((n) => vv.addEventListener(n, fit)); document.addEventListener('focusin', fit); document.addEventListener('focusout', fit); }
+    }
     let lastTime = performance.now();
     let paused = false, pausedTotal = 0;
     function animate(now) {
