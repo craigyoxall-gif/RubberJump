@@ -247,6 +247,7 @@
     <button type="button" id="dailyBtn" class="game-btn">📅<span>Daily</span></button>
     <button type="button" id="missionsBtn" class="game-btn">🎯<span>Missions</span></button>
   </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="fgR" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ff3d6e"/><stop offset=".28" stop-color="#ffb52e"/><stop offset=".52" stop-color="#34d399"/><stop offset=".76" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient><linearGradient id="fgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs></svg>
   <div id="missionsOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="skTitle">
     <div class="end sheet">
       <div class="end-head"><div class="t"><h2 id="skTitle">Today's challenges</h2><p id="skRule"></p></div><button id="missionsClose" type="button" class="sh-x" style="margin:0;padding:0;border:0;background:rgba(255,255,255,.14)" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -254,7 +255,7 @@
         <div id="skTop"><canvas id="skStage" aria-label="A mystery character under a cover"></canvas>
           <div id="skSide"><div class="sk-big"><span id="skFlame"></span><b id="skNum">0</b></div><strong id="skWord"></strong><p id="skTip" role="status"></p></div>
           <div id="skWon" hidden><b>The Drip is yours!</b><button id="skPlay" type="button">Play as The Drip</button></div>
-          <div id="skDays" aria-hidden="true"></div></div>
+          <div id="skDays" aria-hidden="true"></div><div id="skNext" hidden></div></div>
         <div class="sk-row"><b id="skName"></b><span id="skCount"></span><span id="skLeft"></span></div>
         <div id="missionsList"></div>
       </div>
@@ -352,6 +353,7 @@
           <button type="button" role="radio" data-rank="classic"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4.5h12l-2.6 4L17 12.500H5"/></svg>Classic</button>
           <button type="button" role="radio" data-rank="daily"><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.800V6.500M16 2.800V6.500"/></svg>Daily</button>
           <button type="button" role="radio" data-rank="spiral"><svg viewBox="0 0 24 24"><path d="M12 12.500a1.300 1.300 0 1 1 1.300-1.400c0 2.600-4.300 3-4.300 0 0-4.200 7.800-4.200 7.800.300 0 6-11.300 6-11.300-.600 0-7.500 14.800-7.500 14.800.900 0 4-3.300 7.300-8 7.800"/></svg>Spiral</button>
+          <button type="button" role="radio" data-rank="streak"><svg viewBox="0 0 24 24"><path d="M12 2.500c1 3.400 6.300 6 6.300 11.700a6.300 6.800 0 0 1-12.600 0c0-2.500 1.200-4.300 2.500-5.800.200 1.600.800 2.500 1.600 3C9.600 8 10.200 4.800 12 2.500z"/></svg>Streak</button>
           <button type="button" role="radio" data-rank="heist"><svg viewBox="0 0 24 24"><path d="M8.500 3.500h7l-1.800 3.600h-3.400zM10.300 7.100C6 9.500 4.500 13 4.500 15.800c0 3 2 4.700 7.500 4.700s7.500-1.700 7.500-4.700c0-2.800-1.500-6.300-5.800-8.700M14 12.200c-.300-.900-1-1.300-1.800-1.300-1.200 0-1.800.900-1.600 2l.500 3.100h-1M9.500 14h3.300M10 17h4"/></svg>Heist</button>
         </div>
       </div>
@@ -882,6 +884,20 @@
     @media (max-height:700px) and (orientation:portrait) { #skSide { min-height:150px; } #skStage { height:166px; } .sk-big b { font-size:54px; } #skFlame svg { width:48px; height:48px; } #skDays span { height:29px; } #skDays { padding-bottom:12px; gap:5px; } #missionsList .ms { padding:6px 11px; } #missionsList { gap:6px !important; } }
     @media (orientation:landscape) and (max-height:500px) { #missionsOverlay > .end { max-width:780px !important; } #missionsOverlay .end-body { display:grid !important; grid-template-columns:330px minmax(0,1fr); grid-template-rows:auto 1fr; padding:0 !important; } #skTop { grid-row:1 / 3; } #skSide { min-height:150px; } #skStage { height:168px; } .sk-big b { font-size:48px; } #skFlame svg { width:44px; height:44px; } #skDays span { height:27px; } #skDays { gap:5px; padding:6px 12px 10px; } #missionsList { padding-bottom:12px; } .sk-row { padding:10px 14px 6px; } #missionsList .ms { padding:5px 12px; } #missionsList { gap:5px !important; } #mnStreak { position:static; margin-right:auto; min-height:40px; } #mnStreak .cl, #mnStreak small, #mnStreak i { display:none; } }
     .myst-tarp { position:relative; z-index:1; } .myst-tarp svg { width:92px; height:92px; } #coveredCard .myst-glow { width:116px; height:116px; background:radial-gradient(circle,rgba(167,139,250,.75) 0%,rgba(124,58,237,.28) 45%,transparent 70%); } #coveredCard { width:100%; font:inherit; cursor:pointer; }
+    #skNext { position:relative; padding:4px 16px 14px; } #skNext[hidden] { display:none; } .sk-nx { display:flex; justify-content:space-between; gap:10px; font-size:13px; font-weight:600; color:#c9cdf0; } .sk-nx b { color:#fff; } #skNext .xb-bar { height:7px; margin:6px 0 11px; background:rgba(255,255,255,.16); } #skNext .xb-bar div { background:linear-gradient(90deg,#ffb52e,#ff6a1f); }
+    .sk-md { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; } .sk-md span { display:flex; flex-direction:column; align-items:center; padding:6px 0 5px; border-radius:12px; background:rgba(255,255,255,.07); } .sk-md svg { width:28px; height:28px; } .sk-md small { font-size:12px; font-weight:800; color:#9aa0cf; } .sk-md .got { background:rgba(255,255,255,.16); } .sk-md .got small { color:#fff; } .sk-md .now { box-shadow:inset 0 0 0 2px #ffb52e; }
+    /* streaks on the scoreboards */
+    .rk.rk-four { grid-template-columns:repeat(5,1fr) !important; } .rk-four button { min-width:0; } .lb-fl { display:inline-flex; align-items:center; gap:1px; margin-left:6px; padding:1px 7px 1px 3px; border-radius:99px; background:#1b1f3b; color:#fff; font-size:11.5px; font-weight:800; vertical-align:1px; } .lb-fl svg { width:15px; height:15px; } .lb-row .fl { filter:none; } .lb-st { display:inline-flex; align-items:center; gap:2px; } .lb-st svg { width:22px; height:22px; } .lb-st .fl:not(.on) { opacity:.45; }
+    /* the award */
+    .aw { position:fixed; z-index:70; left:50%; top:max(158px, 21vh); width:min(372px, calc(100vw - 24px)); height:92px; margin-left:calc(min(372px, 100vw - 24px) / -2); pointer-events:none; color:#fff; } .aw.out { opacity:0; transform:translate(-32vw,-18vh) scale(.25); transition:transform .4s cubic-bezier(.6,0,.9,.4), opacity .4s .08s; }
+    .aw-medal { position:absolute; left:0; top:0; width:92px; height:92px; border-radius:50%; background:radial-gradient(circle at 50% 35%,#7c4dff,#2f2a78 62%,#1b1f3b); box-shadow:0 0 0 4px #fbbf24,0 0 0 7px #7a4a04,0 10px 26px rgba(16,19,42,.5); animation:awDrop .62s cubic-bezier(.2,1.5,.4,1) both; } .aw-medal > div { position:absolute; inset:15px; } .aw-medal > div svg { width:100%; height:100%; } .aw-ring { position:absolute; inset:3px; width:86px; height:86px; fill:none; stroke:rgba(255,255,255,.2); stroke-width:7; stroke-linecap:round; } .aw-ring .on { stroke:#ffb52e; } .aw-ring .new { stroke:#fff3b0; animation:awSeg .5s .62s both; } @keyframes awSeg { from { stroke:rgba(255,255,255,.2); stroke-width:16; } to { stroke-width:7; } }
+    .aw-medal strong { position:absolute; left:50%; bottom:-9px; min-width:34px; height:28px; padding:0 8px; box-sizing:border-box; transform:translateX(-50%); display:grid; place-items:center; border-radius:99px; background:#ff6a1f; box-shadow:0 0 0 3px #fff; font-size:17px; font-weight:800; } .aw-medal .tk { min-width:28px; width:28px; padding:0; background:#10b981; animation:awTick .45s .7s cubic-bezier(.2,1.8,.4,1) both; } .aw-medal .tk svg { width:17px; height:17px; fill:none; stroke:#fff; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; } @keyframes awTick { from { transform:translateX(-50%) scale(0); } to { transform:translateX(-50%) scale(1); } } @keyframes awDrop { from { transform:translateY(-70px) scale(2.1) rotateY(540deg); opacity:0; } 60% { opacity:1; } to { transform:none; } }
+    .aw-plaque { position:absolute; left:46px; right:0; top:9px; height:74px; box-sizing:border-box; padding:0 12px 0 58px; display:flex; align-items:center; gap:8px; overflow:hidden; border-radius:0 20px 20px 0; background:linear-gradient(100deg,#2f2a78,#6d28d9 60%,#8b3df0); border:3px solid #fbbf24; border-left:0; box-shadow:0 12px 28px rgba(16,19,42,.45); transform-origin:0 50%; animation:awOpen .42s .42s cubic-bezier(.2,1.25,.4,1) both; } @keyframes awOpen { from { transform:scaleX(0); opacity:0; } to { transform:none; opacity:1; } } .aw-plaque > div { flex:1; min-width:0; animation:awText .3s .72s both; } @keyframes awText { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:none; } }
+    .aw-plaque small { display:block; font-size:11.5px; font-weight:800; color:#fcd34d; } .aw-plaque b { display:block; font-size:15.5px; font-weight:800; line-height:1.15; margin:1px 0 2px; } .aw-plaque span { display:block; font-size:11.5px; font-weight:600; color:#d9d3ff; line-height:1.2; } .aw-plaque em { flex:none; font-style:normal; font-size:18px; font-weight:800; line-height:1; text-align:center; color:#fff; } .aw-plaque em u { display:block; margin-top:2px; font-size:10.5px; text-decoration:none; color:#fcd34d; }
+    .aw-shine { position:absolute; top:-20px; bottom:-20px; left:-60px; width:46px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); transform:rotate(18deg); animation:awShine .9s 1.05s ease-in-out both; } @keyframes awShine { to { left:110%; } } .aw-rays { position:absolute; left:46px; top:46px; width:300px; height:300px; margin:-150px; border-radius:50%; background:repeating-conic-gradient(rgba(255,196,64,.42) 0 9deg,transparent 9deg 24deg); -webkit-mask:radial-gradient(circle,#000 18%,transparent 66%); mask:radial-gradient(circle,#000 18%,transparent 66%); animation:awRays 3.4s linear both; } @keyframes awRays { 0% { transform:scale(.2); opacity:0; } 18% { opacity:1; transform:scale(1) rotate(16deg); } 45% { opacity:.55; } 100% { opacity:0; transform:scale(1.05) rotate(80deg); } }
+    .aw s { position:absolute; left:42px; top:42px; width:8px; height:8px; border-radius:2px; background:var(--c); animation:awBit .8s calc(.36s + var(--t)) ease-out both; } @keyframes awBit { from { transform:rotate(var(--a)) translateY(0) scale(1.4); opacity:1; } to { transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(200deg) scale(.3); opacity:0; } }
+    .aw.all { height:112px; } .aw.all .aw-medal { width:112px; height:112px; } .aw.all .aw-ring { width:106px; height:106px; } .aw.all .aw-plaque { left:56px; top:14px; height:84px; padding-left:68px; background:linear-gradient(100deg,#7c2d12,#ea580c 55%,#ffb52e); } .aw.all .aw-plaque b { font-size:21px; } .aw.all .aw-plaque span { color:#fff3d6; } .aw.all .aw-plaque small, .aw.all .aw-plaque em u { color:#fff3b0; } .aw.all .aw-rays { left:56px; top:56px; width:380px; height:380px; margin:-190px; } .aw.all s { left:52px; top:52px; width:10px; height:10px; }
+    @media (orientation:landscape) and (max-height:500px) { .aw { top:74px; } } @media (prefers-reduced-motion:reduce) { .aw * { animation-duration:.01s !important; animation-delay:0s !important; } .aw s, .aw-rays, .aw-shine { display:none; } }
     /* are you sure? and sound */
     #localOverlay > div { border:0 !important; border-radius:28px !important; padding:22px 18px 18px !important; } #localOverlay h2 { color:#1b1f3b !important; font-weight:800 !important; } #localOverlay p { color:#6b7291 !important; font-size:14.5px !important; } #localOverlay button { border:0 !important; min-height:50px; } #localYes { background:#f0f1f8 !important; color:#1b1f3b !important; } #localNo { background:#10b981 !important; box-shadow:0 4px 0 #047857; }
     #settingsPanel { right:12px !important; top:66px !important; padding:8px !important; border:0 !important; border-radius:20px !important; box-shadow:0 16px 36px rgba(16,19,42,.34) !important; width:232px !important; } #settingsPanel button { align-items:center; padding:10px 12px !important; font-size:14px !important; color:#1b1f3b !important; border-radius:14px !important; } #settingsPanel button > span:last-child { color:#6b7291; font-weight:700; font-size:12.5px; } #settingsPanel button[data-on="1"] > span:last-child { padding:2px 10px; border-radius:99px; background:#e9faf3; color:#047857; }
@@ -1779,7 +1795,8 @@
         const best = Math.max(0, ...got.rows.filter(mine).map((r) => Number(r.score) || 0));
         if (entry.score <= best || (got.rows.length >= TOP && entry.score <= got.rows[TOP - 1].score)) return got;
         const row = { uid: who.uid, name: entry.name, score: entry.score, level: entry.level || 1, charId: entry.charId, skinId: entry.skinId || null, ts: entry.ts };
-        await within(mode === 'classic' ? worldRef(mode).add({ ...row, guest: !currentUser }) : worldRef(mode, day).doc(`${who.uid}_${entry.name.replace(/[^A-Z0-9]/gi, '-')}`).set(row), 8000);
+        const send = (v) => within(mode === 'classic' ? worldRef(mode).add({ ...v, guest: !currentUser }) : worldRef(mode, day).doc(`${who.uid}_${entry.name.replace(/[^A-Z0-9]/gi, '-')}`).set(v), 8000);
+        try { await send(row); } catch (e) { if (e.code !== 'permission-denied' || row.ts % 1 === 0) throw e; row.ts = Math.floor(row.ts); await send(row); }        // the score matters more than the badge
         const rows = [...got.rows.filter((r) => mode === 'classic' || !mine(r)), row].sort(byScore).slice(0, TOP);   // no need to read the list again
         keepTop(id, rows, (readJson(TOPS_KEY, {})[id] || {}).at || Date.now());
         return { rows };
@@ -1789,7 +1806,7 @@
     let boardTicket = 0;
     async function saveScoreAndRenderBoard() {               // end of a Classic or Daily game
       const mode = dailyMode ? 'daily' : 'classic', day = runDay, ticket = ++boardTicket, counts = !testGame && !runAssisted;
-      const entry = { name: playerName || 'PLAYER', score, level, charId: publicChar(), skinId: getEquippedSkinId(publicChar()) || null, ts: Date.now() };
+      const entry = { name: playerName || 'PLAYER', score, level, charId: publicChar(), skinId: getEquippedSkinId(publicChar()) || null, ts: daily5.stamp() };
       const show = (rows, world) => {
         if (ticket !== boardTicket || !leaderboardList) return;
         const list = rows.map((r) => ({ ...r, isCurrent: r.ts === entry.ts && r.name === entry.name })), place = list.findIndex((r) => r.isCurrent) + 1;
@@ -1805,21 +1822,27 @@
     }
     function saveClimb(steps) {                              // end of a Spiral High climb
       if (testGame || runAssisted || !(steps > 0)) return;
-      const entry = { name: playerName || 'PLAYER', score: steps, level: 1, charId: publicChar(), skinId: getEquippedSkinId(publicChar()) || null, ts: Date.now() };
+      const entry = { name: playerName || 'PLAYER', score: steps, level: 1, charId: publicChar(), skinId: getEquippedSkinId(publicChar()) || null, ts: daily5.stamp() };
       addLocal('spiral', entry); postWorld('spiral', entry);
     }
 
     function saveHeist(side, n, street) {                    // end of a Bounce Heist run: money banked, or arrests made
       if (testGame || runAssisted || !(n > 0)) return;
-      const entry = { name: playerName || 'PLAYER', score: n, level: street, charId: side, skinId: null, ts: Date.now() };
+      const entry = { name: playerName || 'PLAYER', score: n, level: street, charId: side, skinId: null, ts: daily5.stamp() };
       addLocal(side, entry); postWorld(side, entry);
     }
 
+    function saveStreak(days) {                              // once a day at most, when all five challenges are done
+      const entry = { name: playerName || 'PLAYER', score: days, level: 1, charId: publicChar(), skinId: getEquippedSkinId(publicChar()) || null, ts: daily5.stamp() }, key = 'rubber_jump_streak_board_v1';
+      const rows = listOf(readJson(key, [])), old = rows.find((x) => x.name === entry.name); if (!old || days >= old.score) writeJson(key, [...rows.filter((x) => x !== old), entry].sort(byScore).slice(0, TOP));
+      if (days > 1) postWorld('streak', entry);
+    }
     function boardRowsHtml(board, mode) {
+      if (mode === 'streak') return board.map((row, idx) => { const n = Math.max(0, Math.floor(Number(row.score) || 0)), on = Number(row.ts) >= new Date().setHours(0, 0, 0, 0) - 864e5; return `<div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${getCharSkinIconHtml(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}</span><small>${on ? 'Still going' : 'Ended'}</small><b class="lb-st">${daily5.flame(n, false, on)}${n}<em>${n === 1 ? 'day' : 'days'}</em></b></div>`; }).join('');
       return board.map((row, idx) => {
         const n = Number(row.score) || 0;
         return `
-        <div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${getCharSkinIconHtml(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}</span><small>${mode === 'spiral' ? spiral.zoneName(n) : `${mode === 'robber' || mode === 'cop' ? 'Street' : 'Level'} ${Number(row.level) || 1}`}</small><b>${mode === 'robber' ? '£' : ''}${fmt(n)}${mode === 'cop' ? `<em>${n === 1 ? 'arrest' : 'arrests'}</em>` : ''}${mode === 'spiral' ? `<em>${n === 1 ? 'step' : 'steps'}</em>` : ''}</b></div>
+        <div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${getCharSkinIconHtml(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}${daily5.badge(row.ts)}</span><small>${mode === 'spiral' ? spiral.zoneName(n) : `${mode === 'robber' || mode === 'cop' ? 'Street' : 'Level'} ${Number(row.level) || 1}`}</small><b>${mode === 'robber' ? '£' : ''}${fmt(n)}${mode === 'cop' ? `<em>${n === 1 ? 'arrest' : 'arrests'}</em>` : ''}${mode === 'spiral' ? `<em>${n === 1 ? 'step' : 'steps'}</em>` : ''}</b></div>
       `; }).join('');
     }
 
@@ -1827,8 +1850,8 @@
     const ranksUi = (() => {
       const box = document.getElementById('boardOverlay'), rows = document.getElementById('boardRows'), sub = document.getElementById('boardSub');
       const saved = readJson(RANKS_KEY, {}); let where = saved.where === 'world' ? 'world' : 'local', mode = 'classic', ticket = 0;
-      const about = { classic: 'Best Classic scores', daily: "Best scores on today's course", spiral: 'Highest Spiral High climbs', robber: 'Biggest Heist hauls', cop: 'Most Heist arrests' };
-      const empty = { classic: 'No Classic scores yet', daily: 'No scores on today\'s course yet', spiral: 'No climbs yet', robber: 'No hauls yet', cop: 'No arrests yet' }; let pair = 'robber';
+      const about = { classic: 'Best Classic scores', daily: "Best scores on today's course", spiral: 'Highest Spiral High climbs', robber: 'Biggest Heist hauls', cop: 'Most Heist arrests', streak: 'Longest challenge streaks' };
+      const empty = { classic: 'No Classic scores yet', daily: 'No scores on today\'s course yet', spiral: 'No climbs yet', robber: 'No hauls yet', cop: 'No arrests yet', streak: 'No streaks yet' }; let pair = 'robber';
       const note = (text) => { rows.innerHTML = `<div class="note">${text}</div>`; };
       async function show() {
         const mine = ++ticket, m = mode === 'heist' ? pair : mode, w = where, day = today();
@@ -2401,7 +2424,7 @@
       const big = { bull: 1.15, inner: 1.05, mid: 0.95, out: 0.85 }[tier] || 1;
       const easeOut = (k) => 1 - Math.pow(1 - k, 3);
 
-      const puddleMat = waterMat('#ffffff', 0.85);
+      const top = topOf(pos), puddleMat = trimTo(waterMat('#ffffff', 0.85), top.v);
       const tints = heroTints(); puddleMat.color.set(tints[0]); puddleMat.emissive.set(tints[0]).multiplyScalar(0.5);
       const puddle = new THREE.Mesh(kit.puddle, puddleMat);
       puddle.position.set(x, y, z);
@@ -2481,19 +2504,50 @@
     }, 512, 512);
     const slamPlane = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
     const SLAM_GLOW = [['#a855f7', '#6d28d9'], ['#ff8a1f', '#e63900'], ['#38bdf8', '#0369a1'], ['#facc15', '#e07b00'], ['#93c5fd', '#475f8a'], ['#e879f9', '#a21caf']];
+    // everything flat is trimmed to the top of the mound, so nothing hangs in the air past its edge
+    const trimTo = (mat, top) => { mat.onBeforeCompile = (sh) => { sh.uniforms.uTop = { value: top }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTop;').replace('#include <project_vertex>', '#include <project_vertex>\nvTop = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTop; uniform vec3 uTop;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (distance(vTop.xz, uTop.xy) > uTop.z) discard;'); }; mat.customProgramCacheKey = () => 'trim'; return mat; };
+    function topOf(pos) {                                       // the mound under a landing: { x, z, r }, as a vector that follows it if it moves
+      const v = new THREE.Vector3(pos.x, pos.z, MOUND_RADIUS * (demo ? HERO_SCALE : 1)); if (demo) return { v, step() {} };
+      let m = null, best = Infinity; for (let i = Math.max(0, currentMoundIndex - 2); i < Math.min(mounds.length, currentMoundIndex + 4); i++) { const q = mounds[i]; if (!q || Math.abs(q.y - pos.y) > 1.2) continue; const d = Math.hypot(q.x - pos.x, q.z - pos.z) - q.radius; if (d < best) { best = d; m = q; } }
+      const step = () => { if (m) v.set(m.x, m.z, m.radius * 0.985); }; if (best > 0.3) m = null; step(); return { v, step };
+    }
+    const slamWall = fxTexture((x) => { const g = x.createLinearGradient(0, 128, 0, 0); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 128); }, 8, 128);
+    const slamKit = { rim: new THREE.CylinderGeometry(1, 1, 1, 56, 1, true).translate(0, 0.5, 0), gem: new THREE.OctahedronGeometry(0.1), rock: new THREE.DodecahedronGeometry(0.13), bead: new THREE.SphereGeometry(0.1, 14, 10), spike: new THREE.ConeGeometry(0.13, 0.85, 5).translate(0, 0.42, 0) };
+    slamKit.gem.scale(0.8, 1.5, 0.8);
+    slamKit.bolt = [0, 1, 2].map((n) => { const s = new THREE.Shape(), L = [], R = []; for (let i = 0; i <= 7; i++) { const u = i / 7, x = i === 0 ? 0 : Math.sin(i * 2.3 + n * 2.1) * 0.2 * (1 - u * 0.2), w = 0.022 + u * 0.05; L.push([x - w, u * 3]); R.unshift([x + w, u * 3]); } [...L, ...R].forEach(([a, b], i) => s[i ? 'lineTo' : 'moveTo'](a, b)); return new THREE.ShapeGeometry(s); });
+    let slamKept = false;
+    // ---- his Hero Landing power: the whole mound takes the hit, and each form breaks it in its own way ----
+    function heroImpact(pos, top, form, big, glow, vein, tints) {
+      const y = pos.y, out = (k) => 1 - Math.pow(1 - k, 3), TAU = Math.PI * 2, spin = Math.random() * TAU;
+      const inside = (a, far) => { const x = pos.x + Math.sin(a) * far, z = pos.z + Math.cos(a) * far, dx = x - top.v.x, dz = z - top.v.y, d = Math.hypot(dx, dz), m = top.v.z * 0.9; return d > m ? [top.v.x + dx / d * m, top.v.y + dz / d * m] : [x, z]; };   // always a spot on the mound
+      const lit = (c, e, o = {}) => new THREE.MeshPhongMaterial({ color: c, emissive: e, shininess: 90, specular: '#ffffff', transparent: true, ...o }), glowy = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
+      // the wave reaches the edge and the rim lights up
+      const rim = new THREE.Mesh(slamKit.rim, new THREE.MeshBasicMaterial({ map: slamWall, color: glow, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      addFx(rim, 0.62, 0.1, (k, o) => { top.step(); o.position.set(top.v.x, y - 0.02, top.v.y); const r = top.v.z * 1.015; o.scale.set(r, 0.12 + Math.sin(Math.min(1, k * 1.25) * Math.PI) * 0.75 * big, r); o.material.opacity = 0.95 * Math.pow(1 - k, 1.2); });
+      const toss = (geo, mat, n, high, size, life, floor = 0.06) => { for (let i = 0; i < n; i++) { const a = spin + i / n * TAU + (i % 3) * 0.22, [ex, ez] = inside(a, 0.75 + (i * 0.37 % 1) * 0.75), h = high * (0.65 + (i * 0.61 % 1) * 0.6), s = size * (0.7 + (i * 0.43 % 1) * 0.7), m = new THREE.Mesh(geo, mat(i)); addFx(m, life * (0.85 + (i % 4) * 0.07), 0, (k, o) => { const q = Math.min(1, k / 0.78), sx = pos.x + (ex - pos.x) * 0.25, sz = pos.z + (ez - pos.z) * 0.25; o.position.set(sx + (ex - sx) * q, y + floor + 4 * h * q * (1 - q), sz + (ez - sz) * q); o.rotation.set(q * (5 + i % 4), q * 4, i); o.scale.setScalar(s * (k > 0.78 ? 1 - (k - 0.78) / 0.22 : 1)); o.material.opacity = 1; }); } };
+      const rise = (map, colors, n, size) => { for (let i = 0; i < n; i++) { const a = spin + i * 2.4, r0 = 0.3 + (i * 0.37 % 1) * 0.6, s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: colors[i % colors.length], transparent: true, depthWrite: false, fog: false })); addFx(s, 0.75 + (i % 4) * 0.08, (i % 5) * 0.03, (k, o) => { const g = a + k * 2.4; o.position.set(pos.x + Math.sin(g) * r0 * (1 - k * 0.3), y + 0.15 + out(k) * (1.5 + (i % 3) * 0.4), pos.z + Math.cos(g) * r0 * (1 - k * 0.3)); o.scale.setScalar(size * (1 - k * k)); o.material.opacity = 1 - k * k; o.material.rotation = k * 4; }); } };
+      if (form === 0) { toss(slamKit.gem, (i) => i % 2 ? lit('#fbbf24', '#8a5a00') : lit('#a855f7', '#4c1d95'), 14, 1.5, 1.05 * big, 0.8); rise(starTex, ['#fde68a', '#f5b8ff'], 7, 0.2); }
+      else if (form === 1) { toss(slamKit.rock, (i) => lit(i % 3 ? '#4a2418' : '#ff8a1f', i % 3 ? '#4d1204' : '#b83a00', { flatShading: true }), 12, 1.35, 1.15 * big, 0.85); rise(puffTex, ['#ffd23f', '#ff7a1a', '#ff4d1a'], 14, 0.13); }
+      else if (form === 2) { for (let i = 0; i < 11; i++) { const a = spin + i / 11 * TAU, [x, z] = inside(a, 0.72 + (i % 3) * 0.2), m = new THREE.Mesh(slamKit.spike, lit(i % 2 ? '#7dd3fc' : '#e0f7ff', '#1d7fc4', { flatShading: true })), s = (0.7 + (i % 4) * 0.2) * big; m.rotation.set(Math.cos(a) * 0.42, 0, -Math.sin(a) * 0.42); addFx(m, 0.95, i * 0.012, (k, o) => { const up = k < 0.12 ? out(k / 0.12) * 1.12 : k < 0.2 ? 1.12 - (k - 0.12) * 1.5 : k < 0.68 ? 1 : 1 - (k - 0.68) / 0.32; o.position.set(x, y - 0.04, z); o.scale.set(s, Math.max(0.01, s * up), s); o.material.opacity = 0.95; }); } }
+      else if (form === 3) { for (let i = 0; i < 6; i++) { const a = spin + i / 6 * TAU, [x, z] = inside(a, 1.05), g = new THREE.Group(); const m = new THREE.Mesh(slamKit.bolt[i % 3], glowy('#f3fbff')), h = new THREE.Mesh(slamKit.bolt[i % 3], glowy('#1d9bf0')); [h, m].forEach((q, j) => { addFx(q, 0.42, i * 0.045, (k, o) => { o.position.set(x, y + 0.03, z); o.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z); o.scale.set(j ? 1 : 1.5, big * (0.75 + (i % 3) * 0.12), 1); o.material.opacity = (Math.sin(k * 40 + i) > -0.35 ? 1 : 0.15) * (1 - k * k) * (j ? 1 : 0.55); }); }); } toss(slamKit.gem, () => glowy('#fff27a'), 8, 0.9, 0.55, 0.55); }
+      else if (form === 4) toss(slamKit.bead, (i) => lit(i % 3 ? '#7c8aa3' : '#4f6da3', '#0f1726', { shininess: 160 }), 16, 1.5, 1.15 * big, 0.85);
+      else { rise(starTex, ['#fde047', '#f0abfc', '#67e8f9', '#ffffff'], 16, 0.25); toss(slamKit.bead, (i) => glowy(['#e879f9', '#22d3ee', '#a78bfa'][i % 3]), 9, 1.2, 0.6, 0.8); }
+    }
     function heroSlam(pos, tier) {
-      const faces = demo && demo.item.char.id === 'drop' ? demo.item.faces : player.userData.faces, S = faces && faces.state, tints = HERO_TINTS[(S && S.form) || 0], big = tier === 'bull' ? 1 : tier === 'inner' ? 0.86 : 0.74, spin = Math.random() * 6.28, [glow, vein] = SLAM_GLOW[(S && S.form) || 0];
+      const faces = demo && demo.item.char.id === 'drop' ? demo.item.faces : player.userData.faces, S = faces && faces.state, form = (S && S.form) || 0, tints = HERO_TINTS[form], big = tier === 'bull' ? 1 : tier === 'inner' ? 0.86 : 0.74, spin = Math.random() * 6.28, [glow, vein] = SLAM_GLOW[form], top = topOf(pos), power = dropHas('splash');
       sfx.playSlam(big); if (S) S.flash = big;
-      const flat = (map, color, y, extra = {}) => { const m = new THREE.Mesh(slamPlane, new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, fog: false, ...extra })); m.position.set(pos.x, pos.y + y, pos.z); m.rotation.y = spin; m.renderOrder = 2; return m; }, out = (k) => 1 - Math.pow(1 - k, 4);
-      addFx(flat(slamPool, glow, 0.055), 0.5, 0, (k, o) => { o.scale.setScalar((0.7 + out(k) * 1.15) * big); o.material.opacity = Math.pow(1 - k, 1.25); });
-      addFx(flat(slamCracks, vein, 0.065), 0.62, 0, (k, o) => { o.scale.setScalar((0.75 + out(Math.min(1, k * 2.2)) * 1.12) * big); o.material.opacity = Math.min(1, 1.5 * (1 - k)); });
-      addFx(flat(slamCracks, '#ffffff', 0.075), 0.16, 0, (k, o) => { o.scale.setScalar((0.7 + out(Math.min(1, k * 1.4)) * 1.05) * big); o.material.opacity = 0.95 * (1 - k); });
+      const flat = (map, color, y) => { const m = new THREE.Mesh(slamPlane, trimTo(new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, fog: false }), top.v)); m.position.set(pos.x, pos.y + y, pos.z); m.rotation.y = spin; m.renderOrder = 2; return m; }, out = (k) => 1 - Math.pow(1 - k, 4), wide = power ? 1.75 : 1;
+      if (!slamKept) { slamKept = true; const keep = flat(slamPool, glow, 0); keep.material.opacity = 0; keep.scale.setScalar(0.001); keep.frustumCulled = false; scene.add(keep); }                // keeps the trimmed paint ready, so later landings don't hitch
+      addFx(flat(slamPool, glow, 0.055), power ? 0.7 : 0.5, 0, (k, o) => { top.step(); o.scale.setScalar((0.7 + out(k) * 1.15) * big * wide); o.material.opacity = Math.pow(1 - k, 1.25); });
+      addFx(flat(slamCracks, vein, 0.065), power ? 0.95 : 0.62, 0, (k, o) => { o.scale.setScalar((0.75 + out(Math.min(1, k * 2.2)) * 1.12) * big * wide); o.material.opacity = Math.min(1, 1.5 * (1 - k)); });
+      addFx(flat(slamCracks, '#ffffff', 0.075), power ? 0.24 : 0.16, 0, (k, o) => { o.scale.setScalar((0.7 + out(Math.min(1, k * 1.4)) * 1.05) * big * wide); o.material.opacity = 0.95 * (1 - k); });
       const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: slamPool, color: tints[3], transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); flare.position.set(pos.x, pos.y + 0.3, pos.z);
       addFx(flare, 0.24, 0, (k, o) => { o.scale.set((2.2 + k * 2.4) * big, (1.5 + k * 0.5) * big, 1); o.material.opacity = 0.75 * (1 - k); });
+      if (power) heroImpact(pos, top, form, big, glow, vein, tints);
     }
     function landingFx(pos, tier = 'mid', charId = selectedCharId) {
-      if (charId === 'drop') heroSlam(pos, tier);
-      (LANDING_EFFECTS[charId === 'drip' || (charId === 'drop' && dropHas('splash')) ? 'splat' : landingEffectId] || LANDING_EFFECTS.classic)(pos, tier);
+      if (charId === 'drop') { heroSlam(pos, tier); return; }
+      (LANDING_EFFECTS[charId === 'drip' ? 'splat' : landingEffectId] || LANDING_EFFECTS.classic)(pos, tier);
     }
 
     // Springy bounce for the mound and character after touchdown (in game)
@@ -7488,12 +7542,12 @@
       function finish() {                                                                      // all five are done
         if (full()) return; S.days = alive() ? S.days + 1 : 1; S.last = today(); S.best = Math.max(S.best, S.days); S.lost = 0; party = Math.max(party, 1); if (!pretend) addXp(BONUS);
         if (S.days >= GOAL && !S.won) { S.won = true; party = 2; give(); }
-        showScorePop(party === 2 ? '🎁 14 DAYS! See what was under the cover' : `🔥 ALL FIVE DONE! Day ${S.days}`, '#fdba74'); sfx.play1Up(); buzz([40, 40, 40, 40, 160]);
+        if (!pretend) saveStreak(S.days);
       }
       const give = () => { if (unlockedCharIds.has('drip') && !dripPass) return; unlockedCharIds.add('drip'); if (!pretend) { dripPass = false; saveUnlockedChars(); } };
       function bump(i, amount, best) {
         const t = setOf().list[i]; if (S.done[i]) return; const v = Math.min(t.goal, best ? Math.max(S.have[i], amount) : S.have[i] + amount); if (v === S.have[i]) return; S.have[i] = v;
-        if (v >= t.goal) { S.done[i] = true; if (!pretend) addXp(XP); const n = S.done.filter(Boolean).length; if (n < 5) showScorePop(`✅ Challenge done! ${n} of 5`, '#86efac'); else finish(); save(true); } else save(false);
+        if (v >= t.goal) { S.done[i] = true; if (!pretend) addXp(XP); const n = S.done.filter(Boolean).length; award(t, n); if (n === 5) { const first = !full(); finish(); if (first) award(null, 5); } save(true); } else save(false);
       }
       const now = () => heist.on || race.on || unlimitedLives || alwaysBull ? '' : spiral.on ? 's' : dailyMode ? 'd' : 'c';
       function mark(what, amount = 1) {
@@ -7515,7 +7569,10 @@
 
       // ---- the pictures: a flame that grows, and the trail of fourteen days ----
       const FLAME = 'M12 1.500c1.200 3.600 6.800 6.600 6.800 12.800a6.800 7.200 0 0 1-13.600 0c0-2.700 1.300-4.700 2.700-6.300.200 1.700.800 2.700 1.700 3.300C9.300 7.500 10 4 12 1.500z', CORE = 'M12.100 11.500c.700 1.700 2.900 2.900 2.900 5.700a3 3.500 0 0 1-6 0c0-1.300.600-2.200 1.200-2.900.200.700.500 1.100.900 1.300-.100-1.500.200-3 1-4.100z';
-      const flame = (n, lit) => { const k = Math.min(1, n / GOAL), a = n ? (k > 0.7 ? '#ff3d6e' : k > 0.35 ? '#ff6a1f' : '#ff9421') : '#4a5080', b = n ? '#ffd23f' : '#636aa0'; return `<svg viewBox="0 0 24 24" class="fl ${n ? 'on' : ''} ${lit ? 'lit' : ''}"><path d="${FLAME}" style="fill:${a};stroke:none"/><path class="fc" d="${CORE}" style="fill:${b};stroke:none"/></svg>`; };
+      const FLAMES = [[1, 'First spark', '#ff9421', '#ffd23f'], [7, 'Full burn', '#ff6a1f', '#ffd23f'], [14, 'Red hot', '#ff2f5e', '#ffc23f'], [30, 'Blue blaze', '#2f7bff', '#9be8ff'], [50, 'Violet fury', '#9333ea', '#f5b8ff'], [75, 'Emerald fire', '#0fae72', '#c8ff9b'], [100, 'Rainbow', 'url(#fgR)', '#ffffff'], [200, 'White heat', '#cfe6ff', '#ffffff'], [365, 'Legend', 'url(#fgG)', '#fffbe0']];
+      const rank = (n) => FLAMES.reduce((a, f, i) => n >= f[0] ? i : a, -1);
+      const flame = (n, lit, on = true) => { const f = FLAMES[Math.max(0, rank(n))], a = n && on ? f[2] : '#4a5080', b = n && on ? f[3] : '#8a91c4'; return `<svg viewBox="0 0 24 24" class="fl ${n && on ? 'on' : ''} ${lit ? 'lit' : ''}"><path d="${FLAME}" style="fill:${a};stroke:none"/><path class="fc" d="${CORE}" style="fill:${b};stroke:none"/></svg>`; };
+      const held = (ts) => Math.round(((Number(ts) || 0) % 1) * 1000), badge = (ts) => { const n = held(ts); return n > 1 && n < 1000 ? `<span class="lb-fl">${flame(n)}${n}</span>` : ''; }, stamp = () => Date.now() + (pretend ? 0 : Math.min(999, streak())) / 1000;
       const CLOTH = '<svg viewBox="0 0 24 24" class="cl"><path d="M12 2.500c3.200 0 4 2.300 4.300 5 .500 4.600 1.700 9 4.700 13.500-1.600.900-3-.300-4.500 0s-3 .900-4.500 0-3 .300-4.500 0-2.900.900-4.500 0c3-4.500 4.200-8.900 4.700-13.500.300-2.700 1.100-5 4.300-5z" style="fill:#7c3aed;stroke:none"/><path d="M10.200 9.200c.200-2.400 3.800-2.300 3.800.100 0 1.600-1.900 1.700-1.900 3.400M12.100 15.500v.100" style="fill:none;stroke:#fcd34d;stroke-width:1.700;stroke-linecap:round"/></svg>';
       const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>', icon = (m) => m === 'a' ? '<svg viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/></svg>' : document.querySelector(`#carouselOverlay .mn-modes [data-mode="${{ c: 'classic', d: 'daily', s: 'spiral' }[m]}"] svg`).outerHTML;
       function chip() { fresh(); const n = streak(), left = S.done.filter((d) => !d).length; $('mnStreak').innerHTML = `${flame(n, full())}<span><b>${n}${S.won ? '' : `<i> of ${GOAL}</i>`}</b><small>day streak</small></span>${S.won ? '' : CLOTH}`; $('mnStreak').setAttribute('aria-label', `${n} day streak. ${left ? `${left} challenges left today` : 'All done today'}`); $('mnMissionDot').textContent = full() ? '' : left || ''; }
@@ -7523,11 +7580,31 @@
       function draw(stamp) {
         fresh(); const t = setOf(), n = streak(), done = full(), count = S.done.filter(Boolean).length;
         $('skFlame').innerHTML = flame(n, done); $('skNum').textContent = n; $('skWord').textContent = 'day streak';
-        const toGo = GOAL - n; $('skTip').innerHTML = S.won ? `You earned <b>The Drip</b>. Best streak: ${S.best}` : S.lost ? `Your ${S.lost}-day streak ended. <b>Start a new one today</b>` : done ? `<b>${toGo} ${toGo === 1 ? 'day' : 'days'} to go.</b> Come back tomorrow` : n ? `<b>Do today's five</b> to reach day&nbsp;${n + 1}` : '<b>14 days in a row</b> lifts the cover';
-        $('skDays').hidden = S.won; $('skDays').innerHTML = Array.from({ length: GOAL }, (_, i) => { const on = i < n, next = !done && i === n; return `<span class="${on ? 'on' : ''} ${next ? 'next' : ''} ${stamp && i === n - 1 ? 'stamp' : ''} ${i === GOAL - 1 ? 'fin' : ''}">${on ? TICK : i === GOAL - 1 ? CLOTH : i + 1}</span>`; }).join('');
+        const toGo = GOAL - n; $('skTip').innerHTML = S.won ? (S.lost ? `Your ${S.lost}-day streak ended. <b>Best: ${S.best}</b>` : `<b>${n ? FLAMES[rank(n)][1] : 'No flame yet'}</b><br>Best streak: ${S.best}`) : S.lost ? `Your ${S.lost}-day streak ended. <b>Start a new one today</b>` : done ? `<b>${toGo} ${toGo === 1 ? 'day' : 'days'} to go.</b> Come back tomorrow` : n ? `<b>Do today's five</b> to reach day&nbsp;${n + 1}` : '<b>14 days in a row</b> lifts the cover';
+        $('skDays').hidden = S.won; $('skNext').hidden = !S.won; if (S.won) medals(n); $('skDays').innerHTML = Array.from({ length: GOAL }, (_, i) => { const on = i < n, next = !done && i === n; return `<span class="${on ? 'on' : ''} ${next ? 'next' : ''} ${stamp && i === n - 1 ? 'stamp' : ''} ${i === GOAL - 1 ? 'fin' : ''}">${on ? TICK : i === GOAL - 1 ? CLOTH : i + 1}</span>`; }).join('');
         $('skRule').textContent = S.won ? 'Do all five to keep your streak' : 'Miss a day and your streak resets';
         $('skName').textContent = t.name; $('skCount').textContent = done ? 'All done' : `${count} of 5`; $('skLeft').textContent = done ? `New ones in ${left()}` : `${left()} left`;
         $('missionsList').innerHTML = t.list.map((m, i) => { const ok = S.done[i], w = { c: 'Classic', d: 'Daily', s: 'Spiral', a: 'Any mode' }[m.mode]; return `<${ok ? 'div' : 'button type="button"'} class="ms m-${m.mode} ${ok ? 'done' : ''}" data-i="${i}"><i>${ok ? TICK : icon(m.mode)}</i><div><b>${escapeHtml(m.text)}</b><small><em>${w}</em><div class="xb-bar"><div style="width:${S.have[i] / m.goal * 100}%"></div></div><span>${ok ? 'Done' : `${S.have[i]} of ${m.goal}`}</span></small></div></${ok ? 'div' : 'button'}>`; }).join('');
+      }
+      function medals(n) {
+        const at = rank(n), next = FLAMES[at + 1], from = at < 0 ? 0 : FLAMES[at][0];
+        $('skNext').innerHTML = `<div class="sk-nx"><span>${next ? `Next flame: <b>${next[1]}</b>` : '<b>Every flame earned</b>'}</span><span>${next ? `${next[0] - n} ${next[0] - n === 1 ? 'day' : 'days'} to go` : ''}</span></div><div class="xb-bar"><div style="width:${next ? (n - from) / (next[0] - from) * 100 : 100}%"></div></div><div class="sk-md">${FLAMES.slice(2).map((f) => `<span class="${S.best >= f[0] ? 'got' : ''} ${at >= 0 && FLAMES[at] === f ? 'now' : ''}">${flame(f[0], false, S.best >= f[0])}<small>${f[0]}</small></span>`).join('')}</div>`;
+      }
+      // ---- the award: a medal drops in, opens into a plaque in the challenge colours, then flies off to the streak ----
+      const line = []; let showing = false;
+      function award(t, n) { line.push({ t, n, day: S.days }); if (!showing) next(); }
+      function next() {
+        const a = line.shift(); if (!a) { showing = false; return; } showing = true; const all = !a.t, days = streak(), el = document.createElement('div'); el.className = `aw ${all ? 'all' : ''}`; el.setAttribute('role', 'status');
+        const mode = all ? '' : { c: 'Classic', d: 'Daily', s: 'Spiral', a: 'Any mode' }[a.t.mode], ring = Array.from({ length: 5 }, (_, i) => { const p = (g) => [(50 + 42 * Math.sin(g)).toFixed(2), (50 - 42 * Math.cos(g)).toFixed(2)], g0 = i / 5 * 6.2832 + 0.10, g1 = (i + 1) / 5 * 6.2832 - 0.10; return `<path class="${i < a.n ? 'on' : ''} ${i === a.n - 1 && !all ? 'new' : ''}" d="M${p(g0)} A42 42 0 0 1 ${p(g1)}"/>`; }).join('');
+        const extra = all ? (party === 2 ? 'Go and see what was under the cover' : S.won ? (next2(days) || `Best: ${S.best}`) : `${GOAL - days} ${GOAL - days === 1 ? 'day' : 'days'} to the reveal`) : `${mode} · ${a.n} of 5`;
+        el.innerHTML = `<div class="aw-rays"></div><div class="aw-plaque"><i class="aw-shine"></i><div><small>${all ? 'All five done' : 'Daily challenge'}</small><b>${all ? `${days}-day streak!` : escapeHtml(a.t.text)}</b><span>${extra}</span></div><em>+${all ? BONUS : XP}<u>XP</u></em></div><div class="aw-medal"><svg class="aw-ring" viewBox="0 0 100 100">${ring}</svg><div>${all ? flame(days, true) : flame(Math.max(1, days), true)}</div>${all ? `<strong>${days}</strong>` : `<strong class="tk">${TICK}</strong>`}</div>${Array.from({ length: all ? 22 : 12 }, (_, i) => `<s style="--a:${i / (all ? 22 : 12) * 360 + (i % 3) * 9}deg;--d:${70 + (i * 37) % 80}px;--c:${['#ffb52e', '#ff6a1f', '#c084fc', '#fde68a'][i % 4]};--t:${(i % 5) * 0.03}s"></s>`).join('')}`;
+        document.body.appendChild(el); jingle(all); buzz(all ? [40, 40, 40, 40, 160] : [25, 40, 60]); const stay = all ? 3900 : 3000; setTimeout(() => el.classList.add('out'), stay); setTimeout(() => { el.remove(); next(); }, stay + 420);
+      }
+      const next2 = (n) => { const f = FLAMES[rank(n)]; return f && f[0] === n ? `New flame: ${f[1]}` : ''; };
+      function jingle(all) {                                                                   // its own sound: a low whoosh of flame, then bright bells
+        if (!soundEnabled) return; ensureAudio(); const c = audioCtx, t = c.currentTime, bell = (f, at, len, vol) => [[1, 1], [2.76, 0.35], [5.4, 0.14]].forEach(([k, v]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol * v, t + at + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + at + len / k ** 0.5); o.connect(g); g.connect(c.destination); o.start(t + at); o.stop(t + at + len + 0.05); });
+        const n = Math.floor(c.sampleRate * 0.45), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(1500, t + 0.24); f.frequency.exponentialRampToValueAtTime(400, t + 0.44); g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.26, t + 0.18); g.gain.exponentialRampToValueAtTime(0.001, t + 0.44); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+        (all ? [[523.3, 0.16], [659.3, 0.27], [784, 0.38], [1046.5, 0.49], [1318.5, 0.66], [1568, 0.66]] : [[659.3, 0.16], [987.8, 0.27], [1318.5, 0.38]]).forEach(([q, at]) => bell(q, at, all ? 1.1 : 0.8, 0.15));
       }
       function open() { fresh(); const p = party; party = 0; $('missionsOverlay').classList.remove('hidden'); $('skWon').hidden = true; draw(p > 0); if (p === 2) $('skTip').innerHTML = '<b>14 days in a row!</b> Here it comes…'; tarp.open(streak(), S.won && p !== 2, p === 2, () => { draw(); $('skWon').hidden = false; }); if (p === 1) sfx.play1Up(); }
       function close() { $('missionsOverlay').classList.add('hidden'); tarp.close(); chip(); }
@@ -7541,7 +7618,7 @@
       $('skPlay').addEventListener('click', () => { close(); rebuildCarouselItems(); selectCarouselChar('drip'); setPlayerCharacter('drip'); });
       // back on the menu with something to celebrate: wait for any other pop-up to finish first
       setInterval(() => { if (!party || gameState !== State.CAROUSEL || race.inRoom || [...document.querySelectorAll('[id$="Overlay"], .end-wrap, #packPop')].some((e) => e.id !== 'carouselOverlay' && e.id !== 'loadingOverlay' && e.getClientRects().length)) return; open(); }, 700);
-      return { cloth: CLOTH, landed, fell, mark, merge, chip, open, setOf, get state() { return S; }, streak };
+      return { cloth: CLOTH, flame, badge, stamp, award, landed, fell, mark, merge, chip, open, setOf, get state() { return S; }, streak };
     })();
     function onLanded(mound, tier) {
       daily5.landed(tier);
