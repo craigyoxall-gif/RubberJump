@@ -532,6 +532,7 @@
         <span class="mn-who"><div><span id="carouselPlayerName"></span><span class="mn-xp"><span id="carouselXp">0</span> XP</span></div><div class="mn-bar"><div id="mnXpFill" style="width:0"></div></div><div id="mnNext"></div></span>
       </button>
       <button id="mnStreak" type="button"></button>
+      <div id="mnWorld" role="status" aria-live="off"></div>
       <button id="mnGear" type="button" aria-label="Sound settings"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500l5 4v-13l-5 4zM16 9a4.200 4.200 0 0 1 0 6M18.600 6.300a8 8 0 0 1 0 11.400"/></svg></button>
     </header>
     <section id="mnStage">
@@ -898,6 +899,8 @@
     .aw s { position:absolute; left:42px; top:42px; width:8px; height:8px; border-radius:2px; background:var(--c); animation:awBit .8s calc(.36s + var(--t)) ease-out both; } @keyframes awBit { from { transform:rotate(var(--a)) translateY(0) scale(1.4); opacity:1; } to { transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(200deg) scale(.3); opacity:0; } }
     .aw.all { height:112px; } .aw.all .aw-medal { width:112px; height:112px; } .aw.all .aw-ring { width:106px; height:106px; } .aw.all .aw-plaque { left:56px; top:14px; height:84px; padding-left:68px; background:linear-gradient(100deg,#7c2d12,#ea580c 55%,#ffb52e); } .aw.all .aw-plaque b { font-size:21px; } .aw.all .aw-plaque span { color:#fff3d6; } .aw.all .aw-plaque small, .aw.all .aw-plaque em u { color:#fff3b0; } .aw.all .aw-rays { left:56px; top:56px; width:380px; height:380px; margin:-190px; } .aw.all s { left:52px; top:52px; width:10px; height:10px; }
     @media (orientation:landscape) and (max-height:500px) { .aw { top:74px; } } @media (prefers-reduced-motion:reduce) { .aw * { animation-duration:.01s !important; animation-delay:0s !important; } .aw s, .aw-rays, .aw-shine { display:none; } }
+    .dw-title { position:fixed; z-index:44; left:12px; right:12px; top:max(24%,140px); text-align:center; color:#fff; pointer-events:none; text-shadow:0 2px 0 rgba(16,19,42,.55),0 6px 26px rgba(16,19,42,.7); animation:dwT 3.3s ease both; } .dw-title small { display:block; font-size:15px; font-weight:700; } .dw-title b { display:block; font-size:clamp(38px,11vw,76px); font-weight:800; line-height:1.02; letter-spacing:-.01em; } @keyframes dwT { 0% { opacity:0; transform:translateY(16px) scale(.92); } 14%,74% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-12px); } } @media (orientation:landscape) and (max-height:500px) { .dw-title { top:74px; } .dw-title b { font-size:44px; } }
+    #mnWorld { position:absolute; right:12px; top:calc(100% + 8px); max-width:46vw; padding:6px 13px 7px; border-radius:18px; background:rgba(27,31,59,.82); color:#fff; text-align:right; pointer-events:none !important; opacity:0; transform:translateY(-6px); transition:opacity .28s, transform .28s; } #mnWorld.in { opacity:1; transform:none; } #mnWorld small { display:block; font-size:10.5px; font-weight:600; color:#c7cbe6; line-height:1.2; } #mnWorld b { display:block; font-size:15px; font-weight:800; line-height:1.15; } @media (min-width:900px) and (min-height:501px) { #mnWorld { right:24px; } #mnWorld b { font-size:18px; } #mnWorld small { font-size:12px; } } @media (orientation:landscape) and (max-height:500px) { #mnWorld { right:10px; } }
     /* are you sure? and sound */
     #localOverlay > div { border:0 !important; border-radius:28px !important; padding:22px 18px 18px !important; } #localOverlay h2 { color:#1b1f3b !important; font-weight:800 !important; } #localOverlay p { color:#6b7291 !important; font-size:14.5px !important; } #localOverlay button { border:0 !important; min-height:50px; } #localYes { background:#f0f1f8 !important; color:#1b1f3b !important; } #localNo { background:#10b981 !important; box-shadow:0 4px 0 #047857; }
     #settingsPanel { right:12px !important; top:66px !important; padding:8px !important; border:0 !important; border-radius:20px !important; box-shadow:0 16px 36px rgba(16,19,42,.34) !important; width:232px !important; } #settingsPanel button { align-items:center; padding:10px 12px !important; font-size:14px !important; color:#1b1f3b !important; border-radius:14px !important; } #settingsPanel button > span:last-child { color:#6b7291; font-weight:700; font-size:12.5px; } #settingsPanel button[data-on="1"] > span:last-child { padding:2px 10px; border-radius:99px; background:#e9faf3; color:#047857; }
@@ -2270,6 +2273,7 @@
       saturnMat.opacity = spaceAlpha;
       saturnRingMat.opacity = spaceAlpha * 0.85;
       moonMat.opacity = spaceAlpha;
+      daySky.tick(dt);
     }
 
     const particles = [];
@@ -5550,14 +5554,14 @@
         add(new THREE.DodecahedronGeometry(size * radius / 1.6), stone, x, y, z).rotation.set(a, a * 2, 0);
       });
 
-      if (type === 'grass') {                            // vines, leaves and little flowers
-        const vine = std('#3f9a14'), leaf = std('#7ddc3a');
+      if (type === 'grass' || st.green) {                // vines, leaves and little flowers
+        const [vc, lc, fc] = st.green || ['#3f9a14', '#7ddc3a', ['#f472b6', '#ffffff', '#fde047', '#f472b6']], vine = std(vc), leaf = std(lc);
         [[0.9, 0.95], [2.7, 0.7], [4.9, 1.1], [5.9, 0.6]].forEach(([a, len]) => {
           const pts = [0, 0.33, 0.66, 1].map((t) => { const [x, z] = at(a + Math.sin(t * 5) * 0.05, radius * (1.03 - t * t * 0.3)); return new THREE.Vector3(x, -0.3 - t * len, z); });
           add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.022, 5, false), vine);
           pts.slice(1).forEach((q, i) => { const l = add(new THREE.SphereGeometry(0.085, 8, 6), leaf, q.x * 1.03, q.y, q.z * 1.03); l.scale.set(1, 0.6, 0.5); l.rotation.set(0, a, i % 2 ? 0.7 : -0.7); });
         });
-        [[0.25, '#f472b6'], [1.55, '#ffffff'], [3.55, '#fde047'], [5.15, '#f472b6']].forEach(([a, petal]) => {
+        [0.25, 1.55, 3.55, 5.15].map((a, i) => [a, fc[i]]).forEach(([a, petal]) => {
           const flower = new THREE.Group(), pm = std(petal, { roughness: 0.4 });
           for (let i = 0; i < 5; i++) { const b = i / 5 * Math.PI * 2; const q = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), pm); q.position.set(Math.cos(b) * 0.075, Math.sin(b) * 0.075, 0); q.scale.z = 0.45; flower.add(q); }
           const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), std('#f59e0b')); eye.position.z = 0.025; flower.add(eye);
@@ -5597,7 +5601,7 @@
         const spring = std('#fde047', { roughness: 0.25, metalness: 0.3 });
         [[-0.5, 0.98], [-0.78, 0.82], [-1.06, 0.68]].forEach(([y, r]) => { add(new THREE.TorusGeometry(radius * r, 0.07, 8, 48), spring, 0, y, 0).rotation.x = Math.PI / 2; });
       } else {                                           // mini: glowing crystals underneath
-        const crystal = std('#c084fc', { emissive: '#7e22ce', emissiveIntensity: 0.7, roughness: 0.15, flatShading: true });
+        const crystal = std(st.gem ? st.gem[0] : '#c084fc', { emissive: st.gem ? st.gem[1] : '#7e22ce', emissiveIntensity: 0.7, roughness: 0.15, flatShading: true });
         [[0, 0, -2.1, 0.2], [1.2, 0.45, -1.5, 0.13], [3.6, 0.62, -1.05, 0.12], [5.2, 0.35, -1.75, 0.11]].forEach(([a, r, y, size]) => {
           const [x, z] = at(a, r * radius);
           add(new THREE.OctahedronGeometry(size), crystal, x, y, z).scale.y = 1.9;
@@ -7003,6 +7007,7 @@
       jumpProgress = 0;
       jumpDuration = 0.52 + charge * 0.14;
       jumpPeak = 3.2 + charge * 2.2;
+      { const f = daySky.float(); jumpDuration *= 1 + f * 0.5; jumpPeak *= 1 + f * 0.4; }          // out in space he hangs in the air; how far he goes is the same
       gameState = State.JUMPING;
       if (powerFill) powerFill.style.clipPath = `inset(0 calc(100% - 0%) 0 0 round 10px)`;
       if (powerPct) powerPct.textContent = '0%';
@@ -7342,7 +7347,7 @@
     const skyMix = new THREE.Color(), skyNow = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
     let skyAmount = 0, skyStarted = false;
     function tintSky(colors, fog, dt) {          // blend the current world's sky over the altitude sky
-      const world = gameState === State.CAROUSEL ? menuStage.sky() : gameState === State.NAME ? SELECT_SKY : gameState === State.LOADING ? null : heist.on ? heist.sky() : spiral.on ? spiral.sky() : WORLDS[worldIndex(level)].sky;
+      const world = gameState === State.CAROUSEL ? menuStage.sky() : gameState === State.NAME ? SELECT_SKY : gameState === State.LOADING ? null : heist.on ? heist.sky() : spiral.on ? spiral.sky() : dailyMode ? daySky.sky() : WORLDS[worldIndex(level)].sky;
       const ease = Math.min(1, dt * 1.5);
       skyAmount += ((world ? 0.85 : 0) - skyAmount) * ease;
       if (world) skyNow.forEach((c, i) => { if (!skyStarted) c.set(world[i]); else c.lerp(skyMix.set(world[i]), ease); });
@@ -7370,13 +7375,204 @@
       if (dailyMode) courseRnd = seeded(`${runDay}:${lvl}`);
       try { buildCourse(lvl); decorateCourse(lvl); } finally { courseRnd = () => Math.random(); }
     }
+    // ---- The Daily course's worlds: fourteen of them, one a day, in step with the challenges ----
+    // sky: top, middle, bottom. sun/air: colour and strength of the lights. bits: what fills the air. float: how much higher and slower jumps are
+    const DAY_WORLDS = [
+      { name: 'First Light', look: 1, mound: 'grass', sky: ['#3b5bb5', '#ff9e6b', '#ffe3a3'], sun: ['#ffd9a0', 1.05], air: ['#ffe9d6', 0.88], cloud: '#ffd2b0', bits: ['mote', 46, ['#fff2c0', '#ffd27a'], 0.5] },
+      { name: 'Firework Night', look: 2, mound: 'dNight', sky: ['#070a2b', '#1a1f5e', '#4a2f7a'], sun: ['#cdd6ff', 0.72], air: ['#c9c6ff', 0.76], cloud: null, bits: ['mote', 40, ['#ffd166', '#ff6ad5', '#7df9ff'], 0.45], sound: 'pops' },
+      { name: 'Stormy Day', look: 3, mound: 'dStorm', sky: ['#1c2433', '#3d4a5e', '#6d7a8a'], sun: ['#b9c8e6', 0.62], air: ['#b7c4d8', 0.70], cloud: null, bits: ['rain', 420, ['#cfe3ff', '#9dbbe6'], 1], sound: 'rain' },
+      { name: 'Northern Lights', look: 4, mound: 'dSnow', sky: ['#04122e', '#0b3350', '#1f6f78'], sun: ['#c4f5ff', 0.72], air: ['#bfe6ff', 0.80], cloud: null, bits: ['snow', 240, ['#ffffff', '#dff3ff'], 1], sound: 'wind' },
+      { name: 'Black Hole', look: 5, mound: 'space', sky: ['#020208', '#07061a', '#140a2e'], sun: ['#ffd7a8', 0.80], air: ['#a99cff', 0.66], cloud: null, bits: ['mote', 60, ['#ffd9a0', '#b9a5ff'], 0.35], float: 1, sound: 'deep' },
+      { name: 'Candy Skies', look: 6, mound: 'candy', sky: ['#ff9ad5', '#ffd0ec', '#fff2c9'], sun: ['#fff0f7', 0.98], air: ['#ffe6f4', 0.95], cloud: '#ffd9ef', bits: ['sweet', 70, ['#ff5fa8', '#7ddcff', '#ffe066', '#9be37a'], 1] },
+      { name: 'Red Planet', look: 7, mound: 'dRed', sky: ['#4a1626', '#c4512e', '#f7b267'], sun: ['#ffc59a', 0.98], air: ['#ffcfae', 0.82], cloud: null, bits: ['dust', 150, ['#ffcf9a', '#e0875a'], 1], float: 0.55, sound: 'wind' },
+      { name: 'Eruption', look: 8, mound: 'lava', sky: ['#1a0a12', '#5e1a1a', '#ff6a2a'], sun: ['#ffb27a', 0.88], air: ['#ff9d80', 0.76], cloud: null, bits: ['ember', 170, ['#ffb02e', '#ff5a1f', '#ffe08a'], 1], sound: 'rumble' },
+      { name: 'Neon City', look: 9, mound: 'dNeon', sky: ['#0b0530', '#4a0f7a', '#ff3d9a'], sun: ['#ffb3f2', 0.78], air: ['#a9b5ff', 0.78], cloud: null, bits: ['mote', 50, ['#22d3ee', '#ff4fd8'], 0.55] },
+      { name: 'Sketchbook', look: 10, mound: 'dPaper', sky: ['#fbf7ea', '#fbf7ea', '#f3ecd8'], sun: ['#ffffff', 0.90], air: ['#ffffff', 0.98], cloud: null, bits: ['scrap', 34, ['#ffd54a', '#7cc4f8', '#ff8a8a'], 1] },
+      { name: 'Harvest Moon', look: 11, mound: 'dAutumn', sky: ['#2b1b4a', '#a8502e', '#ffb65c'], sun: ['#ffcf8a', 0.96], air: ['#ffd9b0', 0.82], cloud: null, bits: ['leaf', 90, ['#e8682a', '#f5a623', '#b8371f', '#d9b13b'], 1], sound: 'wind' },
+      { name: 'Deep Blue', look: 12, mound: 'dReef', sky: ['#4fd1e8', '#0f7fb8', '#063a6b'], sun: ['#d3fbff', 0.86], air: ['#9fe3ff', 0.84], cloud: null, bits: ['bubble', 110, ['#e9fdff', '#bdf3ff'], 1], float: 0.7, sound: 'sea' },
+      { name: 'Blossom Valley', look: 13, mound: 'dBloom', sky: ['#8fb8f0', '#ffc9de', '#fff0e6'], sun: ['#fff1f0', 1.0], air: ['#ffe6ee', 0.94], cloud: '#ffffff', bits: ['petal', 130, ['#ffb3cf', '#ffd9e6', '#ff8fb8'], 1] },
+      { name: 'Meteor Shower', look: 14, mound: 'space', sky: ['#05041a', '#1d1150', '#5b2a86'], sun: ['#e2d3ff', 0.80], air: ['#b9b0ff', 0.74], cloud: null, bits: ['mote', 70, ['#ffffff', '#c4b5fd', '#7dd3fc'], 0.4], float: 0.7, sound: 'deep' }
+    ];
+    Object.assign(MOUND_STYLES, {
+      dNight: { lip: '#5b6cff', lipDark: '#2a2f9e', soil: ['#4a4f8f', '#363a70', '#262a55', '#171a3a'], trim: '#ffd166', gem: ['#ffd166', '#d97706'] },
+      dStorm: { lip: '#5f8f7a', lipDark: '#355a4c', soil: ['#6f7a86', '#535d69', '#3b434e', '#262c36'], trim: '#dbeafe', green: ['#2f5a45', '#6fae8a', ['#c7d2fe', '#ffffff', '#fde68a', '#c7d2fe']] },
+      dSnow: { lip: '#f4fbff', lipDark: '#a9d3ea', soil: ['#9cc3dc', '#7199b8', '#4c7094', '#2f4a6d'], trim: '#7dd3fc', gem: ['#c9f2ff', '#2aa6d8'] },
+      dRed: { lip: '#e2703a', lipDark: '#9a3f1f', soil: ['#c9693f', '#9c4a2f', '#6f3126', '#47201d'], trim: '#ffe0b5', gem: ['#ffb27a', '#c2410c'] },
+      dNeon: { lip: '#ff3dbb', lipDark: '#8f1590', soil: ['#3b2a8c', '#2a1d6b', '#1c134d', '#100a30'], trim: '#22d3ee', gem: ['#67f3ff', '#06b6d4'] },
+      dPaper: { lip: '#fffdf5', lipDark: '#cfc8b4', soil: ['#f0e6cc', '#ddd0b0', '#c4b592', '#a39473'], trim: '#3b82f6', gem: ['#7cc4f8', '#2563eb'] },
+      dAutumn: { lip: '#e07b2a', lipDark: '#9c4a17', soil: ['#a9713f', '#83532f', '#5f3a25', '#40271c'], trim: '#ffe08a', green: ['#8a4a1c', '#f5a623', ['#ffe08a', '#e0522a', '#ffffff', '#ffe08a']] },
+      dReef: { lip: '#ff8f7a', lipDark: '#c2506a', soil: ['#e8cfa0', '#c4a57c', '#7f8a94', '#48617a'], trim: '#fff0b8', gem: ['#ff9fb8', '#e11d62'] },
+      dBloom: { lip: '#ff9dc4', lipDark: '#d1588c', soil: ['#c59a7a', '#a0765c', '#775545', '#533b34'], trim: '#ffffff', green: ['#7a5a45', '#ffc4da', ['#ffffff', '#ff8fb8', '#fff0f5', '#ff8fb8']] }
+    });
+    const daySky = (() => {
+      const NOISE = `
+        float h1(float n){return fract(sin(n*91.3458)*47453.5453);} float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+        float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+        float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
+        mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+        float stars(vec2 p,float d){vec2 g=floor(p*d),f=fract(p*d)-.5;float r=h2(g);vec2 o=vec2(h2(g+3.1),h2(g+7.7))-.5;return step(.80,r)*smoothstep(.10,.0,length(f-o*.7))*(.55+.45*sin(T*(1.+r*3.)+r*40.));}
+        float ridge(float x,float f,float s){return ns(vec2(x*f+s,s))*.65+ns(vec2(x*f*2.7+s,s+4.))*.35;}
+        vec3 grad(float y){return y>0.?mix(C1,C0,smoothstep(0.,1.,y)):mix(C1,C2,smoothstep(0.,-1.,y));}`;
+      // each look paints the whole view behind the course. p runs -1 to 1 up the screen, and -A to A across it
+      const LOOKS = { 1: `
+        vec2 s=vec2(A*.38,.34+.03*sin(T*.1)); vec2 d=p-s; float r=length(d),a=atan(d.y,d.x); c=mix(c,vec3(1.,.86,.55),exp(-r*1.7)*.9); float ray=.5+.5*sin(a*14.+T*.12); ray*=.5+.5*sin(a*9.-T*.09); c+=vec3(1.,.70,.35)*ray*exp(-r*1.15)*.34;
+        c=mix(c,vec3(1.,.98,.88),smoothstep(.155,.145,r)); float b=fbm(vec2(p.x*1.5+T*.015,p.y*7.))*smoothstep(-.4,.3,p.y); c=mix(c,vec3(1.,.72,.60),smoothstep(.5,.75,b)*.55);
+        for(int i=0;i<3;i++){float f=float(i),y=-.12-f*.22+ns(vec2(p.x*(2.2-f*.4)+T*(.03+f*.02)+f*9.,f))*.16+ns(vec2(p.x*6.+T*.04+f*5.,f*3.))*.05; c=mix(c,mix(vec3(1.,.80,.66),vec3(1.,.93,.84),f*.4),smoothstep(.03,-.03,p.y-y)*(.55+f*.14));}`,
+      2: `
+        c+=stars(p,16.)*.6; for(int i=0;i<6;i++){float f=float(i),n=floor(T*.34+f*.37),k=fract(T*.34+f*.37); vec2 q=vec2((h1(n+f*7.1)*1.7-.85)*A,.20+h1(n*1.7+f*3.3)*.48); vec3 col=.55+.45*cos(6.283*(h1(n*2.3+f)+vec3(0.,.33,.67)));
+          if(k<.16){float u=k/.16; vec2 e=vec2(q.x,mix(-.35,q.y,1.-(1.-u)*(1.-u))); c+=vec3(1.,.85,.55)*smoothstep(.014,.0,length((p-e)*vec2(1.,.35)))*1.2;}
+          else{float u=(k-.16)/.84,R=(.16+.22*h1(n+f*2.2))*(1.-pow(1.-u,3.)); vec2 e=p-q; e.y+=u*u*.12; float r=length(e),a=atan(e.y,e.x),m=16.+floor(h1(n+f)*3.)*4.,sp=pow(abs(cos(a*m*.5)),26.); float ring=smoothstep(.035+u*.03,.0,abs(r-R)); float trail=smoothstep(R,R*.35,r)*step(r,R)*.0+smoothstep(.0,R,r)*step(r,R)*.35; float tw=.6+.4*sin(T*30.+a*20.); c+=mix(col,vec3(1.),.25)*(ring*sp*1.7+trail*sp)*(1.-u)*(1.-u)*mix(1.,tw,u); c+=col*exp(-r*7.)*.34*(1.-u)*(1.-u);}}
+        for(int i=0;i<2;i++){float f=float(i),w=11.-f*3.,x=p.x*w+f*31.,id=floor(x),H=-.34+h1(id+f*50.)*.30-f*.14; float m=step(p.y,H); vec3 b=mix(vec3(.10,.10,.28),vec3(.05,.05,.16),f); vec2 wq=vec2(fract(x)*4.,p.y*34.),wi=floor(wq); float lit=step(.62,h2(wi+id*7.+f*3.))*step(.2,fract(wq.x))*step(fract(wq.x),.8)*step(.3,fract(wq.y)); b+=vec3(1.,.78,.36)*lit*.55*smoothstep(.55,.05,H-p.y); c=mix(c,b,m);}`,
+      3: `
+        float d=fbm(vec2(p.x*1.4+T*.05,p.y*2.6-T*.01)),e=fbm(vec2(p.x*2.6-T*.09,p.y*4.+d*2.)); float cl=smoothstep(.25,.85,d*.65+e*.5); float up=smoothstep(-.45,.35,p.y); c=mix(c*1.25,vec3(.045,.06,.11),cl*.92*up); c=mix(c,vec3(.44,.52,.62),smoothstep(.40,.62,e)*smoothstep(.62,.38,d)*up*.62); c+=vec3(.10,.13,.17)*exp(-abs(p.y+.30)*7.);
+        float x0=(h1(N)*1.5-.75)*A; c+=vec3(.55,.65,1.)*F*(exp(-abs(p.x-x0)*1.6)*.62+.12)*(.45+e)*smoothstep(-.8,.4,p.y);
+        float y=p.y,z=x0+(ns(vec2(y*5.+N*7.,N))-.5)*.34+(ns(vec2(y*17.,N+3.))-.5)*.10; float w=abs(p.x-z)*step(-.42,y); float b=smoothstep(.012,.0,w)+exp(-w*26.)*.5; float br=z+(y-.18)*-.75*step(y,.18)+(ns(vec2(y*14.,N+9.))-.5)*.09*step(y,.18); float g=abs(p.x-br)*1.+step(.18,y)*9.+step(y,-.22)*9.; b+=(smoothstep(.007,.0,g)+exp(-g*40.)*.3)*.8; c+=vec3(.85,.92,1.)*b*step(-.42,y)*F2;
+        float hl=-.36+ridge(p.x,1.3,4.)*.22; c=mix(c,vec3(.10,.13,.18)+vec3(.3,.35,.5)*F*.35,smoothstep(.01,-.01,p.y-hl));
+        float ra=smoothstep(.86,1.,ns(vec2((p.x+p.y*.18)*46.,p.y*1.6+T*7.))); c+=vec3(.6,.7,.85)*ra*.13;`,
+      4: `
+        c+=stars(p,15.)*.9+stars(p+4.,26.)*.5; for(int i=0;i<3;i++){float f=float(i),x=p.x*1.15+f*2.3,w=(ns(vec2(x*1.3+T*.05,f*3.+T*.03))-.5)*.75+(ns(vec2(x*3.1-T*.07,f*5.))-.5)*.2,y=p.y-(.12+f*.17)-w; float cur=exp(-max(0.,y)*(3.6-f*.6))*smoothstep(-.06,.03,y); float st=.45+.55*ns(vec2(x*16.+w*9.,T*.35+f)); vec3 col=mix(vec3(.15,1.,.62),mix(vec3(.25,.75,1.),vec3(.78,.35,1.),f*.5),clamp(y*1.9+f*.18,0.,1.)); c+=col*cur*st*(.66-f*.12);}
+        float m=-.22+ridge(p.x,1.5,8.)*.36; float k=smoothstep(.008,-.008,p.y-m); vec3 mt=mix(vec3(.70,.90,1.),vec3(.12,.26,.42),smoothstep(.0,.13,m-p.y+ns(p*9.)*.09)); c=mix(c,mt*.72+vec3(.0,.10,.08),k); float n=-.44+ridge(p.x,2.2,21.)*.2; c=mix(c,vec3(.20,.38,.52),smoothstep(.01,-.01,p.y-n));`,
+      5: `
+        vec2 o=vec2(-A*.04,.36); vec2 q=p-o; float r=length(q),R=min(.19,A*.36); vec2 l=q*(1.-R*R*1.5/(r*r+.0006)); float sp=.35/(r+.22); l*=rot(sp*.6+T*.01); c+=vec3(1.,.95,.9)*(stars(l,13.)+stars(l+7.,24.)*.7); float nb=fbm(l*2.1+3.); c+=mix(vec3(.20,.08,.42),vec3(.05,.22,.45),nb)*smoothstep(.42,.8,nb)*.75;
+        float gl=exp(-abs(r-R*1.32)*22.); c+=vec3(1.,.62,.28)*exp(-(r-R)*3.6)*step(R*.9,r)*.42; c*=smoothstep(R*.93,R*1.02,r); c+=vec3(1.,.86,.62)*(gl*.75+smoothstep(.012,.0,abs(r-R*1.17))*.95)*step(R*.95,r);
+        vec2 d=rot(.22)*q; vec2 e=vec2(d.x,d.y*4.6); float dr=length(e),an=atan(e.y,e.x); float band=smoothstep(R*1.25,R*1.6,dr)*smoothstep(R*3.5,R*1.7,dr); float sw=.35+.9*fbm(vec2(an*2.2+T*.9-dr*9.,dr*15.)); sw*=.6+.4*fbm(vec2(an*1.+T*.5+9.,dr*34.)); float dop=1.+.75*sin(an+3.14159*.5+1.57); vec3 hot=mix(vec3(1.,.36,.08),vec3(1.,.95,.80),smoothstep(R*2.9,R*1.3,dr)); float out1=smoothstep(R*.98,R*1.10,r),front=max(smoothstep(.004,-.012,d.y)*smoothstep(R*1.25,R*1.7,dr),out1); c+=hot*band*sw*dop*1.65*front; c+=vec3(1.,.5,.2)*exp(-abs(d.y)*16.)*exp(-abs(d.x)*1.9)*.32*out1;`,
+      6: `
+        vec2 s=vec2(-A*.34,.38),d=p-s; float r=length(d),a=atan(d.y,d.x); float sw=sin(a*3.+r*34.-T*.5); vec3 lp=mix(vec3(1.,.36,.62),vec3(1.,.97,.93),smoothstep(-.15,.15,sw)); c=mix(c,vec3(1.),exp(-max(0.,r-.17)*7.)*.42); c=mix(c,lp,smoothstep(.178,.170,r)); c=mix(c,vec3(1.,.98,.95),smoothstep(.013,.009,abs(d.x))*step(d.y,-.172)*step(-.75,p.y));
+        vec2 e=p-vec2(A*.35,-.42); float q=length(e*vec2(.9,1.)),b=(q-.62)/.24; if(b>0.&&b<1.){vec3 rb=.62+.38*cos(6.283*(b*.82+vec3(.0,.33,.67))); c=mix(c,rb,.62*smoothstep(0.,.08,b)*smoothstep(1.,.92,b));}
+        for(int i=0;i<3;i++){float f=float(i),y=-.20-f*.17+abs(sin(p.x*(4.2-f)+f*2.+T*.03))*.11+abs(sin(p.x*(7.7-f)+f*5.))*.045; vec3 fl=mix(vec3(1.,.70,.86),mix(vec3(.72,.86,1.),vec3(1.,.95,.72),step(1.5,f)),step(.5,f)); c=mix(c,mix(fl,vec3(1.),smoothstep(-.05,.0,p.y-y)*.5),smoothstep(.006,-.006,p.y-y)*.92);}`,
+      7: `
+        c+=stars(p,14.)*.35*smoothstep(.1,.8,p.y); vec2 s=vec2(A*.30,.42),d=p-s; float r=length(d),R=.27; float tx=fbm(vec2(d.x*2.,d.y*9.+fbm(d*5.)*1.4)); vec3 pl=mix(vec3(.93,.62,.42),vec3(.55,.24,.24),tx)*(.32+.85*clamp(dot(normalize(vec3(d,sqrt(max(0.,R*R-r*r)))),normalize(vec3(-.7,.5,.55))),0.,1.)); vec2 g=rot(-.42)*d; g.y*=4.2; float gr=length(g); float rg=smoothstep(R*1.28,R*1.34,gr)*smoothstep(R*2.05,R*1.98,gr)*(.55+.45*sin(gr*120.)); vec3 rc=vec3(1.,.83,.62); float bk=step(0.,(rot(-.42)*d).y); c=mix(c,rc,rg*.62*bk); c=mix(c,pl,smoothstep(R,R-.008,r)); c=mix(c,rc,rg*.72*(1.-bk));
+        vec2 m=p-vec2(-A*.55,.62); c=mix(c,vec3(1.,.90,.78)*(.45+.6*smoothstep(-.05,.05,-m.x+m.y)),smoothstep(.062,.056,length(m)));
+        for(int i=0;i<3;i++){float f=float(i),y=-.14-f*.17+sin(p.x*(1.7+f*.6)+f*2.4)*.07+ridge(p.x,1.1+f*.7,f*7.)*.12; vec3 dn=mix(vec3(.66,.25,.17),vec3(.36,.12,.13),f*.42); c=mix(c,dn+vec3(.25,.10,.03)*smoothstep(.05,.0,y-p.y),smoothstep(.006,-.006,p.y-y));} c=mix(c,vec3(.95,.60,.36),smoothstep(.45,.8,fbm(vec2(p.x*2.+T*.35,p.y*5.)))*.24*smoothstep(.5,-.4,p.y));`,
+      8: `
+        float vx=p.x+A*.10,py=.24; float sm=fbm(vec2(vx*2.2+sin(p.y*3.)*.2,p.y*2.2-T*.16)),pw=.10+max(0.,p.y-py)*.75; float pl=smoothstep(pw+.16,pw-.06,abs(vx+(sm-.5)*.42))*step(py-.05,p.y); vec3 smk=mix(vec3(.13,.08,.10),vec3(.42,.20,.16),sm); c=mix(c,smk,pl*.9); float hot=exp(-length(vec2(vx*1.1,p.y-py-.02))*5.2); float pu=.75+.25*sin(T*2.1)+.2*sin(T*5.3); c+=vec3(1.,.42,.10)*hot*pu*1.25;
+        float sl=py-abs(vx)*(1.02+abs(vx)*.25)+(ns(vec2(vx*14.,1.))-.5)*.035; float mt=smoothstep(.006,-.006,p.y-min(sl,py-.012)); vec3 rk=mix(vec3(.07,.035,.05),vec3(.24,.10,.09),ns(p*vec2(16.,7.)))*(.6+.6*hot); c=mix(c,rk,mt);
+        for(int i=0;i<4;i++){float f=float(i),lx=(f-1.5)*.24*(py-p.y)+ (ns(vec2(p.y*7.,f*9.))-.5)*.10*smoothstep(py,-.2,p.y); float w=abs(vx-lx); float lv=smoothstep(.016,.004,w)*mt; c=mix(c,mix(vec3(1.,.30,.04),vec3(1.,.90,.42),.5+.5*sin(p.y*26.+T*3.+f*2.)),lv); c+=vec3(1.,.25,.04)*exp(-w*24.)*mt*.35;}
+        for(int i=0;i<9;i++){float f=float(i),k=fract(T*.45+h1(f)),vv=(h1(f+3.)-.5)*.95; vec2 q=vec2(vv*k-A*.10,py+k*(.95+h1(f+9.)*.5)-k*k*1.35); c+=mix(vec3(1.,.85,.4),vec3(1.,.25,.05),k)*smoothstep(.018,.002,length(p-q))*(1.-k*.4)*1.3;}
+        float lk=-.40+sin(p.x*3.+T*.4)*.008; c=mix(c,mix(vec3(.85,.20,.03),vec3(1.,.72,.24),smoothstep(.52,.72,fbm(vec2(p.x*4.+T*.12,p.y*14.-T*.1)))),smoothstep(.01,-.01,p.y-lk));`,
+      9: `
+        float hz=-.06; c+=stars(p,15.)*.8*step(hz,p.y); vec2 s=vec2(0.,.27),d=p-s; float r=length(d),R=min(.33,A*.66); float cut=step(.0,sin(d.y*62.+1.2)+ (d.y+R*.25)*7.); vec3 sun=mix(vec3(1.,.20,.62),vec3(1.,.88,.30),smoothstep(-R,R,d.y)); c+=vec3(1.,.25,.65)*exp(-r*2.7)*.55; c=mix(c,sun,smoothstep(R,R-.008,r)*cut*step(hz,p.y));
+        for(int i=0;i<2;i++){float f=float(i),x=p.x*(9.-f*3.)+f*17.,id=floor(x),H=hz+.03+h1(id+f*9.)*(.26-f*.06)*smoothstep(.12,.5,abs(p.x)/A+f*.1); float m=step(p.y,H)*step(hz,p.y); vec2 wq=vec2(fract(x)*5.,p.y*46.); float lit=step(.70,h2(floor(wq)+id*5.))*step(.25,fract(wq.x))*step(.35,fract(wq.y)); vec3 b=vec3(.09,.04,.26)+mix(vec3(.13,.83,.93),vec3(1.,.31,.85),h1(id))*lit*.75; b+=vec3(.2,.9,1.)*smoothstep(.010,.0,H-p.y)*.8; c=mix(c,b,m);}
+        if(p.y<hz){float z=.16/(hz-p.y+.004); vec2 g=vec2(p.x*z*2.6,z*2.2+T*.75); vec2 w=abs(fract(g)-.5); float ln=smoothstep(.5-.045*(1.+z*.35),.5,w.x)+smoothstep(.5-.05*(1.+z*.4),.5,w.y); c=mix(vec3(.07,.02,.20),vec3(.20,.03,.36),smoothstep(-.9,hz,p.y)); c+=mix(vec3(1.,.22,.82),vec3(.15,.85,1.),smoothstep(-1.,hz,p.y))*min(1.,ln)*.62*exp(-z*.10);} c+=vec3(1.,.5,.9)*exp(-abs(p.y-hz)*32.)*.55;`,
+      10: `
+        float tk=floor(T*4.); vec2 w=p+(vec2(ns(p*7.+tk*3.),ns(p*7.+tk*5.+9.))-.5)*.012; vec2 g=abs(fract(p*7.)-.5); c=mix(c,vec3(.62,.80,.95),smoothstep(.485,.5,max(g.x,g.y))*.6); c=mix(c,vec3(.95,.45,.45),smoothstep(.005,.0,abs(p.x+A*.80))*.7); vec3 ink=vec3(.18,.22,.42);
+        vec2 s=w-vec2(A*.36,.42); float r=length(s),a=atan(s.y,s.x); float sc=smoothstep(.35,.0,abs(sin(w.x*62.+w.y*50.))); c=mix(c,vec3(1.,.80,.22),smoothstep(.15,.14,r)*(.45+.5*sc)); c=mix(c,ink,smoothstep(.008,.003,abs(r-.15))); float ry=smoothstep(.10,.0,abs(fract(a/6.283*12.+tk*.02)-.5)-.42+.0); c=mix(c,vec3(.95,.60,.10),step(.18,r)*step(r,.25)*smoothstep(.05,.02,abs(fract(a/6.2832*12.)-.5)));
+        for(int i=0;i<3;i++){float f=float(i); vec2 q=w-vec2(mod(f*.9+T*.02*(1.+f*.3)+A,2.*A+.8)-A-.4,.62-f*.21); float d1=min(min(length(q-vec2(-.10,0.))-.075,length(q-vec2(.10,0.))-.07),length(q-vec2(0.,.05))-.10); d1=max(d1,-.06-q.y); c=mix(c,vec3(1.),smoothstep(.0,-.006,d1)); c=mix(c,ink,smoothstep(.008,.002,abs(d1)));}
+        for(int i=0;i<3;i++){float f=float(i),y=-.16-f*.19+sin(w.x*(2.4+f)+f*2.)*.10; vec3 cr=mix(vec3(.55,.82,.45),mix(vec3(.45,.72,.92),vec3(.98,.70,.48),step(1.5,f)),step(.5,f)); float ht=.40+.45*smoothstep(.5,.0,abs(sin((w.x*(1.+f*.3)-w.y)*48.))); c=mix(c,mix(vec3(.985,.968,.918),cr,ht),smoothstep(.004,-.004,w.y-y)); c=mix(c,ink,smoothstep(.010,.004,abs(w.y-y)));}`,
+      11: `
+        c+=stars(p,14.)*.4*smoothstep(.2,.9,p.y); vec2 s=vec2(-A*.28,.33),d=p-s; float r=length(d),R=.25; c+=vec3(1.,.62,.24)*exp(-max(0.,r-R)*4.2)*.62; float cr=fbm(d*7.+4.); vec3 mn=mix(vec3(1.,.90,.62),vec3(.93,.66,.34),smoothstep(.42,.66,cr)); c=mix(c,mn,smoothstep(R,R-.007,r)); float b=smoothstep(.52,.74,fbm(vec2(p.x*1.4+T*.03,p.y*8.))); c=mix(c,vec3(.32,.14,.28),b*.55*smoothstep(.0,.3,p.y));
+        for(int i=0;i<5;i++){float f=float(i); vec2 q=p-vec2(mod(T*.05+f*.17+h1(f)*.1,2.*A+.6)-A-.3,.52+.05*sin(f*2.+T*.3)-f*.03); float fl=.35+.3*sin(T*6.+f); float w=abs(q.y-abs(q.x)*fl+.0); c=mix(c,vec3(.10,.05,.12),smoothstep(.006,.001,w)*step(abs(q.x),.03));}
+        for(int i=0;i<3;i++){float f=float(i),base=-.18-f*.17+ridge(p.x,1.2+f*.5,f*6.+2.)*.16,x=p.x*(15.-f*3.)+f*5.,id=floor(x),fx=fract(x)-.5; float tr=base+(.07+.09*h1(id+f*9.))*(1.-pow(abs(fx)*2.,1.6)); vec3 tc=mix(mix(vec3(.72,.27,.14),vec3(.88,.52,.16),h1(id*3.+f)),vec3(.16,.07,.12),f*.36+.12); tc=mix(tc,mix(vec3(.62,.24,.14),vec3(.13,.05,.11),f*.45+.1),smoothstep(.02,.17,tr-p.y)); c=mix(c,tc,smoothstep(.008,-.008,p.y-tr));}`,
+      12: `
+        float su=smoothstep(-.3,1.,p.y); c+=vec3(.55,.85,.85)*su*su*.5; for(int i=0;i<2;i++){float f=float(i),x=p.x+(1.2-p.y)*(.35+f*.12); float ry=ns(vec2(x*5.5+f*9.+T*.10,T*.12+f)); c+=vec3(.55,.95,1.)*smoothstep(.55,.95,ry)*smoothstep(-.8,1.,p.y)*.30;} float ca=abs(ns(vec2(p.x*6.+T*.3,p.y*6.))-.5)+abs(ns(vec2(p.x*9.-T*.25,p.y*9.+4.))-.5); c+=vec3(.6,1.,1.)*smoothstep(.12,.0,ca)*smoothstep(.45,1.,p.y)*.5;
+        {float k=mod(T*.035,1.); vec2 q=p-vec2(mix(A+1.1,-A-1.1,k),.36+.05*sin(T*.4)); q.x=-q.x; q.y-=sin(q.x*2.2-T*1.2)*.025; float bd=length(vec2(q.x/.46,(q.y+.01)/(.135*(1.-smoothstep(-.1,-.46,q.x)*.75))))-1.; vec2 t=q-vec2(-.50,.02+sin(T*1.2)*.03); float tl=max(abs(t.x+abs(t.y)*.9)-.045,abs(t.y)-.13); vec2 fn=q-vec2(.10,-.12); fn=rot(.7+sin(T*1.1)*.12)*fn; float fi=length(fn/vec2(.13,.035))-1.; float wh=min(bd*.12,min(tl,fi*.035)); vec3 wc=mix(vec3(.05,.24,.42),vec3(.45,.68,.80),smoothstep(-.03,-.10,q.y)*step(-.1,q.x)); c=mix(c,wc,smoothstep(.006,-.006,wh)*.86); c=mix(c,vec3(.9,1.,1.),smoothstep(.010,.006,length(q-vec2(.33,.0)))*.9);}
+        for(int i=0;i<10;i++){float f=float(i); vec2 q=p-vec2(mod(T*(.07+.02*h1(f))+h1(f*3.)*4.,2.*A+.5)-A-.25,-.02+h1(f*7.)*.30+.02*sin(T+f)); float b=length(q/vec2(.034,.014))-1.; vec2 t=q+vec2(.040,0.); float tt=max(abs(t.x-abs(t.y)*-.8)-.010,abs(t.y)-.014); vec3 fc=mix(vec3(1.,.72,.24),vec3(1.,.42,.46),step(.5,h1(f*5.))); c=mix(c,fc,max(smoothstep(.12,-.12,b),step(tt,0.))*.9);}
+        for(int i=0;i<3;i++){float f=float(i),y=-.30-f*.17+ridge(p.x,1.8+f*.5,f*5.)*.18; float wd=ns(vec2(p.x*22.+sin(T*.9+p.y*9.)*.35,f*4.)); y+=smoothstep(.62,.9,wd)*.16; c=mix(c,mix(vec3(.05,.34,.50),vec3(.02,.16,.32),f*.45),smoothstep(.01,-.01,p.y-y));}`,
+      13: `
+        vec2 s=vec2(A*.36,.52); c=mix(c,vec3(1.,.55,.52),smoothstep(.135,.128,length(p-s))*.88); float vx=p.x+A*.12,sl=.36-pow(abs(vx),.82)*.92+.03*sin(vx*9.); sl=min(sl,.30+(ns(vec2(vx*30.,2.))-.5)*.018); float m=smoothstep(.005,-.005,p.y-sl); float sn=smoothstep(.02,-.02,(.10+.09*abs(sin(vx*26.))+.05*ns(vec2(vx*40.,1.)))-p.y); vec3 mt=mix(vec3(.45,.50,.76),vec3(.62,.62,.84),smoothstep(-.3,.2,p.y)); mt=mix(mt,vec3(1.,.97,.98),sn); mt*=.90+.12*step(0.,vx); c=mix(c,mt,m*.94);
+        float ms=fbm(vec2(p.x*1.3+T*.02,p.y*7.)); c=mix(c,vec3(1.,.92,.94),smoothstep(.40,.68,ms)*smoothstep(.12,-.12,p.y)*.8);
+        for(int i=0;i<3;i++){float f=float(i),y=-.20-f*.17+ridge(p.x,1.2+f*.4,f*4.+3.)*.13,x=p.x*(10.-f*2.)+f*3.,id=floor(x),fx=fract(x)-.5; float tr=y+(.05+.07*h1(id+f*7.))*sqrt(max(0.,1.-fx*fx*4.)); tr=max(tr,y+.035+.05*h1(id+f*3.+9.)*sqrt(max(0.,1.-fract(fx+1.)*fract(fx+1.)))); float puf=(fbm(p*24.)-.5)*.055,dp=tr+puf-p.y; vec3 bl=mix(mix(vec3(1.,.80,.89),vec3(1.,.64,.80),h1(id+f)),vec3(.88,.48,.68),f*.22); bl+=(fbm(p*34.+f*5.)-.5)*.16; bl=mix(bl,mix(vec3(1.,.90,.93),vec3(.93,.62,.76),f*.42),smoothstep(.03,.20,dp)); c=mix(c,bl,smoothstep(-.004,.010,dp));}`,
+      14: `
+        c+=vec3(1.)*(stars(p,13.)+stars(p+5.,22.)*.8+stars(p+9.,36.)*.5); vec2 q=rot(.5)*(p-vec2(A*.18,.38)); q.y*=2.3; float r=length(q),a=atan(q.y,q.x); float arm=.5+.5*cos(2.*a+log(r+.02)*6.5-T*.05); float dust=fbm(q*7.+r*3.); c+=mix(vec3(.55,.42,1.),vec3(1.,.55,.80),r*1.5)*arm*exp(-r*3.4)*(.45+dust)*1.15; c+=vec3(1.,.90,.72)*exp(-r*13.)*1.2+vec3(.8,.6,1.)*exp(-r*4.5)*.35; float nb=fbm(p*1.7+vec2(T*.01,2.)); c+=mix(vec3(.45,.10,.55),vec3(.08,.35,.65),nb)*smoothstep(.45,.85,nb)*.5;
+        for(int i=0;i<8;i++){float f=float(i),n=floor(T*.38+h1(f)*7.),k=fract(T*.38+h1(f)*7.); vec2 dr=normalize(vec2(-.86,-.5)); vec2 st=vec2((h1(n+f*3.)*2.4-.6)*A+.2,.35+h1(n*2.+f)*.85); vec2 hd=st+dr*k*2.; vec2 e=p-hd; float al=dot(e,-dr),ac=abs(dot(e,vec2(-dr.y,dr.x))); float L=.42; float tl=smoothstep(L,.0,al)*step(0.,al)*smoothstep(.011*(1.-al/L)+.0015,.0,ac); float fd=smoothstep(0.,.08,k)*smoothstep(1.,.65,k); c+=(mix(vec3(1.,.72,.42),vec3(.65,.8,1.),step(.5,h1(f+n)))*tl*1.25+vec3(1.)*smoothstep(.016,.002,length(e))*1.4)*fd;}` };
+      // things in the air, moved on the graphics chip: one draw however many there are
+      const KIND = { mote: 0, rain: 1, snow: 2, sweet: 3, dust: 4, ember: 5, scrap: 6, leaf: 7, bubble: 8, petal: 9 }, DRIFT = [[0.25, 0.35, 0], [-2.2, -21, 0], [-0.9, -1.7, 0], [-0.3, -1.9, 0], [6.5, -0.5, 0], [0.8, 2.6, 0], [1.6, -1.0, 0], [1.9, -1.5, 0], [0.15, 1.9, 0], [1.5, -1.25, 0]];
+      const BV = `attribute vec4 sd; attribute vec3 tint; uniform float T, size, H; uniform vec3 dr, box; varying vec3 vC; varying float vA, vR, vF; void main(){ float sp=.65+sd.w*.7; vec3 q=sd.xyz*box; q+=dr*T*sp; q.x+=sin(T*(.6+sd.w)+sd.x*40.)*size.x*0.; q=mod(q,box)-box*.5; q.x+=sin(T*(.7+sd.w*.8)+sd.y*50.)*sway; q.z-=box.z*.5+3.2; vC=tint; vR=sd.w*6.28+T*(sd.x-.5)*spin; vF=sin(T*(1.6+sd.w*2.)+sd.z*30.); vec4 m=vec4(q,1.); gl_Position=projectionMatrix*m; float e=.5*box.x; vA=smoothstep(4.5,9.0,-q.z)*smoothstep(box.z+3.2,box.z*.6,-q.z); gl_PointSize=size*(.6+sd.w*.8)*H/-q.z; }`.replace(' q.x+=sin(T*(.6+sd.w)+sd.x*40.)*size.x*0.;', '').replace('uniform float T, size, H;', 'uniform float T, size, H, sway, spin;');
+      const BF = `uniform float opac; uniform int kind; varying vec3 vC; varying float vA, vR, vF; void main(){ vec2 p=gl_PointCoord*2.-1.; p.y=-p.y; float a=0.; vec3 c=vC; float s=sin(vR),k=cos(vR); vec2 q=mat2(k,-s,s,k)*p; float r=length(p);
+        if(kind==1){ a=smoothstep(.055,.0,abs(p.x-p.y*.10))*smoothstep(1.,.2,abs(p.y))*.62; }
+        else if(kind==2){ a=smoothstep(1.,.25,r)*.95; }
+        else if(kind==3){ float d=max(abs(q.x)*.9-.42,length(vec2(max(abs(q.x)-.18,0.),q.y))-.40); float w=step(.42,abs(q.x))*step(abs(q.x),.92)*step(abs(q.y),(abs(q.x)-.36)*.75); a=max(smoothstep(.04,-.02,d),w); c=mix(c,vec3(1.),step(.55,fract(q.x*2.4+q.y*1.6))*.55*(1.-w)); }
+        else if(kind==4){ a=smoothstep(1.,.0,length(p*vec2(1.05,2.6)))*.55; }
+        else if(kind==5){ a=smoothstep(1.,.1,r)*(.65+.35*vF); c=mix(c,vec3(1.,.95,.75),smoothstep(.5,.0,r)); }
+        else if(kind==6){ q.y/=.35+.65*abs(vF); float t=max(abs(q.x)*.5+q.y*.42-.02,-q.y-.42)-.24; float f=smoothstep(.03,-.02,t); a=f; c=mix(c,c*.72,step(0.,q.x)); }
+        else if(kind==7){ q.x/=.3+.7*abs(vF); float l=length(vec2(q.x*1.7,q.y))+.18*sin(atan(q.y,q.x)*5.)-.72; a=smoothstep(.05,-.04,l); c*=.82+.3*step(0.,q.x); c=mix(c,c*.6,smoothstep(.05,.02,abs(q.x))*step(abs(q.y),.8)); }
+        else if(kind==8){ float rg=smoothstep(.16,.0,abs(r-.80)); a=rg*.75+smoothstep(.20,.05,length(p-vec2(-.34,.38)))*.9+step(r,.8)*.10; c=vec3(1.); }
+        else if(kind==9){ q.x/=.35+.65*abs(vF); float l=length(vec2(q.x*1.55,q.y+q.x*q.x*.8))-.72+.28*smoothstep(.25,.0,abs(q.x))*step(0.,q.y); a=smoothstep(.06,-.05,l)*.95; c=mix(c,vec3(1.),smoothstep(-.6,.8,q.y)*.35); }
+        else { a=smoothstep(1.,.0,r); a*=a*(.55+.45*vF); }
+        a*=vA*opac; if(a<.01) discard; gl_FragColor=vec4(c,a); }`;
+      const SIZE = { mote: 0.10, rain: 0.85, snow: 0.13, sweet: 0.42, dust: 0.34, ember: 0.085, scrap: 0.42, leaf: 0.34, bubble: 0.24, petal: 0.24 }, SWAY = { snow: 0.7, leaf: 0.9, petal: 0.8, bubble: 0.35, scrap: 0.6, ember: 0.5, mote: 0.4 }, SPIN = { sweet: 2.4, leaf: 3, petal: 3, scrap: 0.7 };
+
+      let K = null, amt = 0, clock = 0, frame = 0, ease = 1, lag = 0, storm = { next: 3, t: 9, n: 1, boom: 0 }, sound = null, force = passOk && /^\d+$/.test(new URLSearchParams(location.search).get('world') || '') ? (+new URLSearchParams(location.search).get('world') + 13) % 14 : -1; const base = { sun: dirLight.color.clone(), sunK: dirLight.intensity, air: hemiLight.color.clone(), airK: hemiLight.intensity, fill: fillLight.intensity, cloud: cloudMat.color.clone(), haze: cloudMat.opacity }, mixC = new THREE.Color();
+      const indexOf = (day) => { const [y, m, d] = day.split('-').map(Number), n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 31)) / 864e5); return ((n % DAY_WORLDS.length) + DAY_WORLDS.length) % DAY_WORLDS.length; };
+      const world = (day = runDay || today()) => DAY_WORLDS[force >= 0 ? force : indexOf(day)];
+      const playing = () => dailyMode && !spiral.on && !heist.on && [State.IDLE, State.CHARGING, State.JUMPING, State.JETPACK, State.FALLING, State.LEVEL_COMPLETE, State.GAME_OVER].includes(gameState);
+      function build(w) {
+        const u = { T: { value: 0 }, A: { value: 1 }, F: { value: 0 }, F2: { value: 0 }, N: { value: 1 }, O: { value: new THREE.Vector2() }, C0: { value: new THREE.Color(w.sky[0]) }, C1: { value: new THREE.Color(w.sky[1]) }, C2: { value: new THREE.Color(w.sky[2]) } };
+        const mat = mats[w.look] || (mats[w.look] = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `precision highp float; varying vec2 vU; uniform float T,A,F,F2,N; uniform vec2 O; uniform vec3 C0,C1,C2;${NOISE} void main(){ vec2 p=(vU*2.-1.)*vec2(A,1.)-O; vec3 c=grad(p.y);${LOOKS[w.look]} gl_FragColor=vec4(clamp(c,0.,1.),1.); }` }));       // kept once made, so going round again never stutters
+        const small = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); sheet.frustumCulled = false; small.add(sheet);
+        const rt = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, stencilBuffer: false }), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { map: { value: rt.texture }, k: { value: 0 } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,.99999,1.); }', fragmentShader: 'uniform sampler2D map; uniform float k; varying vec2 vU; void main(){ gl_FragColor=vec4(texture2D(map,vU).rgb,k); }', transparent: true, depthWrite: false })); quad.renderOrder = -20; quad.frustumCulled = false; scene.add(quad);
+        const [kind, n, cols] = w.bits, g = new THREE.BufferGeometry(), sd = new Float32Array(n * 4), tint = new Float32Array(n * 3); for (let i = 0; i < n; i++) { for (let j = 0; j < 4; j++) sd[i * 4 + j] = Math.random(); mixC.set(cols[i % cols.length]).toArray(tint, i * 3); }
+        g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('sd', new THREE.BufferAttribute(sd, 4)); g.setAttribute('tint', new THREE.BufferAttribute(tint, 3)); const k = KIND[kind];
+        const bm = new THREE.ShaderMaterial({ uniforms: { T: { value: 0 }, size: { value: SIZE[kind] }, H: { value: 800 }, sway: { value: SWAY[kind] || 0 }, spin: { value: SPIN[kind] || 0 }, dr: { value: new THREE.Vector3(...DRIFT[k]) }, box: { value: new THREE.Vector3(20, 20, 20) }, opac: { value: 0 }, kind: { value: k } }, vertexShader: BV, fragmentShader: BF, transparent: true, depthWrite: false, blending: ['ember', 'mote'].includes(kind) ? THREE.AdditiveBlending : THREE.NormalBlending }), bits = new THREE.Points(g, bm); bits.frustumCulled = false; bits.renderOrder = 15; scene.add(bits);
+        return { w, u: mat.uniforms, t: 0, small, eye, rt, quad, bits, bm, most: w.bits[3], W: 0, H: 0 };
+      }
+      const mats = {};
+      function kill(k) { if (!k) return; scene.remove(k.quad, k.bits); k.rt.dispose(); k.quad.material.dispose(); k.quad.geometry.dispose(); k.bits.geometry.dispose(); k.bm.dispose(); k.small.children[0].geometry.dispose(); }
+      function drop() { kill(K); K = null; }
+      // one world, drawn at a given strength: the view behind everything, then whatever is in the air
+      function paint(k, dt, strength, air, turn, menu = false) {
+        const { u, quad, bm } = k, W = window.innerWidth, H = window.innerHeight; k.t += dt; u.T.value = k.t; u.A.value = W / H; u.O.value.set(menu && W > H && H < 500 ? W / H * 0.33 : 0, menu ? 0.24 : 0); let first = false;
+        if (k.W !== W || k.H !== H) { k.W = W; k.H = H; const q = Math.min(1, 620 / Math.max(W, H)) * Math.min(1.6, window.devicePixelRatio || 1) * ease; k.rt.setSize(Math.max(8, W * q | 0), Math.max(8, H * q | 0)); first = true; }
+        if (k.w.look === 3) lightning(dt, u);
+        if (first || (frame + turn) % 2 === 0) { const was = renderer.getRenderTarget(), sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(k.rt); renderer.render(k.small, k.eye); renderer.setRenderTarget(was); renderer.shadowMap.autoUpdate = sh; }
+        const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), hh = tan * 40.8; quad.material.uniforms.k.value = strength;
+        bm.uniforms.T.value = k.t; bm.uniforms.opac.value = air * k.most; bm.uniforms.H.value = renderer.domElement.height / (2 * tan); bm.uniforms.box.value.set(Math.max(9, hh * camera.aspect), hh, 20);
+      }
+      // one soft double flicker every few seconds, then the thunder rolls in
+      function lightning(dt, u) {
+        storm.t += dt; if (storm.t > storm.next) { storm.t = 0; storm.next = 5 + Math.random() * 5; storm.n = 1 + Math.random() * 90; u.N.value = storm.n; storm.boom = 0.25 + Math.random() * 0.8; }
+        const s = storm.t, f = s < 0.5 ? Math.max(Math.exp(-s * 9), s > 0.13 ? 0.8 * Math.exp(-(s - 0.13) * 6) : 0) : 0; u.F.value = f; u.F2.value = s < 0.34 ? Math.min(1, f * 1.5) : 0; if (storm.boom > 0 && s >= storm.boom) { storm.boom = 0; if (playing()) thunder(0.55 + Math.random() * 0.45); }
+      }
+
+      // ---- what each one sounds like, kept low under the music ----
+      function hush() { if (!sound) return; const s = sound; sound = null; try { s.g.gain.cancelScheduledValues(audioCtx.currentTime); s.g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25); setTimeout(() => { s.all.forEach((n) => { try { n.stop(); } catch (e) {} }); s.g.disconnect(); }, 1200); } catch (e) {} }
+      function hum(kind) {
+        if (sound && sound.kind === kind) return; hush(); if (!kind || !soundEnabled || !audioCtx || audioCtx.state !== 'running') return; const c = audioCtx, t = c.currentTime, g = c.createGain(), all = [];
+        const [type, f, q, vol, lfo, deep] = { rain: ['highpass', 1300, 0.4, 0.050, 0.13, 260], wind: ['bandpass', 420, 1.1, 0.085, 0.11, 190], deep: ['lowpass', 130, 2, 0.11, 0.07, 45], rumble: ['lowpass', 150, 1.4, 0.15, 0.19, 60], sea: ['lowpass', 330, 1.2, 0.09, 0.09, 150], pops: ['lowpass', 210, 1, 0.03, 0.1, 40] }[kind];
+        const b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const o = c.createOscillator(), og = c.createGain(); o.frequency.value = lfo; og.gain.value = deep; o.connect(og); og.connect(fl.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 1.6); s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(); o.start(); all.push(s, o); sound = { kind, g, all };
+      }
+      function thunder(k) {
+        if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return; const c = audioCtx, t = c.currentTime, n = c.sampleRate * 2.4 | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.985 + (Math.random() * 2 - 1) * 0.16; d[i] = v; }
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(90, t + 1.8); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.42 * k, t + 0.05); g.gain.linearRampToValueAtTime(0.16 * k, t + 0.4); g.gain.linearRampToValueAtTime(0.26 * k, t + 0.62); g.gain.exponentialRampToValueAtTime(0.001, t + 2.3); s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+      }
+
+      // ---- the menu: with Daily picked, the coming days drift by behind the characters ----
+      const HOLD = 4.4, FADE = 1.5; let tour = null, near = 0;
+      const touring = () => gameState === State.CAROUSEL && menuUi.mode === 'daily' && !race.inRoom;
+      const label = (i) => { const n = ((i - indexOf(today())) % 14 + 14) % 14, d = new Date(); d.setDate(d.getDate() + n); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }); };
+      function sign(i) { const el = byId('mnWorld'); el.classList.remove('in'); if (i === null) return; setTimeout(() => { if (!tour || tour.i !== i) return; el.innerHTML = `<small>${label(i)}</small><b>${DAY_WORLDS[i].name}</b>`; el.classList.add('in'); }, el.innerHTML ? 260 : 0); }
+      function endTour() { if (!tour) return; kill(tour.k); kill(tour.old); tour = null; near = 0; cloudMat.opacity = base.haze; cloudMat.color.copy(base.cloud); sign(null); }
+      function stroll(dt) {
+        const on = touring(); if (!on && !tour) return; if (!tour) { const i = force >= 0 ? force : indexOf(today()); storm.t = 0; storm.next = 2; tour = { i, t: 0, k: build(DAY_WORLDS[i]), old: null, f: 0 }; sign(i); }
+        near = Math.max(0, Math.min(1, near + (on ? dt * 1.5 : -dt * 2.4))); if (!on && near === 0) { endTour(); return; }
+        frame++; tour.t += dt; tour.f = Math.min(1, tour.f + dt / FADE);
+        if (tour.old && tour.f >= 1) { kill(tour.old); tour.old = null; }
+        if (on && !tour.old && tour.t > HOLD + FADE) { tour.old = tour.k; tour.old.quad.renderOrder = -21; tour.i = (tour.i + 1) % 14; tour.k = build(DAY_WORLDS[tour.i]); tour.t = tour.f = 0; if (tour.i === 2) { storm.t = 0; storm.next = 1.9; } sign(tour.i); }
+        const q = tour.f * tour.f * (3 - 2 * tour.f), first = !tour.old; if (tour.old) paint(tour.old, dt, near, (1 - q) * near * 0.75, 1, true); paint(tour.k, dt, first ? near : q * near, (first ? 1 : q) * near * 0.75, 0, true);
+        const w = tour.k.w, e = Math.min(1, dt * 2.6); cloudMat.opacity += ((w.cloud && on ? base.haze : on ? 0 : base.haze) - cloudMat.opacity) * e; if (w.cloud) cloudMat.color.lerp(mixC.set(w.cloud), e); if (cloudMat.opacity < 0.02) clouds.forEach((c) => { c.visible = false; });
+      }
+
+      function tick(dt) {
+        const on = playing(), w = on ? world() : null; if (on) { if (tour) { const same = tour.k.w === w; endTour(); amt = same ? 1 : 0; if (!K || K.w !== w) { drop(); K = build(w); clock = 0; } } else if (!K || K.w !== w) { drop(); K = build(w); amt = 0; clock = 0; } }
+        if (!on) { if (K) { hush(); lights(0); drop(); clouds.forEach((c) => { c.visible = true; }); } stroll(dt); return; }
+        amt = Math.min(1, amt + dt * 1.6); clock += dt; frame++; lag += ((dt > 0.030 ? 1 : 0) - lag) * Math.min(1, dt * 0.8);
+        if (clock > 4 && lag > 0.6 && ease > 0.4) { ease -= 0.3; lag = 0; K.W = 0; K.bits.geometry.setDrawRange(0, Math.round(w.bits[1] * ease)); }      // a phone that is struggling gets a lighter sky
+        paint(K, dt, amt, amt, 0); lights(amt, w, w.look === 3 ? K.u.F.value : 0); if (!w.cloud) clouds.forEach((c) => { c.visible = false; }); starMat.opacity = saturnMat.opacity = saturnRingMat.opacity = moonMat.opacity = 0;
+        hum(paused ? '' : w.sound);
+      }
+      function lights(k, w, flash = 0) {
+        if (!w) { dirLight.color.copy(base.sun); dirLight.intensity = base.sunK; hemiLight.color.copy(base.air); hemiLight.intensity = base.airK; fillLight.intensity = base.fill; cloudMat.color.copy(base.cloud); return; }
+        dirLight.color.copy(base.sun).lerp(mixC.set(w.sun[0]), k); dirLight.intensity = lerpNum(base.sunK, w.sun[1], k) + flash * 0.55; hemiLight.color.copy(base.air).lerp(mixC.set(w.air[0]), k); hemiLight.intensity = lerpNum(base.airK, w.air[1], k) + flash * 0.35; if (w.cloud) cloudMat.color.copy(base.cloud).lerp(mixC.set(w.cloud), k);
+      }
+      return { tick, world, on: playing, sky: () => world().sky, menuSky: () => tour ? tour.k.w.sky : world(today()).sky, get near() { return near; }, float: () => dailyMode && !spiral.on && !heist.on ? world().float || 0 : 0, set force(i) { force = i; }, get force() { return force; }, get debug() { return { K, storm, clock, tour }; } };
+    })();
     // ---- Hazards and the aim power-up ----
     let aimToken = null, aimJumps = 0, crumbleTime = 0;
     const aimRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.075, 10, 48), new THREE.MeshBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.95, depthTest: false }));
     aimRing.rotation.x = Math.PI / 2; aimRing.renderOrder = 20; aimRing.visible = false; scene.add(aimRing);
 
     function decorateCourse(lvl) {
-      const world = WORLDS[worldIndex(lvl)];
+      const world = dailyMode ? { mound: daySky.world().mound === 'grass' ? null : daySky.world().mound } : WORLDS[worldIndex(lvl)];
       const swap = (m, type) => {
         m.group.remove(m.group.children[0]);
         const island = buildMoundMesh(type, m.radius, m.depth);
@@ -7631,14 +7827,14 @@
     byId('dailyBtn').addEventListener('click', () => {
       dailyMode = true;
       startFromCarousel();
-      showScorePop('📅 DAILY CHALLENGE', '#38bdf8');
+      { const t = document.createElement('div'); t.className = 'dw-title'; t.innerHTML = `<small>Today's course</small><b>${daySky.world().name}</b>`; document.body.appendChild(t); setTimeout(() => t.remove(), 3400); }
     });
 
     // ---- Main menu: one place to choose a mode, one button to play ----
     const menuUi = (() => {
       const MODE_KEY = 'rubber_jump_mode_v1', tabs = [...document.querySelectorAll('.mn-modes [data-mode]')];
       let mode = store.get(MODE_KEY, 'classic'); if (!['classic', 'daily', 'spiral', 'heist'].includes(mode)) mode = 'classic';
-      const sub = { classic: () => bestScore > 0 ? `Best score ${fmt(bestScore)}` : '20 mounds a level', daily: () => 'Same for everyone', spiral: () => byId('spiralBtnSub').textContent, heist: () => byId('heistBtnSub').textContent };
+      const sub = { classic: () => bestScore > 0 ? `Best score ${fmt(bestScore)}` : '20 mounds a level', daily: () => `Today: ${daySky.world(today()).name}`, spiral: () => byId('spiralBtnSub').textContent, heist: () => byId('heistBtnSub').textContent };
       function modeText() { tabs.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === mode))); byId('mnPlaySub').textContent = sub[mode](); }
       function setMode(m) { mode = m; store.set(MODE_KEY, m); modeText(); menuStage.set(m); }
       function refresh() {
@@ -7707,10 +7903,10 @@
             ht.beams.forEach((b, i) => { b.rotation.z = Math.sin(clock * 0.5 + i * 2.1) * 0.45 - (i ? 1 : -1) * 0.2; b.material.opacity = 0.13 * H; });
           }
         }
-        const dim = 1 - H * 0.8; fx.rays.material.opacity *= dim * (1 - S * 0.35); fx.glow.material.opacity *= 1 - H * 0.35; fx.wall.material.opacity *= 1 - H; fx.wall.visible = fx.wall.visible && H < 0.9; fx.pulse.material.opacity *= 1 - H;
+        const dim = (1 - H * 0.8) * (1 - daySky.near * 0.86); fx.rays.material.opacity *= dim * (1 - S * 0.35); fx.glow.material.opacity *= 1 - daySky.near * 0.5; fx.glow.material.opacity *= 1 - H * 0.35; fx.wall.material.opacity *= 1 - H; fx.wall.visible = fx.wall.visible && H < 0.9; fx.pulse.material.opacity *= 1 - H;
         const want = `${mode}|${mode === 'heist' ? side : ''}`; if (want !== wanted) { wanted = want; tiles(); }
       }
-      const sky = () => SKIES[mode];
+      const sky = () => mode === 'daily' ? daySky.menuSky() : SKIES[mode];
 
       // ---- the pictures: real models from the game, photographed once ----
       const TILES = {
@@ -9605,7 +9801,7 @@
         if (gameState === State.JETPACK) { buzz([80, 60, 80, 60, 200]); }
         if (gameState === State.LEVEL_COMPLETE) daily5.mark('level');
         if (gameState === State.IDLE && [State.LEVEL_COMPLETE, State.CAROUSEL, State.GAME_OVER].includes(lastState) && level % 3 === 1) {
-          if (level > 1) showScorePop(`🗺️ ${WORLDS[worldIndex(level)].name}`, '#ffffff');
+          if (level > 1 && !dailyMode) showScorePop(`🗺️ ${WORLDS[worldIndex(level)].name}`, '#ffffff');
         }
         if (gameState === State.GAME_OVER) { challengeBtn.textContent = 'Challenge a friend'; challengeBtn.classList.toggle('hidden', runAssisted || score <= 0); }
         lastState = gameState;
