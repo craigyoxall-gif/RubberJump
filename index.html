@@ -1079,7 +1079,7 @@
     // ---- Whose progress is this? Every Google account, and the guest, has their own on this device. Swaps happen here, before anything is read ----
     const whose = (() => {
       const OWNER = 'rubber_jump_owner_v1', NEXT = 'rubber_jump_owner_next', GUEST = 'guest', shelf = (id) => `rubber_jump_profile:${id}`;
-      const KEYS = ['char', 'best', 'best_meta', 'achievements', 'xp', 'char_xp', 'pending_reveals', 'unlocked_chars', 'unlocked_skins', 'equipped_skins', 'swaps', 'pack1_seen', 'spiral_best', 'missions', 'heist', 'versus', 'streak', 'plays'].map((k) => `rubber_jump_${k}_v1`);
+      const KEYS = ['char', 'best', 'best_meta', 'achievements', 'xp', 'char_xp', 'pending_reveals', 'unlocked_chars', 'unlocked_skins', 'equipped_skins', 'swaps', 'pack1_seen', 'spiral_best', 'missions', 'heist', 'versus', 'streak'].map((k) => `rubber_jump_${k}_v1`);
       const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { return false; } }, drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
       const to = get(NEXT), was = get(OWNER);
       if (to) {
@@ -7907,7 +7907,7 @@
         daily5.chip(); modeText();
       }
       tabs.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-      byId('mnPlay').addEventListener('click', () => { byId('mnPlay').blur(); menuStage.played(); if (mode === 'heist') { heist.playNow(); return; } byId({ classic: 'readyUpBtn', daily: 'dailyBtn', spiral: 'spiralBtn', heist: 'heistBtn' }[mode]).click(); });
+      byId('mnPlay').addEventListener('click', () => { byId('mnPlay').blur(); if (mode === 'heist') { heist.playNow(); return; } byId({ classic: 'readyUpBtn', daily: 'dailyBtn', spiral: 'spiralBtn', heist: 'heistBtn' }[mode]).click(); });
       byId('mnMissions').addEventListener('click', () => byId('missionsBtn').click());
       byId('mnGear').addEventListener('click', () => byId('settingsPanel').classList.toggle('hidden'));
       document.addEventListener('pointerdown', (e) => { if (gameState === State.CAROUSEL && !e.target.closest('#settingsPanel, #mnGear')) byId('settingsPanel').classList.add('hidden'); });
@@ -8001,13 +8001,9 @@
           const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, back[0]); g.addColorStop(1, back[1]); x.fillStyle = g; x.fillRect(0, 0, W, H); const b = x.createRadialGradient(W / 2, H * 0.5, 8, W / 2, H * 0.5, H * 0.85); b.addColorStop(0, 'rgba(255,255,255,.55)'); b.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = b; x.fillRect(0, 0, W, H); x.shadowColor = 'rgba(20,16,60,.35)'; x.shadowBlur = 12; x.shadowOffsetY = 7; x.drawImage(r.domElement, 0, 0); art[id] = c.toDataURL('image/png');
         }); r.dispose(); if (r.forceContextLoss) r.forceContextLoss();
       }
-      // the guides show for the first three games in each mode, or not at all if there's already a best there
-      const PLAYS = 'rubber_jump_plays_v1', guide = () => mode === 'heist' ? side : mode;
-      const plays = (set) => { const n = store.get(PLAYS, {})[set], b = heist.bests(); return n !== undefined ? n : { classic: bestScore, spiral: parseInt(localStorage.getItem(SPIRAL_BEST_KEY), 10), robber: b.robber, cop: b.cop }[set] > 0 ? 3 : 0; };
-      const played = () => { const set = guide(), n = plays(set); if (n < 3 || set === 'daily') store.set(PLAYS, { ...store.get(PLAYS, {}), [set]: Math.min(3, n + 1) }); wanted = ''; };
       let job = 0;
       function tiles() {
-        const set = guide(), list = TILES[set], box = $('mnHow'), mine = ++job; stageBoxAge = 9; if (plays(set) >= 3) { box.innerHTML = ''; return; } box.innerHTML = list.map(([id, text]) => `<div class="how"><i style="background:linear-gradient(135deg,${BACK[set]})">${art[id] ? `<img src="${art[id]}" alt="">` : ''}</i><span>${text}</span></div>`).join('');
+        const set = mode === 'heist' ? side : mode, list = TILES[set], box = $('mnHow'), mine = ++job; box.innerHTML = list.map(([id, text]) => `<div class="how"><i style="background:linear-gradient(135deg,${BACK[set]})">${art[id] ? `<img src="${art[id]}" alt="">` : ''}</i><span>${text}</span></div>`).join('');
         const todo = list.map((q) => q[0]).filter((id) => !art[id]); if (todo.length) setTimeout(() => { if (mine !== job) return; photograph(todo, BACK[set]); box.querySelectorAll('i').forEach((el, i) => { if (!el.firstChild) el.innerHTML = `<img src="${art[list[i][0]]}" alt="">`; }); }, 60);
       }
       // ---- which mode, and which side ----
@@ -8023,7 +8019,7 @@
       document.querySelectorAll('#mnHeist [data-pick]').forEach((b) => b.addEventListener('click', () => choose(b.dataset.pick)));
       ['carouselPrev', 'carouselNext'].forEach((id) => $(id).addEventListener('click', (e) => { if (mode !== 'heist') return; e.stopImmediatePropagation(); choose(side === 'robber' ? 'cop' : 'robber'); }, true));
       canvas.addEventListener('pointerdown', (e) => { if (gameState === State.CAROUSEL && mode === 'heist') choose(e.clientX - stageShift.x < window.innerWidth / 2 ? 'robber' : 'cop'); });
-      return { tick, sky, set, dock, dress, played, get mode() { return mode; } };
+      return { tick, sky, set, dock, dress, get mode() { return mode; } };
     })();
 
     // ---- In-game HUD: one bar on top, one panel at the bottom, and little notes only when they matter ----
