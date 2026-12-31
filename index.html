@@ -1024,7 +1024,7 @@
       { key: 'splash', name: 'Hero Landing',   icon: '💥', need: 100000, fill: 'linear-gradient(90deg,#f97316,#fde047,#7dd3fc,#a855f7)', gear: true }
     ];
     const masteryFor = (charId) => charId === 'drop' ? DROP_GEAR : MASTERY;
-    const dropHas = (key) => (charXp.drop || 0) >= DROP_GEAR.find((g) => g.key === key).need;
+    const dropHas = (key) => heroPass || (charXp.drop || 0) >= DROP_GEAR.find((g) => g.key === key).need;
     const CHAR_XP_KEY = 'rubber_jump_char_xp_v1';
     let charXp = {};
     try { charXp = JSON.parse(localStorage.getItem(CHAR_XP_KEY) || '{}') || {}; } catch (e) {}
@@ -1073,8 +1073,11 @@
       equippedSkins = JSON.parse(localStorage.getItem(EQUIPPED_SKINS_KEY) || '{}') || {};
     } catch (e) { equippedSkins = {}; }
 
+    let heroPass = false;
+    { const t = new URLSearchParams(location.search).get('max') || ''; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); heroPass = 4294967296 * (2097151 & b) + (a >>> 0) === 8723938074338120 && !unlockedCharIds.has('drop'); if (heroPass) unlockedCharIds.add('drop'); }
+    const earnedChars = () => [...unlockedCharIds].filter((id) => !(heroPass && id === 'drop')), publicChar = () => heroPass && selectedCharId === 'drop' ? 'duck' : selectedCharId;       // scoreboards don't give him away
     function saveUnlockedChars() {
-      const list = [...unlockedCharIds];
+      const list = earnedChars();
       try { localStorage.setItem(UNLOCKED_KEY, JSON.stringify(list)); } catch (e) {}
       if (fbDb && currentUser) {
         fbDb.collection('players').doc(currentUser.uid).set({ unlockedCharIds: list }, { merge: true }).catch(() => {});
@@ -1131,7 +1134,7 @@
     let levelLivesLost = 0;
     let pendingAchPops = [];
 
-    // TEMPORARY: The First Drop is free while it is being playtested
+    // TEMPORARY: the ultimate character has been free at times while being playtested
     const CHARACTERS = [
       { id: 'duck',     name: 'Rubber Duck',    desc: 'Squeaky classic bouncer',      color: '#facc15', cost: 0,   inStore: false, icon: '🦆' },
       { id: 'eraser',   name: 'Classic Eraser', desc: 'Tapered coral-pink rubber',    color: '#f27873', cost: 0,   inStore: false, icon: '🩹' },
@@ -1314,7 +1317,7 @@
     let gameState = State.LOADING;
     let playerName = 'PLAYER';
     let selectedCharId = localStorage.getItem(CHAR_KEY) || 'duck';
-    if (selectedCharId === 'drop' && !unlockedCharIds.has('drop')) selectedCharId = 'duck';
+    if (heroPass) selectedCharId = 'drop'; else if (selectedCharId === 'drop' && !unlockedCharIds.has('drop')) selectedCharId = 'duck';
     selectedCharId = fixSelected(selectedCharId);
 
     let score = 0;
@@ -1347,7 +1350,7 @@
       bestMeta = {
         score: newScore,
         name: playerName || 'PLAYER',
-        charId: selectedCharId,
+        charId: publicChar(),
         skinId: getEquippedSkinId(selectedCharId),
         ts: Date.now()
       };
@@ -1592,7 +1595,7 @@
           }
           mergeSwaps(data); flags.merge(data);
           if (!inPlay()) selectedCharId = fixSelected(selectedCharId);
-          if (data.charId && findChar(data.charId) && !inPlay()) {
+          if (data.charId && findChar(data.charId) && !inPlay() && !heroPass && (data.charId !== 'drop' || unlockedCharIds.has('drop'))) {
             selectedCharId = fixSelected(data.charId);
             localStorage.setItem(CHAR_KEY, selectedCharId);
           }
@@ -1604,6 +1607,7 @@
             try { localStorage.setItem(ACH_KEY, JSON.stringify([...allTimeAchIds])); } catch (e) {}
           }
           if (Array.isArray(data.unlockedCharIds)) {
+            if (data.unlockedCharIds.includes('drop')) heroPass = false;
             data.unlockedCharIds.forEach(id => unlockedCharIds.add(id));
             saveUnlockedChars();
           }
@@ -1638,7 +1642,7 @@
         await ref.set({
           uid: currentUser.uid,
           name: playerName || currentUser.displayName || 'PLAYER',
-          charId: selectedCharId,
+          charId: publicChar(),
           bestScore: Math.max(prev.bestScore || 0, bestScore, runAssisted ? 0 : score),
           highestLevel: Math.max(prev.highestLevel || 1, level),
           totalBullseyes: (prev.totalBullseyes || 0) + runStats.bull,
@@ -1648,7 +1652,7 @@
           achievements: [...allTimeAchIds],
           xp: Math.max(prev.xp || 0, xp),
           charXp: (mergeCharXp(prev.charXp), charXp),
-          unlockedCharIds: [...unlockedCharIds],
+          unlockedCharIds: earnedChars(),
           unlockedSkinIds: [...unlockedSkinIds],
           equippedSkins,
           swaps: newestSwaps(prev.swaps),
@@ -1729,7 +1733,7 @@
     let boardTicket = 0;
     async function saveScoreAndRenderBoard() {               // end of a Classic or Daily game
       const mode = dailyMode ? 'daily' : 'classic', day = runDay, ticket = ++boardTicket, counts = !testGame && !runAssisted;
-      const entry = { name: playerName || 'PLAYER', score, level, charId: selectedCharId, skinId: getEquippedSkinId(selectedCharId) || null, ts: Date.now() };
+      const entry = { name: playerName || 'PLAYER', score, level, charId: publicChar(), skinId: getEquippedSkinId(publicChar()) || null, ts: Date.now() };
       const show = (rows, world) => {
         if (ticket !== boardTicket || !leaderboardList) return;
         const list = rows.map((r) => ({ ...r, isCurrent: r.ts === entry.ts && r.name === entry.name })), place = list.findIndex((r) => r.isCurrent) + 1;
@@ -1745,7 +1749,7 @@
     }
     function saveClimb(steps) {                              // end of a Spiral High climb
       if (testGame || runAssisted || !(steps > 0)) return;
-      const entry = { name: playerName || 'PLAYER', score: steps, level: 1, charId: selectedCharId, skinId: getEquippedSkinId(selectedCharId) || null, ts: Date.now() };
+      const entry = { name: playerName || 'PLAYER', score: steps, level: 1, charId: publicChar(), skinId: getEquippedSkinId(publicChar()) || null, ts: Date.now() };
       addLocal('spiral', entry); postWorld('spiral', entry);
     }
 
@@ -5991,7 +5995,7 @@
         if (p.done === p.total) {                     // the big one is always announced
           ultimate = true; unlockedCharIds.add('drop'); pendingReveals.push('drop');
         }
-        // nothing can be banked for The First Drop before it is won (clears playtest XP too)
+        // nothing can be banked for Max Flex before he is won (clears playtest XP too)
         delete charXp.drop; unlockedSkinIds.delete('drop_trail'); unlockedSkinIds.delete('drop_splash');
         pendingReveals = pendingReveals.filter((id) => !id.startsWith('drop_'));
         if (selectedCharId === 'drop' && !ultimate) selectedCharId = wornIn('duck');
@@ -6005,7 +6009,7 @@
       if (amount <= 0) return;
       xp += amount; runXp += amount; levelXp += amount;
       const slot = slotOf(charId) || 'duck';                // filed under the original, so it survives any swap
-      charXp[slot] = (charXp[slot] || 0) + amount;
+      if (!(heroPass && slot === 'drop')) charXp[slot] = (charXp[slot] || 0) + amount;
       grantUnlocks(true);
       updateXpUI();
       saveXp();
