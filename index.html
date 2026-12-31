@@ -276,11 +276,9 @@
     #quitNo { background:#10b981; color:#fff; border-bottom:4px solid #047857; }
   </style>
   <div id="quitOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="quitTitle">
-    <div>
-      <h2 id="quitTitle">Paused</h2>
-      <p id="quitNote"></p>
+    <div class="end sheet"><div class="end-head"><div class="t"><h2 id="quitTitle">Paused</h2><p id="quitNote"></p></div></div><div class="end-body">
       <div class="pz-best"><svg viewBox="0 0 24 24"><path d="M7.500 4h9v6a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.200c0 3.300 1.300 5 3.700 5.400M16.500 5.500h3.300c0 3.300-1.300 5-3.700 5.400M12 14.500V18M8 20.500h8"/></svg><div id="pzBest"></div></div>
-      <div class="pz-set"><button type="button" data-p="music"><svg viewBox="0 0 24 24"><path d="M9 18V5.500l10-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>Music</button><button type="button" data-p="effects"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9a4.200 4.200 0 0 1 0 6"/></svg>Sounds</button><button type="button" data-p="vibrate"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 9v6M19.500 9v6"/></svg>Vibration</button></div>
+      <div class="pz-set"><button type="button" data-p="music"><svg viewBox="0 0 24 24"><path d="M9 18V5.500l10-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>Music</button><button type="button" data-p="effects"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9a4.200 4.200 0 0 1 0 6"/></svg>Sounds</button><button type="button" data-p="vibrate"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 9v6M19.500 9v6"/></svg>Vibration</button></div></div>
       <div class="row">
         <button id="quitNo" type="button" class="game-btn">Keep playing</button>
         <button id="quitYes" type="button" class="game-btn">End game</button>
@@ -312,12 +310,11 @@
     #localNo { background:#64748b; border-bottom:4px solid #334155; }
   </style>
   <div id="localOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="localTitle" aria-describedby="localText">
-    <div>
-      <h2 id="localTitle">Are you sure?</h2>
-      <p id="localText">You can play with a local account, but your progress stays on this device. Sign in with Google and your scores and progress carry over to all your devices.</p>
+    <div class="end sheet"><div class="end-head"><div class="t"><h2 id="localTitle">Are you sure?</h2></div><button id="localX" type="button" class="sh-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="end-body"><p id="localText">You can play as a guest, but your progress stays on this device. Sign in with Google and your scores and progress carry over to all your devices.</p></div>
       <div class="row">
-        <button id="localYes" type="button" class="game-btn">Yes</button>
-        <button id="localNo" type="button" class="game-btn">No</button>
+        <button id="localYes" type="button" class="game-btn">Play as guest</button>
+        <button id="localNo" type="button" class="game-btn">Sign in</button>
       </div>
     </div>
   </div>
@@ -458,7 +455,7 @@
       <div class="hu-who"><div id="hudName">Player</div><div id="hudWhere">Level 1</div></div>
       <div class="hu-prog"><div id="hudProg"></div></div>
       <div id="htChase"><div class="l"><span id="htGap"></span><span id="htLeft"></span></div><div class="ht-track"><div id="htFill"></div><span id="htCop">C</span><span id="htRob">R</span><span id="htVanDot"><svg viewBox="0 0 24 24"><path d="M2.500 6.500h12V17h-12zM14.500 10h4l3 3.500V17h-7z"/></svg></span></div></div>
-      <div class="hu-foot"><span id="hudLives" aria-label="Lives"></span><span><em>Best</em><span id="hudBestNow">0</span></span><span id="hudXp">0 XP</span></div>
+      <div class="hu-foot"><span id="hudLives" aria-label="Lives"></span><span><em>Best</em><span id="hudBestNow">0</span></span><span id="hudXp">+0 XP</span></div>
       <div class="hu-score"><small id="hudScoreTag">Score</small><b id="hudBig">0</b></div>
       <button id="endGameBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg></button>
     </div>
@@ -723,25 +720,25 @@
   <div id="levelCompleteOverlay" class="end-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="lvlCompleteTitle"><div class="end">
     <div class="end-head"><div class="end-face"></div><div><div class="end-title"><h2 id="lvlCompleteTitle">Level 1 clear!</h2><span class="end-best hidden">New best!</span></div><div class="end-big"><b id="lvlTotalScore">0</b><span>points</span></div><div class="end-sub">Best <b id="lvlBestNow">0</b></div></div></div>
     <div class="end-body">
-      <div class="end-stats" style="--n:3"><div><b id="lvlBullCount">0</b><span><i style="background:#ef4444"></i>Bullseyes</span></div><div><b id="lvlInnerCount">0</b><span><i style="background:#fbbf24"></i>Inner ring</span></div><div><b id="lvlMidOutCount">0</b><span><i style="background:#60a5fa"></i>Middle and outer</span></div></div>
-      <div id="lvlXpBar" class="end-x"></div>
-      <button id="lvlAchBtn" type="button" class="end-ach"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500 7 21l5-2.800L17 21l-1.500-7.500"/></svg><span>Achievements</span><em id="lvlAchSummary">0 (+0)</em><span id="lvlAchChevron" class="chev">Show</span></button>
+      <div class="end-stats"><div><b id="lvlBullCount">0</b><span><i style="background:#ef4444"></i>Bullseyes</span></div><div><b id="lvlInnerCount">0</b><span><i style="background:#fbbf24"></i>Inner</span></div><div><b id="lvlMidCount">0</b><span><i style="background:#cbd0e2"></i>Middle</span></div><div><b id="lvlOutCount">0</b><span><i style="background:#60a5fa"></i>Outer</span></div></div>
+      <div id="lvlXpBar" class="end-x"></div><div class="end-chal"></div>
+      <button id="lvlAchBtn" type="button" class="end-ach"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500 7 21l5-2.800L17 21l-1.500-7.500"/></svg><span>Achievements</span><em id="lvlAchSummary"></em><span id="lvlAchChevron" class="chev">Show</span></button>
       <div id="lvlAchPanel" class="end-list hidden"></div>
     </div>
-    <div class="end-foot"><button id="nextLevelBtn" type="button" class="go solo"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l12.500-7.500z"/></svg>Next level</button></div>
+    <div class="end-foot two"><button id="nextLevelBtn" type="button" class="go"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l12.500-7.500z"/></svg>Next level</button><button id="lvlMenuBtn" type="button" class="solo">Menu</button></div>
   </div></div>
 
   <div id="gameOverOverlay" class="end-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="goTitle"><div class="end">
     <div class="end-head"><div class="end-face"></div><div><div class="end-title"><h2 id="goTitle">Game over</h2><span class="end-best hidden">New best!</span></div><div class="end-big"><b id="goScore">0</b><span>points</span></div><div class="end-sub">Reached level <b id="goLevel">1</b> · Best <b id="goBest">0</b></div></div></div>
     <div class="end-body">
       <div>
-        <div class="end-stats"><div><b id="goBull">0</b><span><i style="background:#ef4444"></i>Bullseye</span></div><div><b id="goInner">0</b><span><i style="background:#fbbf24"></i>Inner</span></div><div><b id="goMid">0</b><span><i style="background:#cbd0e2"></i>Middle</span></div><div><b id="goOut">0</b><span><i style="background:#60a5fa"></i>Outer</span></div></div>
-        <div id="goXpBar" class="end-x"></div>
-        <button id="goAchBtn" type="button" class="end-ach"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500 7 21l5-2.800L17 21l-1.500-7.500"/></svg><span>Achievements</span><em><span id="goAchCount">0</span> (+<span id="goAchPts">0</span>)</em><span id="goAchChevron" class="chev">Show</span></button>
+        <div class="end-stats"><div><b id="goBull">0</b><span><i style="background:#ef4444"></i>Bullseyes</span></div><div><b id="goInner">0</b><span><i style="background:#fbbf24"></i>Inner</span></div><div><b id="goMid">0</b><span><i style="background:#cbd0e2"></i>Middle</span></div><div><b id="goOut">0</b><span><i style="background:#60a5fa"></i>Outer</span></div></div>
+        <div id="goXpBar" class="end-x"></div><div class="end-chal"></div>
+        <button id="goAchBtn" type="button" class="end-ach"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500 7 21l5-2.800L17 21l-1.500-7.500"/></svg><span>Achievements</span><em id="goAchSummary"></em><span id="goAchChevron" class="chev">Show</span></button>
         <div id="goAchPanel" class="end-list hidden"></div>
       </div>
       <div>
-        <div class="end-lb"><span><span id="lbTitle">Top 10</span><em id="lbYou"></em></span><span id="leaderboardBadge">This device</span></div>
+        <div class="end-lb"><span><span id="lbTitle">Top 10</span><span id="leaderboardBadge">This device</span><em id="lbYou"></em></span><button id="lbAll" type="button">See all</button></div>
         <div id="leaderboardList"></div>
       </div>
     </div>
@@ -750,7 +747,7 @@
 
   <div id="spOver" class="end-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="spOverTitle"><div class="end">
     <div class="end-head"><div class="end-face"></div><div><h2 id="spOverTitle">What a climb!</h2><div class="end-big"><b id="spOverStep">0</b><span>steps</span></div><div class="end-sub"><span id="spOverSub"></span></div></div></div>
-    <div class="end-body"><div id="spOverStats" class="end-stats" style="--n:3"></div><div id="spXpBar" class="end-x"></div></div>
+    <div class="end-body"><div id="spOverStats" class="end-stats" style="--n:3"></div><div id="spXpBar" class="end-x"></div><div class="end-chal"></div></div>
     <div class="end-foot two"><button id="spAgain" type="button" class="go"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l12.500-7.500z"/></svg>Climb again</button><button id="spMenu" type="button" class="solo">Menu</button></div>
   </div></div>
 
@@ -809,8 +806,8 @@
       <div id="rcHome"><button id="rcMake" type="button" class="rc-go">Make a room</button><div class="rc-or">or join one</div><div class="rc-join"><input id="rcCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" aria-label="Room code"><button id="rcJoin" type="button">Join</button></div><div id="rcKeys" role="group" aria-label="Room code keys"></div><button id="rcFlags" type="button"><img alt=""><span><b>Your flags</b><small></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div id="rcRoomIn" hidden>
         <div class="rc-code"><div><small>Room code</small><b id="rcShow"></b></div><div><button id="rcWa" type="button"><svg viewBox="0 0 24 24"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 18.900zM9 8.500c-.500 3 3 6.800 6.300 6.600l.900-1.700-2-1-1 .900c-1-.400-1.900-1.300-2.300-2.300l.900-1-1-2z"/></svg>WhatsApp</button><button id="rcShare" type="button"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M5.500 12v7.500h13V12"/></svg><span>Share</span></button></div></div>
-        <div class="rc-two"><div class="rc-pl me"><button id="rcMyFlag" type="button" class="rc-fl" aria-label="Change your flag"></button><div class="rc-pic"><img id="rcMyPic" alt=""><button id="rcPrev" type="button" aria-label="Previous character"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="rcNext" type="button" aria-label="Next character"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><b id="rcMyName"></b><small id="rcMyChar"></small></div><i>vs</i><div class="rc-pl"><span id="rcTheirFlag" class="rc-fl"></span><div class="rc-pic" id="rcTheirPic"></div><b id="rcTheirName"></b><small id="rcTheirChar"></small></div></div>
-        <div id="rcGame" role="group" aria-label="Game"><button type="button" data-game="R"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4.500h12l-2.600 4L17 12.500H5"/></svg>Tower race</button><button type="button" data-game="C"><svg viewBox="0 0 24 24"><path d="M4 21V9M4 9h7l-1.500 2.500L11 14H4M20 21V3M20 3h-7l1.500 2.500L13 8h7"/></svg>Capture the flag</button></div><div id="rcOpts"><div id="rcLens" role="group" aria-label="Length"></div><div role="group" aria-label="Obstacles"><button type="button" data-hard="N"><b>Normal</b><small>hazards</small></button><button type="button" data-hard="T"><b>Tricky</b><small>more, sooner</small></button></div></div><div id="rcSkins" role="group" aria-label="Your skins" hidden></div><p id="rcTip"></p><button id="rcStart" type="button" class="rc-go"></button>
+        <div class="rc-two"><div class="rc-pl me"><button id="rcMyFlag" type="button" class="rc-fl" aria-label="Change your flag"></button><div class="rc-pic"><img id="rcMyPic" alt=""></div><b id="rcMyName"></b><small id="rcMyChar"></small><div class="rc-ar"><button id="rcPrev" type="button" aria-label="Previous character"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="rcNext" type="button" aria-label="Next character"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><i>vs</i><div class="rc-pl"><span id="rcTheirFlag" class="rc-fl"></span><div class="rc-pic" id="rcTheirPic"></div><b id="rcTheirName"></b><small id="rcTheirChar"></small></div></div>
+        <div id="rcGame" role="group" aria-label="Game"><button type="button" data-game="R"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4.500h12l-2.600 4L17 12.500H5"/></svg>Tower race</button><button type="button" data-game="C"><svg viewBox="0 0 24 24"><path d="M4 21V9M4 9h7l-1.500 2.500L11 14H4M20 21V3M20 3h-7l1.500 2.500L13 8h7"/></svg>Capture the flag</button></div><div id="rcOpts"><div id="rcLens" role="group" aria-label="Length"></div><div role="group" aria-label="Obstacles"><button type="button" data-hard="N"><b>Normal</b><small>hazards</small></button><button type="button" data-hard="T"><b>Tricky</b><small>harder</small></button></div></div><div id="rcSkins" role="group" aria-label="Your skins" hidden></div><p id="rcTip"></p><button id="rcStart" type="button" class="rc-go"></button>
       </div>
       <p id="rcMsg" role="status"></p>
     </div>
@@ -955,6 +952,44 @@
     @media (min-width:900px) and (min-height:501px) { #htLadder .end { max-width:760px; } #ldRows { grid-template-columns:repeat(2,minmax(0,1fr)); } #htLadder .end { height:auto; } }
     @media (prefers-reduced-motion:reduce) { #htPromo * { animation:none !important; } #htDanger.on { animation:none; box-shadow:inset 0 0 70px 14px rgba(59,130,246,.45); } }
   </style>
+  <style>
+    /* ==== one last pass over every screen, so they all match ==== */
+    /* pause and "are you sure?" get the same navy header as everything else */
+    #quitOverlay, #localOverlay { background:rgba(16,19,42,.66) !important; padding:12px; }
+    #quitOverlay > .end, #localOverlay > .end { max-width:400px !important; padding:0 !important; text-align:left; border-radius:28px !important; overflow:hidden; display:flex; flex-direction:column; }
+    #quitOverlay .end-head h2, #localOverlay .end-head h2 { font-size:21px; font-weight:800; color:#fff !important; } #quitOverlay .end-head p { margin:2px 0 0; font-size:13px; font-weight:600; line-height:1.3; color:#aab0d0; }
+    #quitOverlay .end-body { padding:14px 16px 0; gap:0; } #quitOverlay .row { margin:0; padding:14px 16px 18px; } #quitOverlay .row button { min-height:52px; }
+    #quitOverlay .pz-set small { display:block; margin-top:1px; font-size:12px; font-weight:700; opacity:.85; } #quitOverlay .pz-set button[aria-pressed="false"] svg { opacity:.45; }
+    #localOverlay .end-body { padding:16px 18px 0; } #localOverlay p { margin:0 !important; font-size:15px !important; } #localOverlay .row { padding:16px 18px 18px; } #localOverlay button.sh-x { flex:none; min-height:0; padding:0; border-radius:50%; } #localOverlay .row button { font-size:16.5px; white-space:nowrap; }
+    /* characters on the scoreboards */
+    .lb-pic { flex:none; width:32px; height:32px; margin:-3px 0; border-radius:50%; overflow:hidden; background:#eceefa; } .lb-pic img { display:block; width:100%; height:100%; object-fit:cover; transform:scale(1.08); } .lb-row.me .lb-pic { background:#fff; }
+    /* end screens */
+    .end-chal:empty { display:none; } .end-chal { padding:10px 14px 11px; border-radius:16px; background:#eeecff; text-align:left; } .end-chal > div { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#1b1f3b; } .end-chal > div > span { flex:1; white-space:nowrap; } .end-chal u { display:flex; gap:3px; text-decoration:none; } .end-chal svg { width:21px; height:21px; } .end-chal em { font-style:normal; font-size:13px; font-weight:700; color:#5b4be1; }
+    .end-chal i { width:11px; height:7px; border-radius:7px; background:#cfcaf5; } .end-chal i.on { background:#ff8a2a; } .end-chal p { margin:4px 0 0; display:flex; justify-content:space-between; gap:10px; font-size:13px; font-weight:600; line-height:1.3; color:#565c7e; } .end-chal p b { flex:none; color:#1b1f3b; font-weight:700; }
+    .end-ach.none { display:none; } #lbAll { display:none; min-height:36px; margin:-6px -6px -6px 0; padding:0 8px; font-size:13px; font-weight:700; color:#5b4be1; }
+    .end-lb > span:first-child { display:flex; align-items:center; flex-wrap:wrap; gap:0 8px; } #lbYou { margin-left:0; }
+    @media (max-width:899px), (max-height:500px) { #lbAll.on { display:block; } #leaderboardList:not(.all) .lb-row:not(.near) { display:none; } #gameOverOverlay .end-body > div { display:contents; } }
+    @media (max-width:899px) and (orientation:portrait) { #lbYou { display:none; } }
+    @media (max-height:700px) and (orientation:portrait) { .end-wrap .end-face { width:60px; height:60px; } .end-wrap .end-head { padding:12px 16px; } .end-big b { font-size:38px; } .end-body { padding-top:10px; gap:9px; } #gameOverOverlay .xb-mast { display:none; } .end-x { padding:9px 14px; } .end-foot { padding-top:8px; } #gameOverOverlay .end-foot button { min-height:44px; } #gameOverOverlay .end-foot .go { min-height:50px; } #gameOverOverlay .lb-row { padding-top:4px; padding-bottom:4px; } .end-chal { padding:8px 14px 9px; } }
+    @media (orientation:landscape) and (max-height:500px) {
+      #gameOverOverlay .end { max-width:min(880px, 100%); grid-template-columns:172px minmax(0,1fr); } #gameOverOverlay .end-body { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; align-items:start; } #gameOverOverlay .end-body > div { display:flex; flex-direction:column; gap:7px; min-width:0; } #gameOverOverlay .xb-mast { display:none; } #gameOverOverlay .end-stats b { font-size:18px; } #gameOverOverlay .end-x, .end-chal { padding:7px 12px 8px; } #gameOverOverlay .lb-row { padding:3px 6px; } #gameOverOverlay .lb-row small { display:none; } #gameOverOverlay .end-chal i { width:9px; }
+      #quitOverlay > .end { max-width:520px !important; } #quitOverlay .end-head, #localOverlay .end-head { padding:9px 16px; } #quitOverlay .end-head p { margin:0; } #quitOverlay .end-body { padding:10px 14px 0; } #quitOverlay .row { padding:10px 14px 14px; } #quitOverlay .row button { min-height:46px; } #localOverlay > .end { max-width:480px !important; }
+      .sh-x { width:42px !important; height:42px; } #endGameBtn { width:42px; height:42px; } .mn-modes.rk button { height:38px; } .mn-modes button { height:36px; }
+    }
+    .xb-mast:empty { display:none; } @media (orientation:landscape) and (max-height:500px) { .end-wrap .xb-mast { display:none; } .end-wrap .end-stats b { font-size:18px; } .end-wrap .end-stats > div { padding:1px 2px; } .end-wrap .end-x { padding:7px 12px 8px; } .end-wrap .end-body { gap:7px; padding-top:9px; } #carouselOverlay .mn-modes button { height:36px; } }
+    @media (max-width:379px) { .ld b { font-size:15px; gap:5px; } .ld b svg { width:22px; height:22px; } }
+    /* the swap screen: header along the top like every other window */
+    #packOverlay { padding:0 12px max(12px,env(safe-area-inset-bottom)); } .pk-top { box-sizing:border-box; width:calc(100% + 24px); max-width:none; margin:0 -12px; align-items:center; padding:max(13px,env(safe-area-inset-top)) max(14px,calc(50% - 430px)) 13px max(18px,calc(50% - 430px)); background:#1b1f3b; } .pk-top > div { padding-left:0; text-align:left; } #packTitle { font-size:21px; } #packSub { min-height:18px; font-size:13px; color:#aab0d0; } #packClose { background:rgba(255,255,255,.14); }
+    @media (max-height:560px) { .pk-top { padding-top:7px; padding-bottom:7px; } #packOverlay { padding-top:0; } }
+    /* 2-player room: arrows under the character, clear of the flag */
+    .rc-two { align-items:stretch !important; } .rc-two > i { align-self:center; } .rc-pl { display:flex; flex-direction:column; } .rc-pl:not(.me) { justify-content:center; } .rc-ar { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px; } .rc-ar button { height:44px; display:grid; place-items:center; border-radius:13px; background:#fff; color:#1b1f3b; box-shadow:0 2px 0 #d5d1f4; } .rc-ar button:active { transform:translateY(2px); box-shadow:none; } .rc-ar svg { width:20px; height:20px; stroke-width:2.8; }
+    @media (min-height:501px) and (max-height:790px) { #rcRoom .rc-pic { height:78px; } #rcRoomIn { gap:10px; } }
+    #rcRoom button.rc-fl { width:50px; height:33px; } #rcMyPic { object-position:72% 50%; }
+    /* small print and small buttons */
+    #mnNext, #mnStreak small, #mnWorld small { font-size:11.5px; } #mnNext { max-width:182px; } #rcOpts small { font-size:11.5px; } @media (max-width:379px) { #rcOpts small { font-size:11px; } } :is(#mysteryCard, #coveredCard) :is(.myst-sub, .myst-count) { font-size:12px; } .how span, #mnDock .how span { font-size:11.5px; letter-spacing:-.01em; }
+    #tryCharBtn { height:44px; border-radius:14px; } .lk-btn { min-height:44px; } @media (orientation:landscape) and (max-height:500px) { #tryCharBtn { height:38px; } } #mnHow:empty { display:none; }
+    @media (prefers-reduced-motion:reduce) { #quitOverlay > .end, #localOverlay > .end { animation:none; } }
+  </style>
   <div id="htDanger" aria-hidden="true"></div>
   <div id="htPick" class="end-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="htPickTitle"><div class="end sheet">
     <div class="end-head"><div class="t"><h2 id="htPickTitle">Bounce Heist</h2><p>A rooftop chase. Pick your side</p></div><button id="htPickNo" type="button" class="sh-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1044,7 +1079,7 @@
     // ---- Whose progress is this? Every Google account, and the guest, has their own on this device. Swaps happen here, before anything is read ----
     const whose = (() => {
       const OWNER = 'rubber_jump_owner_v1', NEXT = 'rubber_jump_owner_next', GUEST = 'guest', shelf = (id) => `rubber_jump_profile:${id}`;
-      const KEYS = ['char', 'best', 'best_meta', 'achievements', 'xp', 'char_xp', 'pending_reveals', 'unlocked_chars', 'unlocked_skins', 'equipped_skins', 'swaps', 'pack1_seen', 'spiral_best', 'missions', 'heist', 'versus', 'streak'].map((k) => `rubber_jump_${k}_v1`);
+      const KEYS = ['char', 'best', 'best_meta', 'achievements', 'xp', 'char_xp', 'pending_reveals', 'unlocked_chars', 'unlocked_skins', 'equipped_skins', 'swaps', 'pack1_seen', 'spiral_best', 'missions', 'heist', 'versus', 'streak', 'plays'].map((k) => `rubber_jump_${k}_v1`);
       const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { return false; } }, drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
       const to = get(NEXT), was = get(OWNER);
       if (to) {
@@ -1537,7 +1572,6 @@
     const lvlCompleteTitle = document.getElementById('lvlCompleteTitle');
     const lvlBullCount = document.getElementById('lvlBullCount');
     const lvlInnerCount = document.getElementById('lvlInnerCount');
-    const lvlMidOutCount = document.getElementById('lvlMidOutCount');
     const lvlAchBtn = document.getElementById('lvlAchBtn');
     const lvlAchChevron = document.getElementById('lvlAchChevron');
     const lvlAchPanel = document.getElementById('lvlAchPanel');
@@ -1554,8 +1588,6 @@
     const goMid = document.getElementById('goMid');
     const goOut = document.getElementById('goOut');
     const goAchBtn = document.getElementById('goAchBtn');
-    const goAchCount = document.getElementById('goAchCount');
-    const goAchPts = document.getElementById('goAchPts');
     const goAchChevron = document.getElementById('goAchChevron');
     const goAchPanel = document.getElementById('goAchPanel');
     const playAgainBtn = document.getElementById('playAgainBtn');
@@ -1816,7 +1848,10 @@
         document.getElementById('lbTitle').textContent = mode === 'daily' ? "Today's top 10" : 'Top 10';
         document.getElementById('lbYou').textContent = place ? `You're number ${place}` : '';
         leaderboardBadge.textContent = world ? 'World' : 'This device';
-        leaderboardList.innerHTML = boardRowsHtml(list);
+        // phones show the few rows around you, with the rest a tap away
+        const few = window.innerHeight > 780 || window.innerHeight < 501 ? 5 : 3, from = Math.max(0, Math.min(list.length - few, (place || 1) - 1 - Math.floor(few / 2)));
+        leaderboardList.innerHTML = boardRowsHtml(list, mode, Array.from({ length: few }, (_, i) => from + i));
+        document.getElementById('lbAll').classList.toggle('on', list.length > few && !leaderboardList.classList.contains('all'));
       };
       if (counts && score > 0) addLocal(mode, entry, day);
       show(localTop(mode, day), false);
@@ -1840,12 +1875,27 @@
       const rows = listOf(readJson(key, [])), old = rows.find((x) => x.name === entry.name); if (!old || days >= old.score) writeJson(key, [...rows.filter((x) => x !== old), entry].sort(byScore).slice(0, TOP));
       if (days > 1) postWorld('streak', entry);
     }
-    function boardRowsHtml(board, mode) {
-      if (mode === 'streak') return board.map((row, idx) => { const n = Math.max(0, Math.floor(Number(row.score) || 0)), on = Number(row.ts) >= new Date().setHours(0, 0, 0, 0) - 864e5; return `<div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${getCharSkinIconHtml(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}</span><small>${on ? 'Still going' : 'Ended'}</small><b class="lb-st">${daily5.flame(n, false, on)}${n}<em>${n === 1 ? 'day' : 'days'}</em></b></div>`; }).join('');
+    // the character's picture for one row. Any not drawn yet are filled in one at a time, so a long list never holds the page up
+    const picJobs = []; let picBusy = false;
+    function rowPic(charId, skinId) {
+      const ch = findChar(charId) || findChar('duck'), sk = skinId && SKINS.some((x) => x.id === skinId && x.charId === ch.id) ? skinId : null, key = `${ch.id}|${sk || ''}`;
+      if (thumbCache.has(key)) return `<span class="lb-pic" title="${ch.name}"><img src="${thumbCache.get(key)}" alt=""></span>`;
+      if (!picJobs.some((j) => j[2] === key)) picJobs.push([ch.id, sk, key]);
+      if (!picBusy) { picBusy = true; setTimeout(drawPics, 30); }
+      return `<span class="lb-pic" title="${ch.name}" data-pic="${key}"></span>`;
+    }
+    function drawPics() {
+      const j = picJobs.shift(); if (!j) { picBusy = false; return; }
+      const spots = [...document.querySelectorAll('.lb-pic[data-pic]')].filter((e) => e.dataset.pic === j[2]);
+      if (spots.length) { try { const url = renderCharThumbnail(j[0], j[1]); spots.forEach((e) => { e.innerHTML = `<img src="${url}" alt="">`; e.removeAttribute('data-pic'); }); } catch (e) {} }
+      setTimeout(drawPics, 16);
+    }
+    function boardRowsHtml(board, mode, near = []) {
+      if (mode === 'streak') return board.map((row, idx) => { const n = Math.max(0, Math.floor(Number(row.score) || 0)), on = Number(row.ts) >= new Date().setHours(0, 0, 0, 0) - 864e5; return `<div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${rowPic(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}</span><small>${on ? 'Still going' : 'Ended'}</small><b class="lb-st">${daily5.flame(n, false, on)}${n}<em>${n === 1 ? 'day' : 'days'}</em></b></div>`; }).join('');
       return board.map((row, idx) => {
         const n = Number(row.score) || 0;
         return `
-        <div class="lb-row ${row.isCurrent ? 'me' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${getCharSkinIconHtml(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}${daily5.badge(row.ts)}</span><small>${mode === 'spiral' ? spiral.zoneName(n) : `${mode === 'robber' || mode === 'cop' ? 'Street' : 'Level'} ${Number(row.level) || 1}`}</small><b>${mode === 'robber' ? '£' : ''}${fmt(n)}${mode === 'cop' ? `<em>${n === 1 ? 'arrest' : 'arrests'}</em>` : ''}${mode === 'spiral' ? `<em>${n === 1 ? 'step' : 'steps'}</em>` : ''}</b></div>
+        <div class="lb-row ${row.isCurrent ? 'me' : ''} ${near.includes(idx) ? 'near' : ''}"><i class="m${idx + 1}">${idx + 1}</i>${rowPic(row.charId, row.skinId)}<span class="nm">${safeText(nameCheck.clean(row.name))}${daily5.badge(row.ts)}</span><small>${mode === 'spiral' ? spiral.zoneName(n) : `${mode === 'robber' || mode === 'cop' ? 'Street' : 'Level'} ${Number(row.level) || 1}`}</small><b>${mode === 'robber' ? '£' : ''}${fmt(n)}${mode === 'cop' ? `<em>${n === 1 ? 'arrest' : 'arrests'}</em>` : ''}${mode === 'spiral' ? `<em>${n === 1 ? 'step' : 'steps'}</em>` : ''}</b></div>
       `; }).join('');
     }
 
@@ -6226,7 +6276,7 @@
     const fmt = (n) => Math.round(n).toLocaleString('en-GB');
 
     function updateXpUI() {
-      if (hudXp) hudXp.textContent = `${fmt(xp)} XP`;
+      if (hudXp) hudXp.textContent = `+${fmt(runXp)} XP`;
       const chip = document.getElementById('carouselXp');
       if (chip) chip.textContent = fmt(xp);
     }
@@ -6672,7 +6722,7 @@
         view = 'explore'; root.dataset.view = view; busy = false; const c = hero(), slot = slotOf(c.id), skins = [null, ...SKINS.filter((s) => s.charId === c.id)];
         if (skin && !skins.some((s) => s && s.id === skin)) skin = null;
         const now = skins.find((s) => s && s.id === skin);
-        title.textContent = 'New characters'; sub.textContent = 'Pick one to swap into your line-up';
+        title.textContent = 'Swap'; sub.textContent = 'Pick a character to bring into your line-up';
         body.innerHTML = `
           <div class="pk-name"><button type="button" class="game-btn pk-arrow" data-go="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
             <div><b>${c.name}</b><span>${now ? `${now.name}: ${now.desc.charAt(0).toLowerCase() + now.desc.slice(1)}` : c.desc}</span></div>
@@ -6710,7 +6760,7 @@
         lines.push(mine.length ? `Already earned for ${c.name}:<div class="pk-got">${mine.map((id) => `<span>${img(c.id, id)}<small>${SKINS.find((s) => s.id === id).name}</small></span>`).join('')}</div>` : `${c.name} earns skins at the same points ${findChar(slot).name} would have`);
         if (pts) lines.push(`<b>${fmt(pts)}</b> mastery XP carries over${unlockedSkinIds.has(`${slot}_magma`) ? '' : ' towards ' + (unlockedSkinIds.has(`${slot}_galaxy`) ? 'Magma' : 'Galaxy and Magma')}`);
         if (extra) lines.push(`${findChar(slot).name}'s other ${extra > 1 ? extra + ' skins stay' : 'skin stays'} safe on the bench`);
-        lines.push(old.id === slot ? `${old.name} waits on the bench. Swap back any time` : `${old.name} goes back to the new characters`);
+        lines.push(old.id === slot ? `${old.name} waits on the bench. Swap back any time` : `${old.name} goes back to the swap list`);
         body.innerHTML = `<div class="pk-vs">${img(old.id, getEquippedSkinId(old.id))}<svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>${img(c.id, null)}</div><ul class="pk-list">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>
           <div class="pk-btns"><button type="button" class="game-btn pk-grey" data-do="choose">Back</button><button type="button" class="game-btn pk-green" data-do="swap">Swap</button></div>`;
         body.scrollTop = 0;
@@ -6721,7 +6771,7 @@
         view = 'done'; root.dataset.view = view; title.textContent = ' '; sub.textContent = ' '; body.innerHTML = ''; act = null; show(old, oldSkin);
         act = { kind: 'swap', t: 0, to: now.id, skin: getEquippedSkinId(now.id), after: () => {
           busy = false; title.textContent = packId ? `${now.name} is in!` : `${now.name} is back!`; sub.textContent = open ? 'Ready to jump' : `Joins you at ${fmt(trackFor(slot).xp)} XP`;
-          body.innerHTML = `<div class="pk-btns pk-stack">${open ? `<button type="button" class="game-btn pk-green" data-do="play" data-id="${now.id}">Play as ${now.name}</button>` : ''}<button type="button" class="game-btn pk-amber" data-do="explore">More new characters</button><button type="button" class="game-btn pk-grey" data-do="close">Done</button></div>`;
+          body.innerHTML = `<div class="pk-btns pk-stack">${open ? `<button type="button" class="game-btn pk-green" data-do="play" data-id="${now.id}">Play as ${now.name}</button>` : ''}<button type="button" class="game-btn pk-amber" data-do="explore">Swap another</button><button type="button" class="game-btn pk-grey" data-do="close">Done</button></div>`;
         } };
       }
 
@@ -6836,8 +6886,9 @@
     document.getElementById('localYes').addEventListener('click', leaveNameScreen);
     document.getElementById('localNo').addEventListener('click', () => {
       closeLocal();
-      googleSignInBtn.classList.remove('nudge'); void googleSignInBtn.offsetWidth; googleSignInBtn.classList.add('nudge');
+      googleSignInBtn.classList.remove('nudge'); void googleSignInBtn.offsetWidth; googleSignInBtn.classList.add('nudge'); googleSignInBtn.click();
     });
+    document.getElementById('localX').addEventListener('click', closeLocal);
     window.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeLocal(); });
 
     // =========================================================================
@@ -7040,7 +7091,9 @@
     }
 
     // the character's face, and the New best! tag, on every end screen
+    const achLine = (btn, el, n, pts) => { btn.classList.toggle('none', !n); el.textContent = `${n} earned, +${pts} points`; };      // nothing earned, nothing to show
     function dressEnd(id, record) {
+      daily5.strip();
       const box = document.getElementById(id);
       box.querySelector('.end-face').innerHTML = `<img src="${renderCharThumbnail(selectedCharId, getEquippedSkinId(selectedCharId))}" alt="">`;
       const tag = box.querySelector('.end-best'); if (tag) tag.classList.toggle('hidden', !record);
@@ -7056,8 +7109,8 @@
       if (lvlCompleteTitle) lvlCompleteTitle.textContent = `Level ${level} clear!`;
       if (lvlBullCount) lvlBullCount.textContent = String(levelStats.bull);
       if (lvlInnerCount) lvlInnerCount.textContent = String(levelStats.inner);
-      if (lvlMidOutCount) lvlMidOutCount.textContent = String(levelStats.mid + levelStats.out);
-      if (lvlAchSummary) lvlAchSummary.textContent = `${levelAchIds.size} (+${levelAchPts})`;
+      document.getElementById('lvlMidCount').textContent = String(levelStats.mid); document.getElementById('lvlOutCount').textContent = String(levelStats.out);
+      achLine(lvlAchBtn, lvlAchSummary, levelAchIds.size, levelAchPts);
       if (lvlTotalScore) lvlTotalScore.textContent = fmt(score);
       document.getElementById('lvlBestNow').textContent = fmt(bestScore); dressEnd('levelCompleteOverlay', score > 0 && score >= bestScore && !runAssisted);
       renderAchievementsPanel(lvlAchPanel, levelAchIds);
@@ -7079,8 +7132,7 @@
       if (goInner) goInner.textContent = String(runStats.inner);
       if (goMid) goMid.textContent = String(runStats.mid);
       if (goOut) goOut.textContent = String(runStats.out);
-      if (goAchCount) goAchCount.textContent = String(runAchIds.size);
-      if (goAchPts) goAchPts.textContent = String(runAchPts);
+      achLine(goAchBtn, document.getElementById('goAchSummary'), runAchIds.size, runAchPts); leaderboardList.classList.remove('all');
       renderAchievementsPanel(goAchPanel, runAchIds);
       if (goAchPanel) goAchPanel.classList.add('hidden');
       if (gameOverOverlay) gameOverOverlay.classList.remove('hidden');
@@ -7088,6 +7140,8 @@
       saveScoreAndRenderBoard();
     }
 
+    document.getElementById('lbAll').addEventListener('click', (e) => { e.currentTarget.classList.remove('on'); leaderboardList.classList.add('all'); });
+    document.getElementById('lvlMenuBtn').addEventListener('click', () => closeQuit(true));                // the score and XP so far are kept, the same as ending from the pause card
     if (nextLevelBtn) nextLevelBtn.addEventListener('click', () => { levelCompleteOverlay.classList.add('hidden'); startLevel(level + 1); });
     if (playAgainBtn) playAgainBtn.addEventListener('click', () => { gameOverOverlay.classList.add('hidden'); startNewGame(); });
     if (newPlayerBtn) newPlayerBtn.addEventListener('click', () => { gameOverOverlay.classList.add('hidden'); openCarousel(); });
@@ -7743,7 +7797,7 @@
       const give = () => { if (unlockedCharIds.has('drip') && !dripPass) return; unlockedCharIds.add('drip'); if (!pretend) { dripPass = false; saveUnlockedChars(); } };
       function bump(i, amount, best) {
         const t = setOf().list[i]; if (S.done[i]) return; const v = Math.min(t.goal, best ? Math.max(S.have[i], amount) : S.have[i] + amount); if (v === S.have[i]) return; S.have[i] = v;
-        if (v >= t.goal) { S.done[i] = true; if (!pretend) addXp(XP); const n = S.done.filter(Boolean).length; award(t, n); if (n === 5) { const first = !full(); finish(); if (first) award(null, 5); } save(true); } else save(false);
+        if (v >= t.goal) { S.done[i] = true; if (!pretend) addXp(XP); const n = S.done.filter(Boolean).length; award(t, n); if (n === 5) { const first = !full(); finish(); if (first) award(null, 5); } save(true); } else save(false); if ([State.LEVEL_COMPLETE, State.GAME_OVER].includes(gameState)) strip();
       }
       const now = () => heist.on || race.on || unlimitedLives || alwaysBull ? '' : spiral.on ? 's' : dailyMode ? 'd' : 'c';
       function mark(what, amount = 1) {
@@ -7796,6 +7850,14 @@
         el.innerHTML = `<div class="aw-rays"></div><div class="aw-plaque"><i class="aw-shine"></i><div><small>${all ? 'All five done' : 'Daily challenge'}</small><b>${all ? `${days}-day streak!` : escapeHtml(a.t.text)}</b><span>${extra}</span></div><em>+${all ? BONUS : XP}<u>XP</u></em></div><div class="aw-medal"><svg class="aw-ring" viewBox="0 0 100 100">${ring}</svg><div>${all ? flame(days, true) : flame(Math.max(1, days), true)}</div>${all ? `<strong>${days}</strong>` : `<strong class="tk">${TICK}</strong>`}</div>${Array.from({ length: all ? 22 : 12 }, (_, i) => `<s style="--a:${i / (all ? 22 : 12) * 360 + (i % 3) * 9}deg;--d:${70 + (i * 37) % 80}px;--c:${['#ffb52e', '#ff6a1f', '#c084fc', '#fde68a'][i % 4]};--t:${(i % 5) * 0.03}s"></s>`).join('')}`;
         document.body.appendChild(el); jingle(all); buzz(all ? [40, 40, 40, 40, 160] : [25, 40, 60]); const stay = all ? 3900 : 3000; setTimeout(() => el.classList.add('out'), stay); setTimeout(() => { el.remove(); next(); }, stay + 420);
       }
+      // ---- a line on the end screens: how today's five are going, and the one nearest to done ----
+      function strip() {
+        const boxes = document.querySelectorAll('.end-chal'), m = now(); if (!m) { boxes.forEach((b) => { b.innerHTML = ''; }); return; } fresh();
+        const n = S.done.filter(Boolean).length, all = full() || n === 5, list = setOf().list.map((t, i) => ({ ...t, i, part: S.have[i] / t.goal })).filter((t) => !S.done[t.i]);
+        const fits = (t) => (t.mode === 'a' || t.mode === m) && (!t.who || t.who === slotOf(selectedCharId)), t = list.sort((a, b) => fits(b) - fits(a) || b.part - a.part)[0], where = t && !['a', m].includes(t.mode) ? `${{ c: 'Classic', d: 'Daily', s: 'Spiral' }[t.mode]}: ` : '';
+        const words = t && where ? where + t.text.charAt(0).toLowerCase() + t.text.slice(1) : t ? t.text : '';
+        const html = `<div>${flame(Math.max(1, streak()), false)}<span>${all ? 'All five done' : "Today's challenges"}</span>${all ? `<em>${streak()}-day streak</em>` : `<u>${S.done.map((d, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</u><em>${n} of 5</em>`}</div>${all || !t ? '' : `<p><span>${escapeHtml(words)}</span><b>${S.have[t.i]} of ${t.goal}</b></p>`}`; boxes.forEach((b) => { b.innerHTML = html; });
+      }
       const next2 = (n) => { const f = FLAMES[rank(n)]; return f && f[0] === n ? `New flame: ${f[1]}` : ''; };
       function jingle(all) {                                                                   // its own sound: a low whoosh of flame, then bright bells
         if (!soundEnabled) return; ensureAudio(); const c = audioCtx, t = c.currentTime, bell = (f, at, len, vol) => [[1, 1], [2.76, 0.35], [5.4, 0.14]].forEach(([k, v]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol * v, t + at + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + at + len / k ** 0.5); o.connect(g); g.connect(c.destination); o.start(t + at); o.stop(t + at + len + 0.05); });
@@ -7814,7 +7876,7 @@
       $('skPlay').addEventListener('click', () => { close(); rebuildCarouselItems(); selectCarouselChar('drip'); setPlayerCharacter('drip'); });
       // back on the menu with something to celebrate: wait for any other pop-up to finish first
       setInterval(() => { if (!party || gameState !== State.CAROUSEL || race.inRoom || [...document.querySelectorAll('[id$="Overlay"], .end-wrap, #packPop')].some((e) => e.id !== 'carouselOverlay' && e.id !== 'loadingOverlay' && e.getClientRects().length)) return; open(); }, 700);
-      return { cloth: CLOTH, flame, badge, stamp, award, landed, fell, mark, merge, chip, open, setOf, get state() { return S; }, streak };
+      return { cloth: CLOTH, strip, flame, badge, stamp, award, landed, fell, mark, merge, chip, open, setOf, get state() { return S; }, streak };
     })();
     function onLanded(mound, tier) {
       daily5.landed(tier);
@@ -7834,7 +7896,7 @@
     const menuUi = (() => {
       const MODE_KEY = 'rubber_jump_mode_v1', tabs = [...document.querySelectorAll('.mn-modes [data-mode]')];
       let mode = store.get(MODE_KEY, 'classic'); if (!['classic', 'daily', 'spiral', 'heist'].includes(mode)) mode = 'classic';
-      const sub = { classic: () => bestScore > 0 ? `Best score ${fmt(bestScore)}` : '20 mounds a level', daily: () => `Today: ${daySky.world(today()).name}`, spiral: () => byId('spiralBtnSub').textContent, heist: () => byId('heistBtnSub').textContent };
+      const sub = { classic: () => bestScore > 0 ? `Best score ${fmt(bestScore)}` : '20 mounds a level', daily: () => `Today: ${daySky.world(today()).name}`, spiral: () => byId('spiralBtnSub').textContent, heist: () => { const b = heist.bests(), n = b.side === 'cop' ? b.cop : b.robber; return !n ? 'Cops and robbers' : b.side === 'cop' ? `Best run: ${n} arrest${n === 1 ? '' : 's'}` : `Best haul £${fmt(n)}`; } };
       function modeText() { tabs.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === mode))); byId('mnPlaySub').textContent = sub[mode](); }
       function setMode(m) { mode = m; store.set(MODE_KEY, m); modeText(); menuStage.set(m); }
       function refresh() {
@@ -7845,7 +7907,7 @@
         daily5.chip(); modeText();
       }
       tabs.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-      byId('mnPlay').addEventListener('click', () => { byId('mnPlay').blur(); if (mode === 'heist') { heist.playNow(); return; } byId({ classic: 'readyUpBtn', daily: 'dailyBtn', spiral: 'spiralBtn', heist: 'heistBtn' }[mode]).click(); });
+      byId('mnPlay').addEventListener('click', () => { byId('mnPlay').blur(); menuStage.played(); if (mode === 'heist') { heist.playNow(); return; } byId({ classic: 'readyUpBtn', daily: 'dailyBtn', spiral: 'spiralBtn', heist: 'heistBtn' }[mode]).click(); });
       byId('mnMissions').addEventListener('click', () => byId('missionsBtn').click());
       byId('mnGear').addEventListener('click', () => byId('settingsPanel').classList.toggle('hidden'));
       document.addEventListener('pointerdown', (e) => { if (gameState === State.CAROUSEL && !e.target.closest('#settingsPanel, #mnGear')) byId('settingsPanel').classList.add('hidden'); });
@@ -7939,9 +8001,13 @@
           const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, back[0]); g.addColorStop(1, back[1]); x.fillStyle = g; x.fillRect(0, 0, W, H); const b = x.createRadialGradient(W / 2, H * 0.5, 8, W / 2, H * 0.5, H * 0.85); b.addColorStop(0, 'rgba(255,255,255,.55)'); b.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = b; x.fillRect(0, 0, W, H); x.shadowColor = 'rgba(20,16,60,.35)'; x.shadowBlur = 12; x.shadowOffsetY = 7; x.drawImage(r.domElement, 0, 0); art[id] = c.toDataURL('image/png');
         }); r.dispose(); if (r.forceContextLoss) r.forceContextLoss();
       }
+      // the guides show for the first three games in each mode, or not at all if there's already a best there
+      const PLAYS = 'rubber_jump_plays_v1', guide = () => mode === 'heist' ? side : mode;
+      const plays = (set) => { const n = store.get(PLAYS, {})[set], b = heist.bests(); return n !== undefined ? n : { classic: bestScore, spiral: parseInt(localStorage.getItem(SPIRAL_BEST_KEY), 10), robber: b.robber, cop: b.cop }[set] > 0 ? 3 : 0; };
+      const played = () => { const set = guide(), n = plays(set); if (n < 3 || set === 'daily') store.set(PLAYS, { ...store.get(PLAYS, {}), [set]: Math.min(3, n + 1) }); wanted = ''; };
       let job = 0;
       function tiles() {
-        const set = mode === 'heist' ? side : mode, list = TILES[set], box = $('mnHow'), mine = ++job; box.innerHTML = list.map(([id, text]) => `<div class="how"><i style="background:linear-gradient(135deg,${BACK[set]})">${art[id] ? `<img src="${art[id]}" alt="">` : ''}</i><span>${text}</span></div>`).join('');
+        const set = guide(), list = TILES[set], box = $('mnHow'), mine = ++job; stageBoxAge = 9; if (plays(set) >= 3) { box.innerHTML = ''; return; } box.innerHTML = list.map(([id, text]) => `<div class="how"><i style="background:linear-gradient(135deg,${BACK[set]})">${art[id] ? `<img src="${art[id]}" alt="">` : ''}</i><span>${text}</span></div>`).join('');
         const todo = list.map((q) => q[0]).filter((id) => !art[id]); if (todo.length) setTimeout(() => { if (mine !== job) return; photograph(todo, BACK[set]); box.querySelectorAll('i').forEach((el, i) => { if (!el.firstChild) el.innerHTML = `<img src="${art[list[i][0]]}" alt="">`; }); }, 60);
       }
       // ---- which mode, and which side ----
@@ -7957,7 +8023,7 @@
       document.querySelectorAll('#mnHeist [data-pick]').forEach((b) => b.addEventListener('click', () => choose(b.dataset.pick)));
       ['carouselPrev', 'carouselNext'].forEach((id) => $(id).addEventListener('click', (e) => { if (mode !== 'heist') return; e.stopImmediatePropagation(); choose(side === 'robber' ? 'cop' : 'robber'); }, true));
       canvas.addEventListener('pointerdown', (e) => { if (gameState === State.CAROUSEL && mode === 'heist') choose(e.clientX - stageShift.x < window.innerWidth / 2 ? 'robber' : 'cop'); });
-      return { tick, sky, set, dock, dress, get mode() { return mode; } };
+      return { tick, sky, set, dock, dress, played, get mode() { return mode; } };
     })();
 
     // ---- In-game HUD: one bar on top, one panel at the bottom, and little notes only when they matter ----
@@ -7990,12 +8056,12 @@
         if (face !== shownFace) { shownFace = face; byId('hudFace').innerHTML = `<img src="${renderCharThumbnail(selectedCharId, getEquippedSkinId(selectedCharId))}" alt="">`; }
         put('hudName', ht ? ht.name : playerName || 'PLAYER'); put('hudScoreTag', ht ? ht.tag : race.ctf ? 'To go' : sp ? 'Step' : 'Score'); put('hudBig', ht ? ht.big : race.ctf ? String(race.togo()) : sp ? String(at) : fmt(score));
         put('hudWhere', ht ? ht.where : race.on ? race.where() : sp ? byId('spZone').textContent : `${dailyMode ? 'Daily' : 'Level'} ${dailyMode ? `· level ${level}` : level} · ${Math.min(at, MOUNDS_PER_LEVEL)} of ${MOUNDS_PER_LEVEL}`);
-        put('hudBestNow', sp ? byId('spBest').textContent : fmt(bestScore)); put('hudXp', sp ? `${byId('spXp').textContent} XP` : `${fmt(xp)} XP`);
+        put('hudBestNow', sp ? byId('spBest').textContent : fmt(bestScore)); put('hudXp', `+${fmt(runXp)} XP`);
         const w = `${race.on ? race.part() * 100 : sp ? at % 10 * 10 : Math.min(100, at / MOUNDS_PER_LEVEL * 100)}%`, bar = byId('hudProg'); if (bar.style.width !== w) bar.style.width = w;
         byId('hudPanel').classList.toggle('charging', gameState === State.CHARGING); drawLives();
       }
       // pause card: everything about the best score, and the sound switches
-      const sync = () => document.querySelectorAll('.pz-set button').forEach((b) => { const off = b.dataset.p === 'vibrate' && !canVibrate; b.disabled = off; b.setAttribute('aria-pressed', String(!off && !!settings[b.dataset.p])); });
+      const sync = () => document.querySelectorAll('.pz-set button').forEach((b) => { const off = b.dataset.p === 'vibrate' && !canVibrate; b.disabled = off; const on = !off && !!settings[b.dataset.p]; b.setAttribute('aria-pressed', String(on)); let t = b.querySelector('small'); if (!t) { t = document.createElement('small'); b.appendChild(t); } t.textContent = off ? 'Phones only' : on ? 'On' : 'Off'; });
       document.querySelectorAll('.pz-set button').forEach((b) => b.addEventListener('click', () => { document.querySelector(`#settingsPanel [data-set="${b.dataset.p}"]`).click(); sync(); }));
       function paused() {
         const d = bestMeta.ts ? new Date(bestMeta.ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
@@ -10242,7 +10308,7 @@
       function beep(f, vol) { if (!soundEnabled) return; ensureAudio(); if (!audioCtx || audioCtx.state !== 'running') return; const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.06); o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.07); }
       function back() {
         if (!root) return; if (root.id === 'settingsPanel') { $('mnGear').click(); return; }
-        const list = buttons(), b = list.find((q) => ['quitNo', 'localNo', 'rcStay', 'spIntroNo'].includes(q.id)) || list.find((q) => q.classList.contains('sh-x')) || list.find((q) => /^(back|no|close|cancel|not now|later|skip)\b/i.test((q.getAttribute('aria-label') || q.textContent).trim())); if (b) b.click();
+        const list = buttons(), b = list.find((q) => ['quitNo', 'localX', 'rcStay', 'spIntroNo'].includes(q.id)) || list.find((q) => q.classList.contains('sh-x')) || list.find((q) => /^(back|no|close|cancel|not now|later|skip)\b/i.test((q.getAttribute('aria-label') || q.textContent).trim())); if (b) b.click();
       }
       function press(b) { if (!b) return; ring.classList.remove('hit'); void ring.offsetWidth; ring.classList.add('hit'); b.click(); }
       // which words to show
