@@ -173,7 +173,7 @@
   <div id="nameOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-3"><div class="end sheet">
     <div class="end-head"><div class="t"><h2>Who's jumping?</h2><p>Pick the name you want on the leaderboard</p></div></div>
     <div class="end-body">
-      <div><button id="googleSignInBtn" type="button">Sign in with Google</button><div id="userChip" class="hidden"><img id="userAvatar" src="" alt=""><span id="userDisplayName">Player</span><button id="signOutBtn" type="button">Sign out</button></div></div>
+      <div><div id="signRow"><p>Sign in to save your progress</p><div id="signBtns"><button type="button" class="si-b si-google" data-si="google" id="googleSignInBtn" aria-label="Sign in with Google"><svg viewBox="0 0 256 262" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg><span>Google</span><em>Soon</em></button><button type="button" class="si-b si-facebook" data-si="facebook" aria-label="Sign in with Facebook"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#1877f2" d="M256 128C256 57.308 198.692 0 128 0S0 57.308 0 128c0 63.888 46.808 116.843 108 126.445V165H75.5v-37H108V99.8c0-32.08 19.11-49.8 48.348-49.8C170.352 50 185 52.5 185 52.5V84h-16.14C152.959 84 148 93.867 148 103.99V128h35.5l-5.675 37H148v89.445c61.192-9.602 108-62.556 108-126.445"/><path fill="#fff" d="m177.825 165l5.675-37H148v-24.01C148 93.866 152.959 84 168.86 84H185V52.5S170.352 50 156.347 50C127.11 50 108 67.72 108 99.8V128H75.5v37H108v89.445A129 129 0 0 0 128 256a129 129 0 0 0 20-1.555V165z"/></svg><span>Facebook</span><em>Soon</em></button><button type="button" class="si-b si-x" data-si="x" aria-label="Sign in with X"><svg viewBox="0 0 251 256" aria-hidden="true"><path d="M149.079 108.399L242.33 0h-22.098l-80.97 94.12L74.59 0H0l97.796 142.328L0 256h22.1l85.507-99.395L175.905 256h74.59L149.073 108.399zM118.81 143.58l-9.909-14.172l-78.84-112.773h33.943l63.625 91.011l9.909 14.173l82.705 118.3H186.3l-67.49-96.533z"/></svg><span>X</span><em>Soon</em></button><button type="button" class="si-b si-microsoft" data-si="microsoft" aria-label="Sign in with Microsoft"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#f1511b" d="M121.666 121.666H0V0h121.666z"/><path fill="#80cc28" d="M256 121.666H134.335V0H256z"/><path fill="#00adef" d="M121.663 256.002H0V134.336h121.663z"/><path fill="#fbbc09" d="M256 256.002H134.335V134.336H256z"/></svg><span>Microsoft</span><em>Soon</em></button></div></div><div id="userChip" class="hidden"><img id="userAvatar" src="" alt=""><span id="userDisplayName">Player</span><button id="signOutBtn" type="button">Sign out</button></div></div>
       <p id="whoNote" role="status" hidden></p>
       <p id="rcInvite" hidden></p>
       <div class="nm-row"><input id="playerNameInput" type="text" maxlength="10" placeholder="PLAYER" aria-label="Player name" aria-describedby="nameOops"><button id="nameNextBtn" type="button">Next</button></div>
@@ -298,8 +298,8 @@
       #carouselOverlay > div:nth-child(2) #charCard { width:100%; }
       #carouselOverlay > div:nth-child(2) button { font-size:14px; }
     }
-    #googleSignInBtn { border:4px solid transparent; border-radius:16px; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg, #4285f4 0 25%, #ea4335 0 50%, #fbbc05 0 75%, #34a853 0) border-box; }
-    #googleSignInBtn:hover { background:linear-gradient(#f8fafc,#f8fafc) padding-box, linear-gradient(90deg, #4285f4 0 25%, #ea4335 0 50%, #fbbc05 0 75%, #34a853 0) border-box; }
+    #googleSignInBtn.old { border:4px solid transparent; border-radius:16px; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg, #4285f4 0 25%, #ea4335 0 50%, #fbbc05 0 75%, #34a853 0) border-box; }
+    #googleSignInBtn.old:hover { background:linear-gradient(#f8fafc,#f8fafc) padding-box, linear-gradient(90deg, #4285f4 0 25%, #ea4335 0 50%, #fbbc05 0 75%, #34a853 0) border-box; }
     #playerNameInput { min-width:0; }   /* let it shrink, so NEXT stays on narrow phones */
     #userChip.hidden { display:none; }
     #googleSignInBtn.nudge { animation:googleNudge .5s ease-in-out 2; }
@@ -316,7 +316,7 @@
   </style>
   <div id="localOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="localTitle" aria-describedby="localText">
     <div class="end sheet"><div class="end-head"><div class="t"><h2 id="localTitle">Are you sure?</h2></div><button id="localX" type="button" class="sh-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div class="end-body"><p id="localText">You can play as a guest, but your progress stays on this device. Sign in with Google and your scores and progress carry over to all your devices.</p></div>
+      <div class="end-body"><p id="localText">You can play as a guest, but your progress stays on this device. Sign in and your scores and progress carry over to all your devices.</p></div>
       <div class="row">
         <button id="localYes" type="button" class="game-btn">Play as guest</button>
         <button id="localNo" type="button" class="game-btn">Sign in</button>
@@ -593,6 +593,12 @@
     <div id="storeGrid"></div><span id="storeCharBadge" class="hidden"></span>
   </div></div>
 
+  <!-- Moving a guest's progress into an account -->
+  <div id="moveOverlay" class="end-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="mvTitle"><div class="end sheet">
+    <div class="end-head"><div class="t"><h2 id="mvTitle"></h2><p id="mvSub"></p></div><button id="mvX" type="button" class="sh-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="end-body" id="mvBody"></div><div id="mvBtns"></div>
+  </div></div>
+
   <!-- XP Progress Track -->
   <div id="trackOverlay" class="end-wrap hidden" role="dialog" aria-modal="true" aria-label="XP Progress"><div class="end sheet wide">
     <div class="end-head"><div class="t"><span id="trackTotal"></span><div class="s"><b id="trackNext"></b></div></div><button id="closeTrackBtn" type="button" class="sh-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -860,7 +866,7 @@
     #virtualKeyboard { padding:8px 6px; border-radius:18px; background:#f0f1f8; } #kbGrid { display:grid; gap:6px; } #kbGrid > div { display:flex; flex-wrap:nowrap !important; gap:5px; width:100%; } #kbGrid button { flex:1 1 0; width:auto !important; min-width:0; height:44px; padding:0 !important; border:0 !important; border-radius:11px; background:#fff; color:#1b1f3b; font-size:16px; font-weight:700; box-shadow:0 2px 0 #d3d7e6; } #kbGrid > div:last-child button:nth-child(n+7) { flex:1.55 1 0; font-size:11.5px; }
     #whoNote { grid-column:1 / -1; margin:0; padding:9px 12px; border-radius:14px; background:#eeecff; color:#3b2fb0; font-size:13.5px; font-weight:600; line-height:1.35; text-align:center; } #whoNote[hidden] { display:none; }
     .kb #rcRoom, .kb #nameOverlay { top:var(--kt) !important; bottom:auto !important; height:var(--kh); padding:8px 12px !important; } .kb :is(#rcRoom, #nameOverlay) .end { max-height:calc(var(--kh) - 16px); animation:none; } .kb :is(#rcRoom, #nameOverlay) .end-body { overflow-y:auto; } .kb #virtualKeyboard { display:none; }
-    .kb-low :is(#rcRoom, #nameOverlay) .end-head, .kb-low :is(#rcMake, .rc-or, #rcFlags, #googleSignInBtn, #userChip, #whoNote) { display:none !important; } .kb-low #nameOverlay .end-body { display:block; } .kb-low #nameOverlay .nm-row { width:100%; }
+    .kb-low :is(#rcRoom, #nameOverlay) .end-head, .kb-low :is(#rcMake, .rc-or, #rcFlags, #signRow, #userChip, #whoNote) { display:none !important; } .kb-low #nameOverlay .end-body { display:block; } .kb-low #nameOverlay .nm-row { width:100%; }
     /* daily challenges and the streak */
     #missionsOverlay > .end { max-height:calc(100dvh - 24px) !important; display:flex !important; flex-direction:column; } #missionsOverlay .end-body { overflow-y:auto; padding:0 0 14px !important; display:block !important; } #missionsOverlay .end-head p { color:#aab0d0; }
     #skTop { position:relative; background:radial-gradient(circle at 70% 42%, #5a3fc0 0%, #2f2a78 42%, #1b1f3b 78%); color:#fff; overflow:hidden; } #skStage { position:absolute; left:0; top:0; width:100%; height:200px; display:block; } #skSide { position:relative; width:46%; min-height:184px; box-sizing:border-box; padding:10px 0 4px 18px; display:flex; flex-direction:column; justify-content:center; pointer-events:none; }
@@ -914,7 +920,25 @@
     #boardOverlay > .end { height:min(660px, calc(100dvh - 24px)); display:flex !important; flex-direction:column; } #boardOverlay .end-head { flex:none; } #boardRows { min-height:0; } .lb-row b em { margin-left:4px; font-style:normal; font-size:11.5px; font-weight:600; color:#6b7291; }
     @media (max-width:350px) { #boardRows .lb-row small { display:none; } }
     @media (orientation:landscape) and (max-height:500px) { .rk-bar { grid-template-columns:1fr 2fr; padding:8px 10px 0; } #boardOverlay > .end { max-width:800px !important; } .mn-modes.rk button { height:34px; } }
-  </style>
+  
+    /* ---- moving a guest's progress into an account ---- */
+    #mvBar { grid-column:1 / -1; display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; padding:14px 16px 16px; border-radius:20px; background:#1f2345; color:#fff; } .mv-txt { flex:1 1 230px; min-width:0; display:grid; gap:3px; text-align:left; } .mv-txt b { font-size:17px; font-weight:800; line-height:1.25; } .mv-txt span { font-size:13.5px; font-weight:600; line-height:1.4; color:#c3c8e6; } .mv-two { flex:1 1 430px; min-width:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; } #mvBar .si-b { position:relative; display:flex; align-items:center; justify-content:center; gap:9px; min-width:0; min-height:50px; padding:6px 8px; border:0; border-radius:16px; background:var(--b); color:var(--c,#fff); box-shadow:0 4px 0 var(--d); font-size:14.5px; font-weight:800; line-height:1; } #mvBar .si-b:active { transform:translateY(3px); box-shadow:0 1px 0 var(--d); } #mvBar .si-b svg { height:23px; } #mvBar .si-x { box-shadow:0 4px 0 var(--d), inset 0 0 0 1.5px #4a5070; } #mvBar .si-b.soon { background:#333961; color:#aab0d0; box-shadow:0 4px 0 #272c50; } #mvBar .si-b.soon em { background:#fcd34d; color:#1b1f3b; } #mvSay { flex:1 1 100%; margin:0; font-size:13.5px; font-weight:700; line-height:1.4; color:#fcd34d; } #mvSay[hidden] { display:none; }
+    #moveOverlay { z-index:70 !important; } #moveOverlay.hidden { display:none; } #moveOverlay > .end { width:100%; max-width:460px; max-height:calc(100dvh - 24px); display:flex; flex-direction:column; overflow:hidden; } #moveOverlay .end-head { flex:none; } #moveOverlay .end-head h2 { font-size:21px; line-height:1.2; } #moveOverlay .end-head p { overflow-wrap:anywhere; } #moveOverlay .end-head p:empty, #moveOverlay [hidden] { display:none; } #moveOverlay > .end[data-tone="warn"] .end-head { background:#fcd34d; } #moveOverlay > .end[data-tone="warn"] .end-head :is(h2,p) { color:#1b1f3b !important; } #moveOverlay > .end[data-tone="warn"] .sh-x { background:rgba(27,31,59,.14); color:#1b1f3b; }
+    #mvBody { flex:1 1 auto; min-height:0; overflow-y:auto; display:grid; gap:12px; align-content:start; padding:16px 18px 4px; text-align:left; } #mvBody p { margin:0; font-size:15px; font-weight:600; line-height:1.45; color:#4a5070; } #mvBody p b { color:#1b1f3b; } #mvBody .mv-who { justify-self:start; max-width:100%; padding:5px 12px; border-radius:12px; background:#eeecff; color:#3b2fb0; font-size:13.5px; font-weight:700; overflow-wrap:anywhere; } #mvBody .mv-wait { padding:18px 0 22px; text-align:center; }
+    .mv-step { display:flex; align-items:center; justify-content:space-between; font-size:13.5px; font-weight:800; color:#1b1f3b; } .mv-step i { display:flex; gap:5px; } .mv-step u { width:30px; height:7px; border-radius:4px; background:#e1e4f0; } .mv-step u.on { background:#f59e0b; } .mv-t { width:100%; border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums; } .mv-t :is(th,td) { padding:8px 6px; font-size:15px; font-weight:700; text-align:right; color:#6b7291; border-bottom:1px solid #e8eaf4; } .mv-t thead th { font-size:12.5px; line-height:1.25; vertical-align:bottom; } .mv-t tbody th { padding-left:0; text-align:left; font-size:14px; color:#1b1f3b; } .mv-t .hi { color:#1b1f3b; font-weight:800; } .mv-t .end-up { color:#047857; font-weight:800; }
+    .mv-big { display:grid; gap:2px; padding:16px; border-radius:18px; background:#e8faf3; text-align:center; } .mv-big b { font-size:30px; font-weight:800; line-height:1.1; color:#047857; } .mv-big span { font-size:14.5px; font-weight:700; color:#1b1f3b; } .mv-box { padding:12px 14px; border-radius:16px; background:#f0f1f8; } .mv-box.add { background:#e8faf3; } .mv-box h3 { margin:0 0 4px; font-size:14px; font-weight:800; color:#1b1f3b; } .mv-box ul { margin:0; padding-left:18px; list-style:disc; } .mv-box li { font-size:15px; font-weight:600; line-height:1.5; color:#33395c; } .mv-tick { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-radius:16px; background:#fff7dd; font-size:14.5px; font-weight:700; line-height:1.4; color:#1b1f3b; cursor:pointer; } .mv-tick input { flex:none; width:26px; height:26px; margin:0; accent-color:#5b4be1; }
+    #mvBtns { flex:none; display:grid; gap:10px; padding:14px 18px 18px; } #mvBtns:empty { display:none; } .mv-b { min-height:50px; padding:8px 12px; border-radius:17px; font-size:16.5px; font-weight:800; line-height:1.2; } .mv-b.go { background:linear-gradient(#22c993,#0c9c6b); box-shadow:inset 0 2px 0 rgba(255,255,255,.4), 0 4px 0 #047857; color:#fff; } .mv-b.plain { background:#e6e8f4; color:#1b1f3b; } .mv-b.quiet { min-height:44px; color:#5b4be1; font-size:15px; } .mv-b:disabled { opacity:.45; } .mv-b:not(:disabled):active { transform:translateY(2px); }
+    @media (max-width:639px) { .mv-two { flex-basis:100%; } #mvBar .si-b { flex-direction:column; gap:6px; min-height:64px; padding:8px 2px 6px; font-size:12.5px; } } @media (max-width:350px) { .mv-two { gap:6px; } #mvBar .si-b { font-size:11px; } }
+    @media (orientation:landscape) and (max-height:500px) { #moveOverlay > .end { max-width:640px; } #moveOverlay .end-head { padding:8px 16px; } #mvBody { padding:10px 16px 2px; gap:8px; } .mv-t :is(th,td) { padding:4px 6px; } #mvBtns { grid-auto-flow:column; grid-auto-columns:1fr; padding:8px 16px 12px; } .mv-b { min-height:44px; font-size:14.5px; } }
+    /* ---- signing in ---- */
+    #signRow.hidden { display:none; } #signRow p { margin:0 0 8px; font-size:13.5px; font-weight:700; text-align:center; color:#4a5070; } #signBtns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    #signBtns .si-b, #googleSignInBtn { position:relative; display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-width:0; min-height:56px; padding:6px; border:0; border-radius:17px !important; background:var(--b); color:var(--c,#fff); box-shadow:inset 0 1.500px 0 rgba(255,255,255,.35), 0 4px 0 var(--d); font-size:15px; font-weight:800; line-height:1; transition:transform .1s, box-shadow .1s, filter .15s; } #signBtns .si-b:hover { background:var(--b); filter:brightness(1.07); } #signBtns .si-b:active { transform:translateY(3px); box-shadow:0 1px 0 var(--d); }
+    .si-b svg { height:27px; width:auto; max-width:30px; } .si-google { --b:#fff; --c:#1b1f3b; --d:#c9cee2; } #signBtns .si-google { box-shadow:inset 0 0 0 2px #e1e4f0, 0 4px 0 var(--d); } .si-facebook { --b:#1877f2; --d:#0d52b0; }
+    .si-x { --b:#23262f; --d:#08090c; } .si-x svg path { fill:#fff; } .si-microsoft { --b:#fff; --c:#1b1f3b; --d:#c9cee2; } #signBtns .si-microsoft { box-shadow:inset 0 0 0 2px #e1e4f0, 0 4px 0 var(--d); } .si-b em { display:none; } #signBtns .si-b.soon { background:#eceef6; color:#8a90ab; box-shadow:0 4px 0 #d5d9e8; } .si-b.soon svg { opacity:.55; } .si-facebook.soon svg, .si-microsoft.soon svg { filter:grayscale(1); } .si-x.soon svg path { fill:#6b7291; } .si-b.soon em { display:block; position:absolute; top:-6px; right:-3px; padding:2px 6px; border-radius:8px; background:#1b1f3b; color:#fcd34d; font-size:10px; font-style:normal; font-weight:800; line-height:1.3; } .si-b.last::after { content:'Last used'; position:absolute; top:-8px; left:50%; transform:translateX(-50%); padding:2px 7px; border-radius:8px; background:#5b4be1; color:#fff; font-size:10px; font-weight:800; line-height:1.3; white-space:nowrap; } .si-b.busy { opacity:.6; } #signRow.nudge { animation:siNudge .45s ease-in-out 2; } @keyframes siNudge { 50% { transform:scale(1.05); } }
+    @media (max-width:639px) { #signBtns .si-b { flex-direction:column; gap:6px; min-height:68px; padding:8px 2px 6px; font-size:13px; } }
+    @media (orientation:landscape) and (max-height:500px) { #signBtns .si-b { min-height:46px; } #signBtns .si-b span { display:none; } .si-b svg { height:22px; } #signRow p { margin-bottom:5px; font-size:12.5px; } } @media (max-width:350px) { #signBtns { gap:6px; } #signBtns .si-b { font-size:11.5px; } }
+    #userAvatar { flex:none; width:36px; height:36px; object-fit:cover; background:#fff; } #userAvatar.own { object-fit:contain; transform:scale(1.25); background:none; }
+</style>
   <!-- Bounce Heist -->
   <style>
     #htChase { display:none; } body.heist #htChase { display:block; grid-row-start:prog; grid-row-end:foot; grid-column-start:prog; grid-column-end:foot; margin:9px 2px 1px; } body.heist .hu-prog, body.heist .hu-foot { display:none; } body.heist #jetBar .jb-pips i:nth-child(n+4), body.heist #jetIcon { display:none; }
@@ -1701,18 +1725,19 @@ body.zspb > canvas { position:fixed; inset:0; }
     { const t = new URLSearchParams(location.search).get('max') || ''; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); passOk = 4294967296 * (2097151 & b) + (a >>> 0) === 8723938074338120; heroPass = passOk && !unlockedCharIds.has('drop'); if (heroPass) unlockedCharIds.add('drop'); }
     let dripPass = passOk && !unlockedCharIds.has('drip'); if (dripPass) unlockedCharIds.add('drip');
     const earnedChars = () => [...unlockedCharIds].filter((id) => !(heroPass && id === 'drop') && !(dripPass && id === 'drip')), publicChar = () => (heroPass && selectedCharId === 'drop') || (dripPass && selectedCharId === 'drip') ? 'duck' : selectedCharId;       // scoreboards don't give him away
+    const addTo = (list) => firebase.firestore.FieldValue.arrayUnion(...list);                     // adds to what the account has, and never takes away
     function saveUnlockedChars() {
       const list = earnedChars();
       try { localStorage.setItem(UNLOCKED_KEY, JSON.stringify(list)); } catch (e) {}
-      if (cloudOk()) {
-        fbDb.collection('players').doc(currentUser.uid).set({ unlockedCharIds: list }, { merge: true }).catch(() => {});
+      if (list.length && cloudOk()) {
+        fbDb.collection('players').doc(currentUser.uid).set({ unlockedCharIds: addTo(list) }, { merge: true }).catch(() => {});
       }
     }
     function saveUnlockedSkins() {
       const list = [...unlockedSkinIds];
       try { localStorage.setItem(UNLOCKED_SKINS_KEY, JSON.stringify(list)); } catch (e) {}
-      if (cloudOk()) {
-        fbDb.collection('players').doc(currentUser.uid).set({ unlockedSkinIds: list }, { merge: true }).catch(() => {});
+      if (list.length && cloudOk()) {
+        fbDb.collection('players').doc(currentUser.uid).set({ unlockedSkinIds: addTo(list) }, { merge: true }).catch(() => {});
       }
     }
     function saveEquippedSkins() {
@@ -2259,6 +2284,7 @@ body.zspb > canvas { position:fixed; inset:0; }
       }
     }
 
+    const listOf2 = (v) => Array.isArray(v) ? v : [];
     async function saveCloudProfile() {
       if (!fbDb || !currentUser) return;
       if (!cloudOk()) { await loadCloudProfile(currentUser.uid); if (!cloudOk()) return; }
@@ -2276,11 +2302,11 @@ body.zspb > canvas { position:fixed; inset:0; }
           totalInner: (prev.totalInner || 0) + runStats.inner,
           totalMid: (prev.totalMid || 0) + runStats.mid,
           totalOut: (prev.totalOut || 0) + runStats.out,
-          achievements: [...allTimeAchIds],
+          achievements: [...new Set([...listOf2(prev.achievements), ...allTimeAchIds])],
           xp: Math.max(prev.xp || 0, xp),
           charXp: (mergeCharXp(prev.charXp), charXp),
-          unlockedCharIds: earnedChars(),
-          unlockedSkinIds: [...unlockedSkinIds],
+          unlockedCharIds: [...new Set([...listOf2(prev.unlockedCharIds), ...earnedChars()])],
+          unlockedSkinIds: [...new Set([...listOf2(prev.unlockedSkinIds), ...unlockedSkinIds])],
           equippedSkins,
           swaps: newestSwaps(prev.swaps),
           packOneSeen: packSeen || !!prev.packOneSeen,
@@ -2498,11 +2524,12 @@ body.zspb > canvas { position:fixed; inset:0; }
         guestUser = account && account.isAnonymous ? account : null;
         const user = account && !account.isAnonymous ? account : null, own = whose.owner(), ask = ++asked;
         if (!user && own && own !== whose.GUEST && !inPlay() && whose.change(whose.GUEST, 'out')) return;                 // signed out: over to the guest's own progress
+        if (user && own !== user.uid && mover.arrived(user, () => show(user))) return;                                        // moving a guest's progress: nothing is touched until they've chosen
         if (user && own !== user.uid) {
           if (!own) whose.claim(user.uid);                                                                                 // progress from before accounts were kept apart
           else if (own !== whose.GUEST) { if (whose.change(user.uid)) return; }
           else {                                                                                                          // a guest signs in: a new account keeps the guest's progress, one that has played before gets its own back
-            within(fbDb.collection('players').doc(user.uid).get(), 9000).then((doc) => { if (ask !== asked) return; if (doc.exists) { if (!whose.change(user.uid)) show(user); } else { whose.claim(user.uid); show(user); } })
+            within(fbDb.collection('players').doc(user.uid).get(), 9000).then((doc) => { if (ask !== asked) return; if (doc.exists) { if (!whose.change(user.uid, xp > 0 ? 'kept' : '')) show(user); } else { whose.claim(user.uid); show(user); } })
               .catch(() => { if (ask !== asked) return; const p = document.getElementById('whoNote'); p.textContent = "Couldn't reach your saved progress. Check your connection, then sign in again"; p.hidden = false; fbAuth.signOut().catch(() => {}); });
             return;
           }
@@ -2515,44 +2542,158 @@ body.zspb > canvas { position:fixed; inset:0; }
         if (shownFor === (user ? user.uid : null)) return;   // nothing new to show
         shownFor = user ? user.uid : null;
         if (user) {
-          if (googleSignInBtn) googleSignInBtn.classList.add('hidden');
+          document.getElementById('signRow').classList.add('hidden');
           if (userChip) userChip.classList.remove('hidden');
-          if (userAvatar) userAvatar.src = user.photoURL || '';
+          if (userAvatar) { const own = () => { userAvatar.onerror = null; userAvatar.classList.add('own'); userAvatar.src = renderCharThumbnail(selectedCharId, null); }; userAvatar.onerror = own; userAvatar.classList.remove('own'); if (user.photoURL) userAvatar.src = user.photoURL; else setTimeout(own, 0); }
           if (userDisplayName) userDisplayName.textContent = (user.displayName || 'Player').split(' ')[0];
           if (playerNameInput && !playerNameInput.value.trim() && user.displayName) {
             playerNameInput.value = nameCheck.clean(user.displayName.split(' ')[0].toUpperCase().slice(0, 10), '');
           }
           loadCloudProfile(user.uid);
         } else {
-          if (googleSignInBtn) googleSignInBtn.classList.remove('hidden');
+          document.getElementById('signRow').classList.remove('hidden');
           if (userChip) userChip.classList.add('hidden');
         }
       }
     }
+    if (whose.note === 'kept') { const p = document.getElementById('whoNote'); p.textContent = "Welcome back! Your guest progress is still on this device. Sign out to go back to it"; p.hidden = false; }
     if (whose.note === 'out') { const p = document.getElementById('whoNote'); p.textContent = 'Signed out. Guests have their own progress. Sign in to get yours back'; p.hidden = false; }
     if (whose.skip) setTimeout(() => finishLoading(), 250);                                     // they've only just seen the opening
 
-    if (googleSignInBtn) {
-      googleSignInBtn.addEventListener('click', async () => {
-        if (!fbAuth) return;
+    // ---- Signing in: Google, Facebook, X and Microsoft, one row ----
+    const signIn = (() => {
+      const $ = (id) => document.getElementById(id), KEY = 'rubber_jump_signin_v1', NAMES = { google: 'Google', facebook: 'Facebook', x: 'X', microsoft: 'Microsoft' }, IDS = { google: 'google.com', facebook: 'facebook.com', x: 'twitter.com', microsoft: 'microsoft.com' };
+      const test = new URLSearchParams(location.search).has('signin'), btn = (k) => document.querySelector(`[data-si="${k}"]`), note = (t) => { const p = $('whoNote'); p.textContent = t || ''; p.hidden = !t; };
+      let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+      const ready = (k) => test || k === 'google' || !!(S.on && S.on[k]);
+      const paint = () => Object.keys(NAMES).forEach((k) => { btn(k).classList.toggle('soon', !ready(k)); btn(k).classList.toggle('last', S.last === k && ready(k)); });
+      // ask Firebase which ones are switched on, so a button never leads nowhere
+      async function look() {
+        if (!fbAuth) return; const on = { ...(S.on || {}) }; await Promise.all(['facebook', 'x', 'microsoft'].map(async (k) => { try { const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${firebaseConfig.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ providerId: IDS[k], continueUri: `https://${firebaseConfig.authDomain}/__/auth/handler` }) }), d = await r.json(); if (r.ok && d.authUri) on[k] = true; else if (d.error) on[k] = false; } catch (e) {} })); S.on = on; save(); paint();
+      }
+      const maker = { google: () => new firebase.auth.GoogleAuthProvider(), facebook: () => new firebase.auth.FacebookAuthProvider(), x: () => new firebase.auth.TwitterAuthProvider(), microsoft: () => { const p = new firebase.auth.OAuthProvider('microsoft.com'); p.setCustomParameters({ prompt: 'select_account' }); return p; } };
+      const WHY = { 'auth/operation-not-allowed': (n) => `${n} sign-in isn't switched on yet. Try another one`, 'auth/popup-blocked': () => 'Your browser blocked the sign-in window. Allow pop-ups, then try again', 'auth/network-request-failed': () => "Couldn't connect. Check your internet, then try again", 'auth/unauthorized-domain': () => "Sign-in isn't set up for this web address yet", 'auth/user-disabled': () => 'That account has been switched off' };
+      let straight = false, busy = false;
+      async function go(k, say = note, b = btn(k)) {                                             // true once they're in. The Locker uses it too, with its own button and its own place for messages
+        if (!fbAuth || busy) return false; say(''); if (!ready(k)) { say(`${NAMES[k]} sign-in is coming soon. Use Google for now`); return false; }
+        busy = true; b.classList.add('busy');
         try {
-          const provider = new firebase.auth.GoogleAuthProvider();
-          if (guestUser) {
-            // keep this guest's scores with their Google account
-            try { await guestUser.linkWithPopup(provider); await fbAuth.currentUser.getIdToken(true); }
+          const p = maker[k]();
+          if (guestUser && !straight) {                                                          // keep this guest's scores with the account they're signing in to
+            try { await guestUser.linkWithPopup(p); await fbAuth.currentUser.getIdToken(true); }
             catch (e) {
               if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
-              // that Google account has played before: use it
-              if (e.credential) await fbAuth.signInWithCredential(e.credential); else await fbAuth.signInWithPopup(provider);
+              try { if (!e.credential) throw e; await fbAuth.signInWithCredential(e.credential); } catch (q) { if (q.code === 'auth/account-exists-with-different-credential') throw q; straight = true; say(`Welcome back! Tap ${NAMES[k]} once more to finish signing in`); return false; }      // some only let their answer be used once
             }
-          } else await fbAuth.signInWithPopup(provider);
+          } else await fbAuth.signInWithPopup(p);
+          straight = false; S.last = k; save(); paint(); return true;
         } catch (e) {
-          console.warn('Google sign-in failed:', e);
-          if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;   // they changed their mind
-          alert('Google Sign-In could not open here (e.g. inside a TV WebView). You can still play as a Guest!');
+          console.warn('Sign-in failed:', e); if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(e.code)) return false;      // they changed their mind
+          if (e.code === 'auth/account-exists-with-different-credential') say(`You've signed in with that email address before, using ${S.last && S.last !== k ? NAMES[S.last] : 'a different button'}. Use that one to get your progress back`); else say(WHY[e.code] ? WHY[e.code](NAMES[k]) : "Sign-in couldn't open here. You can still play as a guest"); return false;
+        } finally { busy = false; b.classList.remove('busy'); }
+      }
+
+      Object.keys(NAMES).forEach((k) => btn(k).addEventListener('click', () => go(k))); paint(); setTimeout(look, 1500);
+      return { go, ready, NAMES, IDS };
+    })();
+
+    // ---- Moving a guest's progress into an account ----
+    // The one rule: an account's progress can only ever go up. There is no way to replace it, only to add what it hasn't got.
+    // Nothing leaves this device until the account has been read, the player has agreed, and the save has been read back and checked.
+    const mover = (() => {
+      const $ = (id) => document.getElementById(id), box = $('moveOverlay'), num = (v) => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0, list = (v) => Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [], parse = (v) => { try { return JSON.parse(v) || {}; } catch (e) { return {}; } };
+      const KINDS = signIn.NAMES, many = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`, safe = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      let want = '', now = null, working = false;                                                // want: the button they tapped. now: the account that answered
+      const guest = () => !!fbAuth && !currentUser && [null, whose.GUEST].includes(whose.owner());
+      const say = (t) => { const p = $('mvSay'); if (p) { p.textContent = t || ''; p.hidden = !t; } };
+      const size = (x) => ({ xp: num(x.xp), best: num(x.best), chars: CHARACTERS.filter((c) => !c.inStore || x.chars.includes(c.id)).length, skins: x.skins.length, ach: x.ach.length, boss: num(x.boss.runs), days: num(x.streak.best), vs: num(x.versus.pts) });
+      const here = () => ({ xp, best: bestScore, charXp: { ...charXp }, chars: earnedChars(), skins: [...unlockedSkinIds], ach: [...allTimeAchIds], boss: parse(localStorage.getItem('rubber_jump_boss_v1')), streak: parse(localStorage.getItem('rubber_jump_streak_v1')), versus: parse(localStorage.getItem('rubber_jump_versus_v1')) });
+      const there = (d) => ({ xp: num(d.xp), best: num(d.bestScore), charXp: d.charXp || {}, chars: list(d.unlockedCharIds), skins: list(d.unlockedSkinIds), ach: list(d.achievements), boss: parse(d.boss), streak: parse(d.streak), versus: parse(d.versus) });
+      const union = (a, b) => [...new Set([...a, ...b])];
+      function both(a, b) {                                                                     // the higher of every number, and everything either one has unlocked
+        const c = { ...b.charXp }; Object.entries(a.charXp).forEach(([k, v]) => { c[k] = Math.max(num(c[k]), num(v)); });
+        return { xp: Math.max(num(a.xp), num(b.xp)), best: Math.max(num(a.best), num(b.best)), charXp: c, chars: union(b.chars, a.chars), skins: union(b.skins, a.skins), ach: union(b.ach, a.ach), boss: num(a.boss.runs) > num(b.boss.runs) ? a.boss : b.boss, streak: num(a.streak.best) > num(b.streak.best) ? a.streak : b.streak, versus: num(a.versus.pts) > num(b.versus.pts) ? a.versus : b.versus };
+      }
+      const empty = (x) => { const s = size(x); return !s.xp && !s.best && !x.chars.length && !s.skins && !s.ach && !s.boss && !s.days && !s.vs; };
+      const atLeast = (x, y) => num(x.xp) >= num(y.xp) && num(x.best) >= num(y.best) && ['chars', 'skins', 'ach'].every((k) => y[k].every((id) => x[k].includes(id))) && Object.entries(y.charXp).every(([k, v]) => num(x.charXp[k]) >= num(v));
+      const skinName = (id) => { const k = SKINS.find((q) => q.id === id), c = k && findChar(k.charId); return k && c ? `${k.name} (${c.name})` : ''; };
+      // what this device would add, in words
+      function extras() {
+        const a = now.mine, b = now.theirs, out = [], A = size(a), B = size(b), few = (ids, name, word) => { const n = ids.map(name).filter(Boolean); if (ids.length) out.push(`<b>${many(ids.length, word)}</b>${n.length === ids.length && n.length <= 3 ? `: ${n.map(safe).join(', ')}` : ''}`); };
+        if (A.xp > B.xp) out.push(`<b>XP</b> goes up from ${fmt(B.xp)} to ${fmt(A.xp)}`); if (A.best > B.best) out.push(`<b>Best score</b> goes up from ${fmt(B.best)} to ${fmt(A.best)}`);
+        few(a.chars.filter((c) => !b.chars.includes(c)), (id) => id === 'drop' || id === 'drip' ? '' : (findChar(id) || {}).name || '', 'character'); few(a.skins.filter((c) => !b.skins.includes(c)), skinName, 'skin'); few(a.ach.filter((c) => !b.ach.includes(c)), () => '', 'award');
+        if (Object.entries(a.charXp).some(([k, v]) => num(v) > num(b.charXp[k]))) out.push('Progress towards some Cosmic and Magma skins'); if (A.boss > B.boss) out.push('<b>Boss runs</b> and halos'); if (A.days > B.days) out.push(`<b>Best daily streak</b> goes up to ${many(A.days, 'day')}`); if (A.vs > B.vs) out.push('<b>Race points</b>');
+        return out;
+      }
+      function table(after) {
+        const A = size(now.mine), B = size(now.theirs), C = size(both(now.mine, now.theirs)), rows = [['xp', 'XP'], ['best', 'Best score'], ['chars', 'Characters'], ['skins', 'Skins'], ['ach', 'Awards']];
+        return `<table class="mv-t"><thead><tr><th></th><th>This device</th><th>Your ${now.name}</th>${after ? '<th>After</th>' : ''}</tr></thead><tbody>${rows.map(([k, t]) => `<tr><th>${t}</th><td class="${A[k] > B[k] ? 'hi' : ''}">${fmt(A[k])}</td><td class="${B[k] > A[k] ? 'hi' : ''}">${fmt(B[k])}</td>${after ? `<td class="end-up">${fmt(C[k])}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+      }
+      function page(o) {
+        $('mvTitle').textContent = o.title; $('mvSub').textContent = o.sub || ''; box.firstElementChild.dataset.tone = o.tone || ''; $('mvBody').innerHTML = (o.step ? `<div class="mv-step">Check ${o.step} of 3<i>${[1, 2, 3].map((n) => `<u class="${n <= o.step ? 'on' : ''}"></u>`).join('')}</i></div>` : '') + o.body; $('mvBody').scrollTop = 0;
+        const row = $('mvBtns'); row.innerHTML = ''; (o.btns || []).forEach(([t, cls, fn, off]) => { const b = document.createElement('button'); b.type = 'button'; b.className = `mv-b ${cls}`; b.textContent = t; b.disabled = !!off; b.addEventListener('click', () => { if (!working) fn(b); }); row.appendChild(b); }); $('mvX').hidden = !!o.stay; box.classList.remove('hidden');
+      }
+      const who = () => now.who ? `<p class="mv-who">${safe(now.who)}</p>` : '', stay = ['Stay as a guest', 'quiet', () => leave()], keep = (cls = 'go') => [`Use my ${now.name} progress`, cls, () => useCloud()];
+      const asIs = () => `<p>Your guest progress stays on this device. Sign out any time to go back to it.</p>`;
+
+      function decide() {
+        const a = now.mine, b = now.theirs, A = size(a), B = size(b);
+        if (!now.exists || empty(b)) { page({ title: `Save to this ${now.name} account?`, sub: "It hasn't got any Rubber Jump progress yet", tone: 'good', body: `${who()}<div class="mv-big"><b>${fmt(A.xp)} XP</b><span>${many(A.chars, 'character')} and ${many(A.skins, 'skin')}</span></div><p>Everything on this device moves into your account. Sign in on your other devices and it's there too.</p><p><b>Played with ${now.name} before?</b> Then this may be the wrong account. Go back and pick the other one.</p>`, btns: [['Save it here', 'go', () => commit()], ['Not this account', 'quiet', () => leave()]] }); return; }
+        const more = extras();
+        if (!more.length) { page({ title: `Your ${now.name} account is already ahead`, sub: 'Nothing here needs moving', tone: 'good', body: `${who()}${table()}<p>It already has everything this device has, so we won't change it.</p>${asIs()}`, btns: [keep(), stay] }); return; }
+        if (A.xp > B.xp) { page({ title: 'You have progress in both places', sub: "We'll keep the best of each", tone: 'good', body: `${who()}${table(true)}<p>You keep the higher number each time, and every skin and character from both. Nothing goes down, and the XP isn't added together.</p>`, btns: [['Keep the best of both', 'go', () => agree(more)], stay] }); return; }
+        one(more);
+      }
+      // this device is behind the account: three checks, and the easy button is always the one that leaves the account alone
+      function one(more) { const A = size(now.mine), B = size(now.theirs); page({ step: 1, tone: 'warn', title: `Stop! Your ${now.name} account is ahead`, sub: `${fmt(B.xp)} XP there, and only ${fmt(A.xp)} XP here`, body: `${who()}${table()}<p>We recommend using your ${now.name} progress. This device's guest save is behind it.</p>${asIs()}`, btns: [keep(), ['Bring extras from this device', 'plain', () => two(more)], stay] }); }
+      function two(more) { const B = size(now.theirs); page({ step: 2, tone: 'warn', title: 'Look at what will change', sub: `Your ${now.name} account keeps everything it has`, body: `<div class="mv-box keep"><h3>Stays as it is</h3><p><b>${fmt(B.xp)} XP</b>, ${many(B.chars, 'character')} and ${many(B.skins, 'skin')}. This device's lower XP is ignored.</p></div><div class="mv-box add"><h3>Added from this device</h3><ul>${more.map((t) => `<li>${t}</li>`).join('')}</ul></div>`, btns: [['Go back', 'go', () => one(more)], ['Carry on', 'plain', () => three(more)]] }); }
+      function three(more) {
+        page({ step: 3, tone: 'warn', title: 'Last check', sub: now.who || `Your ${now.name} account`, body: `${table(true)}<label class="mv-tick"><input type="checkbox" id="mvTick"><span>This is my account. I understand this device's guest save joins it and can't be split off again.</span></label>`, btns: [['Go back', 'go', () => two(more)], ['Add the extras', 'plain', () => commit(), true]] });
+        $('mvTick').addEventListener('change', (e) => { $('mvBtns').lastElementChild.disabled = !e.target.checked; });
+      }
+      function agree(more) { page({ title: 'Is this the right account?', sub: now.who || `Your ${now.name} account`, tone: 'good', body: `<div class="mv-box add"><h3>Added from this device</h3><ul>${more.map((t) => `<li>${t}</li>`).join('')}</ul></div><p>Once it's done, this device's guest save is part of your account and can't be split off again.</p>`, btns: [['Yes, save it', 'go', () => commit()], ['Go back', 'quiet', () => decide()]] }); }
+
+      const ref = () => fbDb.collection('players').doc(now.user.uid);
+      async function commit() {
+        if (working) return; working = true; const me = now, mine = me.mine; page({ title: 'Saving...', stay: true, body: '<p class="mv-wait">Keep this page open. It only takes a moment.</p>' });
+        try {
+          await within(fbDb.runTransaction(async (t) => {                                        // reads the account again at the very last moment, in case another device has just played
+            const snap = await t.get(ref()), d = snap.exists ? snap.data() : {}, sum = both(mine, there(d)), out = { uid: me.user.uid, name: d.name || playerName || me.user.displayName || 'PLAYER', charId: d.charId || publicChar(), xp: sum.xp, charXp: sum.charXp, bestScore: sum.best, unlockedCharIds: sum.chars, unlockedSkinIds: sum.skins, achievements: sum.ach, equippedSkins: { ...equippedSkins, ...(d.equippedSkins || {}) }, swaps: newestSwaps(d.swaps), packOneSeen: packSeen || !!d.packOneSeen, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+            if (num(sum.versus.pts)) out.versus = JSON.stringify({ pts: sum.versus.pts, w: sum.versus.w | 0, l: sum.versus.l | 0, ...(sum.versus.fly ? { fly: sum.versus.fly } : {}) });
+            if (snap.exists) { const old = { ...d }; delete old.beforeMove; delete old.updatedAt; out.beforeMove = JSON.stringify(old); out.beforeMoveAt = Date.now(); }      // a copy of how the account was
+            t.set(ref(), out, { merge: true });
+          }), 15000);
+          const back = await within(ref().get({ source: 'server' }), 9000), got = back.exists ? there(back.data()) : null; if (!got || !atLeast(got, mine) || !atLeast(got, me.theirs)) throw new Error('the save came back different');
+          whose.claim(me.user.uid); const C = size(got); want = ''; now = null; working = false; me.enter(); renderStore();                                    // only now does this device's progress belong to the account
+          page({ title: 'All saved', sub: me.who || `Your ${me.name} account`, tone: 'good', body: `<div class="mv-big"><b>${fmt(C.xp)} XP</b><span>${many(C.chars, 'character')} and ${many(C.skins, 'skin')}</span></div><p>On another phone or computer, sign in with ${me.name} and carry on from here.</p>`, btns: [['Done', 'go', () => hide()]] });
+        } catch (e) {
+          console.warn('Progress not moved:', e); working = false; if (now !== me) return;
+          page({ title: "That didn't save", sub: 'Nothing has been lost', tone: 'warn', body: '<p>Your progress is still on this device, and nothing in your account has gone down. Check your internet, then try again.</p>', btns: [['Try again', 'go', () => check()], ['Stay as a guest', 'quiet', () => leave()]] });
         }
-      });
-    }
+      }
+      function useCloud() { const id = now.user.uid; if (!whose.change(id, 'kept')) page({ title: "That didn't work", tone: 'warn', body: "<p>This browser wouldn't let us put your guest progress safely to one side, so we've left everything alone.</p>", btns: [stay] }); }
+      function hide() { box.classList.add('hidden'); }
+      function leave() { if (working) return; want = ''; now = null; hide(); say(''); fbAuth.signOut().catch(() => {}); }
+      async function check() {                                                                  // the account's progress, straight from the server: never a guess
+        const me = now; page({ title: 'Checking your account...', stay: true, body: '<p class="mv-wait">Looking for progress you already have</p>' });
+        try { const doc = await within(ref().get({ source: 'server' }), 9000); if (now !== me) return; me.exists = doc.exists; me.theirs = there(doc.exists ? doc.data() : {}); me.mine = here(); decide(); }
+        catch (e) { if (now !== me) return; console.warn('Account not read:', e); page({ title: "We couldn't check your account", sub: 'Nothing has been moved', tone: 'warn', body: "<p>We won't move anything until we've seen what's in your account. Check your internet, then try again.</p>", btns: [['Try again', 'go', () => check()], ['Stay as a guest', 'quiet', () => leave()]] }); }
+      }
+      // an account has answered. True means it's being dealt with here, so nobody else should touch the progress
+      function arrived(user, enter) {
+        if (!want && !now) return false; if (now && now.user.uid === user.uid) { now.user = user; return true; }
+        const k = want || 'google', p = (user.providerData || []).find((x) => x && x.providerId === signIn.IDS[k]) || {}; now = { user, enter, name: KINDS[k], who: p.email || user.email || p.displayName || user.displayName || '' }; check(); return true;
+      }
+      async function start(k, b) { if (want || now) return; want = k; if (!(await signIn.go(k, say, b)) && !now) want = ''; }
+      function banner() {
+        if (!guest()) return null; const s = size(here()), el = document.createElement('section'); el.id = 'mvBar'; el.setAttribute('aria-label', 'Save your progress to an account');
+        el.innerHTML = `<div class="mv-txt"><b>${s.xp ? `${fmt(s.xp)} XP is saved on this device only` : 'You\'re playing as a guest'}</b><span>${s.xp ? 'Move it to your account to keep it safe and play on any device' : 'Use an account to keep your progress safe and play on any device'}</span></div><div class="mv-two">${Object.keys(KINDS).map((k) => `<button type="button" class="si-b si-${k} ${signIn.ready(k) ? '' : 'soon'}" data-mv="${k}" aria-label="Move my progress to ${KINDS[k]}">${document.querySelector(`[data-si="${k}"] svg`).outerHTML}<span>${KINDS[k]}</span><em>Soon</em></button>`).join('')}</div><p id="mvSay" role="status" hidden></p>`;
+        el.querySelectorAll('[data-mv]').forEach((b) => b.addEventListener('click', () => start(b.dataset.mv, b))); return el;
+      }
+      $('mvX').addEventListener('click', () => { if (now) leave(); else hide(); });
+      addEventListener('keydown', (e) => { if (!box.classList.contains('hidden') && e.code === 'Escape') { e.stopPropagation(); if (!$('mvX').hidden) $('mvX').click(); } }, true);
+      return { arrived, banner };
+    })();
 
     if (signOutBtn) {
       signOutBtn.addEventListener('click', async () => {
@@ -6757,7 +6898,7 @@ body.zspb > canvas { position:fixed; inset:0; }
 
       const pic = (charId, skinId) => `<span class="lk-pic"><img src="${renderCharThumbnail(charId, skinId)}" alt=""></span>`, sub = document.getElementById('storeSubtitle');
       if (!storeSkinCharId) {
-        storeTitle.textContent = 'Locker'; sub.textContent = 'Tap a character to change its skin';
+        storeTitle.textContent = 'Locker'; sub.textContent = 'Tap a character to change its skin'; const bar = mover.banner(); if (bar) storeGrid.appendChild(bar);
         storeBackBar.classList.add('hidden');
         CHARACTERS.forEach((slot) => {
           const ch = findChar(wornIn(slot.id)), owned = slotUnlocked(slot.id), skins = SKINS.filter((s) => s.charId === ch.id), got = skins.filter((s) => skinOwned(s.id)).length;
@@ -6875,7 +7016,8 @@ body.zspb > canvas { position:fixed; inset:0; }
         localStorage.setItem(REVEAL_KEY, JSON.stringify(pendingReveals));
       } catch (e) {}
       if (toCloud && cloudOk()) {
-        fbDb.collection('players').doc(currentUser.uid).set({ xp, charXp }, { merge: true }).catch(() => {});
+        const ref = fbDb.collection('players').doc(currentUser.uid), mine = xp, each = { ...charXp };
+        fbDb.runTransaction(async (t) => { const snap = await t.get(ref), d = snap.exists ? snap.data() : {}; Object.entries(d.charXp || {}).forEach(([k, v]) => { if (typeof v === 'number' && v > (each[k] || 0)) each[k] = v; }); t.set(ref, { xp: Math.max(d.xp || 0, mine), charXp: each }, { merge: true }); }).catch(() => {});
       }
     }
 
@@ -7473,7 +7615,7 @@ body.zspb > canvas { position:fixed; inset:0; }
     document.getElementById('localYes').addEventListener('click', leaveNameScreen);
     document.getElementById('localNo').addEventListener('click', () => {
       closeLocal();
-      googleSignInBtn.classList.remove('nudge'); void googleSignInBtn.offsetWidth; googleSignInBtn.classList.add('nudge'); googleSignInBtn.click();
+      const row = document.getElementById('signRow'); row.classList.remove('nudge'); void row.offsetWidth; row.classList.add('nudge');
     });
     document.getElementById('localX').addEventListener('click', closeLocal);
     window.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeLocal(); });
@@ -12458,8 +12600,8 @@ function capGeo(){ // a thick skin of wet paint: domed on top, running down the 
     document.addEventListener('click', (e) => {
       const touch = e.pointerType ? e.pointerType === 'touch' : matchMedia('(pointer: coarse)').matches;
       if (!touch || document.fullscreenElement || !e.target.closest) return;
-      // Google opens a window of its own and needs this tap to itself. Go full screen on the tap after it.
-      if (e.target.closest('#googleSignInBtn')) { wanted = true; return; }
+      // Signing in opens a window of its own and needs this tap to itself. Go full screen on the tap after it.
+      if (e.target.closest('#signRow')) { wanted = true; return; }
       if (e.target.closest('input, textarea')) return;
       if (!wanted && !e.target.closest(startsAGame)) return;
       page.requestFullscreen({ navigationUI: 'hide' }).then(() => { wanted = false; }, () => {});
