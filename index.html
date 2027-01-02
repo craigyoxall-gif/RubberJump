@@ -3429,7 +3429,7 @@ body.zspb > canvas { position:fixed; inset:0; }
       const b = landBounce;
       b.t += dt;
       const done = b.t > 0.7;
-      const dip = done ? 0 : -0.1 * b.amp * Math.exp(-7 * b.t) * Math.sin(14 * b.t);
+      const dip = done || b.mound.bouncy ? 0 : -0.1 * b.amp * Math.exp(-7 * b.t) * Math.sin(14 * b.t);
       const squash = done ? 0 : 0.2 * b.amp * Math.exp(-8 * b.t) * Math.cos(22 * b.t);
       b.mound.group.position.y = b.mound.y + dip;
       if (mounds[currentMoundIndex] === b.mound && (gameState === State.IDLE || gameState === State.CHARGING)) {
@@ -6359,7 +6359,70 @@ body.zspb > canvas { position:fixed; inset:0; }
       return out;
     }
 
+    // ---- The bouncy mound is a trampoline: a stitched bed on real springs, in a padded frame ----
+    const trampoline = (() => {
+      const T = THREE, TAU = Math.PI * 2, kits = {}, FRAME = 1.17, EDGE = 0.985, EDGE_GIVE = 0.5;
+      const give = (q) => q <= EDGE ? 1 - (1 - EDGE_GIVE) * (q / EDGE) * (q / EDGE) : Math.max(0, EDGE_GIVE * (FRAME - q) / (FRAME - EDGE));      // how much of the sag reaches this far out
+      const tone = (c, g) => { const k = new T.Color(c), a = []; for (let i = 0; i < g.attributes.position.count; i++) a.push(k.r, k.g, k.b); g.setAttribute('color', new T.Float32BufferAttribute(a, 3)); return g; };
+      function join(list) {
+        const P = [], N = [], C = [], I = []; list.forEach((g) => { const at = P.length / 3; P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); if (g.attributes.color) C.push(...g.attributes.color.array); for (const i of g.index.array) I.push(i + at); });
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); if (C.length) g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); return g;
+      }
+      // the padded edge: plump cushions with a tuck between each
+      function pads(n, R, t, y) {
+        const P = [], C = [], I = [], nu = 9, nv = 14, c = new T.Color(), w = new T.Color('#ffffff'), d = new T.Color();
+        for (let k = 0; k < n; k++) { c.set(k % 2 ? '#ffd21f' : '#1f6bff'); const b = P.length / 3;
+          for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const s = Math.sin(Math.PI * i / nu), p = Math.pow(Math.max(0, s), 0.55), a = (k + i / nu) / n * TAU, v = j / nv * TAU, q = t * (0.8 + 0.2 * p), r = R + Math.cos(v) * q; P.push(Math.sin(a) * r, y + Math.sin(v) * q, Math.cos(a) * r); const l = Math.pow(Math.max(0, s), 0.45); d.copy(c).multiplyScalar(0.62 + 0.38 * l).lerp(w, 0.1 * l * l * (1 - j / nv)); C.push(d.r, d.g, d.b); }
+          for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b + j * (nu + 1) + i; I.push(a, a + nu + 1, a + 1, a + 1, a + nu + 1, a + nu + 2); } }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+      }
+      function bed(R) {                                    // the target, with enough points in it to sag
+        const P = [], N = [], U = [], I = [], n = 56, m = 8;
+        for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const a = i / n * TAU, r = j / m, x = Math.sin(a) * r, z = Math.cos(a) * r; P.push(x * R, 0, z * R); N.push(0, 1, 0); U.push(z / 2 + 0.5, x / 2 + 0.5); }
+        for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+      }
+      function parts(R) {
+        if (kits[R]) return kits[R];
+        const coil = () => { const p = [], turns = 3.5, N = 26; for (let i = 0; i <= N; i++) { const a = i / N * turns * TAU; p.push(new T.Vector3(Math.cos(a) * 0.05, Math.sin(a) * 0.05, R * (EDGE + (FRAME - EDGE) * i / N))); } return new T.TubeGeometry(new T.CatmullRomCurve3(p), 30, 0.021, 5, false); };
+        const springs = []; for (let i = 0; i < 24; i++) { const g = coil(); g.translate(0, 0.01, 0); g.rotateY(i / 24 * TAU); springs.push(g); }
+        const frame = [new T.TorusGeometry(R * 1.2, 0.05, 8, 48).rotateX(Math.PI / 2).translate(0, -0.13, 0), new T.TorusGeometry(R * 0.72, 0.055, 8, 40).rotateX(Math.PI / 2).translate(0, -1.2, 0)];
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, p = [[1.2, -0.12], [1.16, -0.6], [1.0, -1.05], [0.72, -1.2]].map(([r, y]) => new T.Vector3(Math.sin(a) * R * r, y, Math.cos(a) * R * r)); frame.push(new T.TubeGeometry(new T.CatmullRomCurve3(p), 14, 0.055, 7, false)); }
+        const belly = new T.SphereGeometry(R * EDGE, 40, 8, 0, TAU, Math.PI / 2, Math.PI / 2).scale(1, 0.16, 1).translate(0, -0.02, 0);
+        const steel = new T.MeshStandardMaterial({ color: '#dfe7f5', roughness: 0.25, metalness: 0.45 }), cloth = new T.MeshStandardMaterial({ color: '#232a5c', roughness: 0.7, side: T.DoubleSide }), vinyl = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.28, metalness: 0.02, side: T.DoubleSide });
+        const list = [new T.Mesh(bed(R), new T.MeshStandardMaterial({ map: archeryTexture, roughness: 0.4, side: T.DoubleSide })), new T.Mesh(join(springs), steel), new T.Mesh(belly, cloth), new T.Mesh(join(frame), steel), new T.Mesh(pads(12, R * 1.215, 0.105, 0), vinyl)];
+        list[0].position.y = MOUND_TOP_Y; list[0].receiveShadow = true;
+        list.slice(0, 3).forEach((m) => { m.name = 'give'; const p = m.geometry.attributes.position, w = new Float32Array(p.count); for (let i = 0; i < p.count; i++) w[i] = give(Math.hypot(p.getX(i), p.getZ(i)) / R); m.geometry.userData.w = w; });
+        return (kits[R] = list);
+      }
+
+      // only the one you are on, the one you have just left and the next one move, each with its own copy of the soft parts
+      const slots = [0, 1, 2].map(() => ({ m: null, s: 0, v: 0, soft: [] })); let was = null, wasState = '', clock = 0;
+      function free(q) { q.soft.forEach((o) => { o.mesh.geometry = o.rest; }); q.soft.forEach((o) => { o.geo.dispose(); }); q.m = null; q.soft = []; q.s = q.v = 0; }
+      function hold(m) {
+        let q = slots.find((o) => o.m === m); if (q) return q; q = slots.find((o) => !o.m); if (!q) return null; q.m = m;
+        m.group.traverse((o) => { if (o.isMesh && o.name === 'give') { const geo = o.geometry.clone(); geo.attributes.position.setUsage(T.DynamicDrawUsage); q.soft.push({ mesh: o, rest: o.geometry, geo }); } }); q.soft.forEach((o) => { o.mesh.geometry = o.geo; }); return q;
+      }
+      function bend(q) { const k = q.s; q.soft.forEach(({ rest, geo }) => { const w = rest.userData.w, a = rest.attributes.position.array, p = geo.attributes.position; for (let i = 0; i < w.length; i++) p.array[i * 3 + 1] = a[i * 3 + 1] + k * w[i]; p.needsUpdate = true; }); }
+      function tick(dt) {
+        const live = [State.IDLE, State.CHARGING, State.JUMPING, State.FALLING, State.JETPACK].includes(gameState), on = live && (gameState === State.IDLE || gameState === State.CHARGING) ? mounds[currentMoundIndex] : null; clock += dt;
+        const near = live ? [-1, 0, 1].map((d) => mounds[currentMoundIndex + d]).filter((m) => m && m.bouncy) : [];
+        slots.forEach((q) => { if (q.m && !near.includes(q.m)) free(q); });
+        near.forEach((m) => {
+          const q = hold(m); if (!q) return; const here = on === m;
+          if (here && (was !== m || ![State.IDLE, State.CHARGING].includes(wasState))) q.v = -3.4;                       // you land: it gives
+          const want = here ? gameState === State.CHARGING ? -0.1 - 0.3 * charge : -0.08 : 0, n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;      // the more power you hold, the deeper it goes
+          for (let i = 0; i < n; i++) { q.v += ((want - q.s) * 420 - q.v * (here ? 11 : 6)) * h; q.s += q.v * h; }
+          const rest = q.s; if (!here) q.s += Math.sin(clock * 4.2) * 0.035; bend(q); q.s = rest;                          // and a little ripple while it waits
+          if (here) { const r = m.radius || 1; player.position.y = m.group.position.y + q.s * give(Math.hypot(player.position.x - m.x, player.position.z - m.z) / r); }
+        });
+        was = on; wasState = gameState;
+      }
+      return { parts, tick, get slots() { return slots; } };
+    })();
+
     function moundParts(type, radius) {
+      if (type === 'bouncy') return trampoline.parts(radius);
       const key = type + radius;
       if (moundCache[key]) return moundCache[key];
       const st = MOUND_STYLES[type];
@@ -6461,9 +6524,6 @@ body.zspb > canvas { position:fixed; inset:0; }
           const [x, z] = at(a + 0.3, radius * (1.1 + (i % 3) * 0.08));
           add(new THREE.DodecahedronGeometry(0.07 + (i % 3) * 0.03), loose, x, -0.55 - (i % 4) * 0.22, z);
         }
-      } else if (type === 'bouncy') {                    // springy rings
-        const spring = std('#fde047', { roughness: 0.25, metalness: 0.3 });
-        [[-0.5, 0.98], [-0.78, 0.82], [-1.06, 0.68]].forEach(([y, r]) => { add(new THREE.TorusGeometry(radius * r, 0.07, 8, 48), spring, 0, y, 0).rotation.x = Math.PI / 2; });
       } else {                                           // mini: glowing crystals underneath
         const crystal = std(st.gem ? st.gem[0] : '#c084fc', { emissive: st.gem ? st.gem[1] : '#7e22ce', emissiveIntensity: 0.7, roughness: 0.15, flatShading: true });
         [[0, 0, -2.1, 0.2], [1.2, 0.45, -1.5, 0.13], [3.6, 0.62, -1.05, 0.12], [5.2, 0.35, -1.75, 0.11]].forEach(([a, r, y, size]) => {
@@ -6479,7 +6539,7 @@ body.zspb > canvas { position:fixed; inset:0; }
 
     // Stretch everything hanging below the lip; the landing surface stays exactly the same
     function deepenedParts(type, radius, depth) {
-      if (depth === 1) return moundParts(type, radius);
+      if (depth === 1 || type === 'bouncy') return moundParts(type, radius);
       const key = [type, radius, depth].join();
       return moundCache[key] || (moundCache[key] = moundParts(type, radius).map((part) => {
         if (Array.isArray(part.material)) return part;   // the target top
@@ -12931,6 +12991,7 @@ function capGeo(){ // a thick skin of wet paint: domed on top, running down the 
       updateBounce(dt);
       spiral.tick(dt);
       heist.tick(dt);
+      trampoline.tick(dt);
       extrasTick(dt, t);
       const flying = gameState === State.JUMPING;
       if (flying && selectedCharId === 'drop') dropTrail(player.position, dt);
